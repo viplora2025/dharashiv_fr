@@ -1,27 +1,6 @@
 
-// import React from "react";
-// import ReactDOM from "react-dom/client";
-// import App from "./App";
-// import { BrowserRouter } from "react-router-dom";
-// import { AuthProvider } from "./components/ui/AuthContext";
-// import { ThemeProvider } from "./context/ThemeContext"; // <-- ThemeProvider wraps everything
 
-// import "./index.css"; // Make sure Tailwind CSS is imported
-
-// ReactDOM.createRoot(document.getElementById("root")!).render(
-//   <React.StrictMode>
-//     {/* ThemeProvider should wrap the entire app */}
-//     <ThemeProvider>
-//       <BrowserRouter>
-//         <AuthProvider>
-//           <App />
-//         </AuthProvider>
-//       </BrowserRouter>
-//     </ThemeProvider>
-//   </React.StrictMode>
-// );
-
-// index.tsx
+// // index.tsx
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
@@ -43,3 +22,4 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     </ThemeProvider>
   </React.StrictMode>
 );
+

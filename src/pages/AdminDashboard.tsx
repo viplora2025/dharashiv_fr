@@ -1,115 +1,186 @@
 
-import React from "react";
+
+"use client";
+
+import React, { useEffect, useState } from "react";
+import api from "@/lib/api";
+
 import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  ResponsiveContainer,
+} from "recharts";
 
-type Counts = {
-  members?: number;
-  events?: number;
-  volunteers?: number;
-};
+import { MapContainer, TileLayer, GeoJSON } from "react-leaflet";
+import type { LatLngExpression } from "leaflet"; // ✅ Correct
 
-const formatNumber = (n = 0) =>
-  n >= 1000 ? n.toLocaleString("en-IN") : String(n);
+interface Taluka {
+  _id: string;
+  talukaId?: string;
+  name: { en: string; mr?: string };
+}
 
-function StatCard({
-  title,
-  description,
-  value,
-  variant,
-  children,
-}: {
-  title: string;
-  description?: string;
-  value: string | number;
-  variant?: "softBlue" | "softGreen" | "softYellow";
-  children?: React.ReactNode;
-}) {
-  // Variant classes
-  const bgClass = {
-    softBlue: "bg-blue-100 dark:bg-blue-900",
-    softGreen: "bg-green-100 dark:bg-green-900",
-    softYellow: "bg-yellow-100 dark:bg-yellow-900",
-  }[variant || "softBlue"];
+interface Complainer {
+  _id: string;
+  name: string;
+  taluka: string; // name or talukaId
+  status?: "open" | "in-progress" | "resolved";
+}
 
-  const textClass = {
-    softBlue: "text-blue-900 dark:text-blue-100",
-    softGreen: "text-green-900 dark:text-green-100",
-    softYellow: "text-yellow-900 dark:text-yellow-100",
-  }[variant || "softBlue"];
+const ComplaintsLineChartWithMap: React.FC = () => {
+  const [talukas, setTalukas] = useState<Taluka[]>([]);
+  const [complainers, setComplainers] = useState<Complainer[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState(false);
+  const [geoJsonData, setGeoJsonData] = useState<any>(null);
+
+  const osmanabadCenter: LatLngExpression = [18.2, 76.0]; // lat,lng of Osmanabad
+
+  /* =========================
+        FETCH TALUKAS
+  ========================== */
+  const fetchTalukas = async () => {
+    try {
+      const res = await api.get("/talukas/get-all");
+      setTalukas(Array.isArray(res.data?.data) ? res.data.data : []);
+    } catch (err: any) {
+      console.error("Taluka Fetch Error", err);
+      if (err?.response?.status === 401) setAuthError(true);
+      setTalukas([]);
+    }
+  };
+
+  /* =========================
+        FETCH COMPLAINERS
+  ========================== */
+  const fetchComplainers = async () => {
+    try {
+      const res = await api.get("/complainers/");
+      setComplainers(Array.isArray(res.data) ? res.data : []);
+    } catch (err: any) {
+      console.error("Complainer Fetch Error", err);
+      if (err?.response?.status === 401) setAuthError(true);
+      setComplainers([]);
+    }
+  };
+
+  /* =========================
+        FETCH GEOJSON
+        (Save osmanabad.geojson in public folder)
+  ========================== */
+  const fetchGeoJson = async () => {
+    try {
+      const res = await fetch("/osmanabad.geojson");
+      const data = await res.json();
+      setGeoJsonData(data);
+    } catch (err) {
+      console.error("GeoJSON Fetch Error", err);
+    }
+  };
+
+  /* =========================
+        ON LOAD
+  ========================== */
+  useEffect(() => {
+    (async () => {
+      await Promise.all([fetchTalukas(), fetchComplainers()]);
+      await fetchGeoJson();
+      setLoading(false);
+    })();
+  }, []);
+
+  /* =========================
+        HANDLE LOADING / AUTH ERRORS
+  ========================== */
+  if (authError)
+    return (
+      <div className="p-6 text-center">
+        <h2 className="text-xl font-semibold text-red-600">
+          Session expired — please login again.
+        </h2>
+      </div>
+    );
+
+  if (loading)
+    return (
+      <div className="p-6 text-center">
+        <h2 className="text-lg font-semibold">Loading dashboard...</h2>
+      </div>
+    );
+
+  /* =========================
+        PROCESS DATA FOR LINE CHART
+  ========================== */
+  const lineChartData = talukas.map((t) => {
+    const talukaName = t.name.en.trim().toLowerCase();
+    const talukaCode = t.talukaId?.trim().toLowerCase();
+
+    const complaintsForTaluka = complainers.filter((c) => {
+      const cTaluka = c.taluka?.toString().trim().toLowerCase();
+      return cTaluka === talukaName || cTaluka === talukaCode;
+    });
+
+    return {
+      name: t.name.en,
+      complaints: complaintsForTaluka.length,
+    };
+  });
 
   return (
-    <Card className={`${bgClass} p-4`}>
-      <CardHeader>
-        <CardTitle className={`${textClass} font-semibold`}>{title}</CardTitle>
-        {description && <CardDescription className={`${textClass}`}>{description}</CardDescription>}
-      </CardHeader>
+    <div className="p-6 min-h-screen space-y-6">
+      <h2 className="text-2xl font-bold mb-3">Dharashiv</h2>
 
-      <CardContent>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div>
-            <div className={`text-2xl font-bold ${textClass}`}>{value}</div>
-            {children && <div className={`text-xs mt-1 ${textClass}`}>{children}</div>}
+      <div className="flex flex-col lg:flex-row gap-6">
+        {/* =========================
+              LEFT: LINE CHART
+        ========================== */}
+        <div className="flex-1 bg-white p-4 rounded-xl shadow">
+          <h3 className="text-lg font-semibold mb-2">Complainers Per Taluka</h3>
+          <div className="h-[400px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart
+                data={lineChartData}
+                margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
+              >
+                <CartesianGrid strokeDasharray="3 3" />
+                <XAxis dataKey="name" />
+                <YAxis allowDecimals={false} />
+                <Tooltip />
+                <Line
+                  type="monotone"
+                  dataKey="complaints"
+                  stroke="#7c3aed"
+                  strokeWidth={3}
+                  dot={{ r: 6 }}
+                />
+              </LineChart>
+            </ResponsiveContainer>
           </div>
         </div>
-      </CardContent>
-    </Card>
-  );
-}
 
-export default function AdminDashboard({ counts = { members: 10234, volunteers: 524 } }: { counts?: Counts }) {
-  return (
-    <div className="w-full">
-      <section aria-labelledby="stats-heading" className="mb-6">
-        <h2 id="stats-heading" className="sr-only">
-          Key statistics
-        </h2>
+        {/* =========================
+              RIGHT: INTERACTIVE MAP
+        ========================== */}
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <StatCard
-            title="Total Members"
-            description="All active members"
-            value={formatNumber(counts.members)}
-            variant="softBlue"
+        <div className="flex-1 h-[500px] rounded-xl overflow-hidden shadow">
+
+          <MapContainer
+            center={osmanabadCenter}
+            zoom={10}
+            scrollWheelZoom={true}
+            style={{ height: "100%", width: "100%" }}
           >
-            Updated today
-          </StatCard>
-
-          <StatCard
-            title="Active Volunteers"
-            description="Volunteers participating"
-            value={formatNumber(counts.volunteers)}
-            variant="softYellow"
-          >
-            Last 7 days
-          </StatCard>
+            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+            {geoJsonData && <GeoJSON data={geoJsonData} />}
+          </MapContainer>
         </div>
-      </section>
-
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Card className="lg:col-span-3 bg-white dark:bg-gray-800">
-          <CardHeader>
-            <CardTitle className="text-foreground dark:text-white">Recent Complaints</CardTitle>
-            <CardDescription className="text-muted-foreground dark:text-gray-300">
-              Latest items submitted by constituents
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="text-sm text-foreground dark:text-gray-200">
-              No complaints found.
-            </div>
-          </CardContent>
-        </Card>
-      </section>
+      </div>
     </div>
   );
-}
+};
 
-
-
+export default ComplaintsLineChartWithMap;

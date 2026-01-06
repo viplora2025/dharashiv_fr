@@ -1,857 +1,542 @@
-// // // // // // // // src/components/layout/TopNavbar.tsx
-// // // // // // // import React from "react";
-// // // // // // // import { NavLink } from "react-router-dom";
-// // // // // // // import { Menu, Search, Bell, User, LogOut } from "lucide-react";
-
-// // // // // // // type Props = {
-// // // // // // //   title?: string;
-// // // // // // //   showSearch?: boolean;
-// // // // // // //   onToggleSidebar?: () => void; // called when hamburger pressed (mobile)
-// // // // // // //   onLogout?: () => void;
-// // // // // // // };
-
-// // // // // // // export default function TopNavbar({
-// // // // // // //   title = "ShivSena Portal",
-// // // // // // //   showSearch = true,
-// // // // // // //   onToggleSidebar,
-// // // // // // //   onLogout,
-// // // // // // // }: Props) {
-// // // // // // //   return (
-// // // // // // //     <header className="w-full bg-white border-b">
-// // // // // // //       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-// // // // // // //         <div className="flex h-16 items-center justify-between">
-// // // // // // //           {/* Left: hamburger + brand */}
-// // // // // // //           <div className="flex items-center gap-3">
-// // // // // // //             {/* Hamburger (mobile) */}
-// // // // // // //             <button
-// // // // // // //               onClick={() => onToggleSidebar?.()}
-// // // // // // //               aria-label="Toggle sidebar"
-// // // // // // //               className="p-2 rounded-md hover:bg-gray-100 md:hidden"
-// // // // // // //             >
-// // // // // // //               <Menu size={20} />
-// // // // // // //             </button>
-
-// // // // // // //             {/* Logo */}
-// // // // // // //             <div className="flex items-center gap-3">
-// // // // // // //               <div className="h-9 w-9 rounded-md bg-gradient-to-tr from-orange-600 to-amber-400 flex items-center justify-center text-white font-semibold">
-// // // // // // //                 एस
-// // // // // // //               </div>
-
-// // // // // // //               <div className="hidden sm:block">
-// // // // // // //                 <h1 className="text-lg font-semibold leading-none">{title}</h1>
-// // // // // // //                 <div className="text-xs text-gray-500">सर्वांचा सहभाग</div>
-// // // // // // //               </div>
-// // // // // // //             </div>
-// // // // // // //           </div>
-
-// // // // // // //           {/* Middle: optional search */}
-// // // // // // //           {showSearch ? (
-// // // // // // //             <div className="flex-1 px-4 hidden md:flex">
-// // // // // // //               <div className="w-full max-w-lg">
-// // // // // // //                 <label htmlFor="topbar-search" className="sr-only">
-// // // // // // //                   Search
-// // // // // // //                 </label>
-// // // // // // //                 <div className="relative">
-// // // // // // //                   <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-// // // // // // //                     <Search size={16} className="text-gray-400" />
-// // // // // // //                   </span>
-// // // // // // //                   <input
-// // // // // // //                     id="topbar-search"
-// // // // // // //                     className="block w-full rounded-md border px-3 py-2 pl-9 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-200"
-// // // // // // //                     placeholder="Search members, taluka, complaints..."
-// // // // // // //                     aria-label="Search"
-// // // // // // //                   />
-// // // // // // //                 </div>
-// // // // // // //               </div>
-// // // // // // //             </div>
-// // // // // // //           ) : (
-// // // // // // //             <div className="flex-1" />
-// // // // // // //           )}
-
-// // // // // // //           {/* Right: actions */}
-// // // // // // //           <div className="flex items-center gap-4">
-// // // // // // //             {/* Notifications */}
-// // // // // // //             <button
-// // // // // // //               className="relative p-2 rounded-md hover:bg-gray-100"
-// // // // // // //               aria-label="Notifications"
-// // // // // // //             >
-// // // // // // //               <Bell size={18} />
-// // // // // // //               {/* badge */}
-// // // // // // //               <span className="absolute -top-1 -right-1 inline-flex items-center justify-center px-1.5 py-0.5 text-xs font-semibold leading-none text-white bg-red-600 rounded-full">
-// // // // // // //                 3
-// // // // // // //               </span>
-// // // // // // //             </button>
-
-// // // // // // //             {/* Quick links (desktop) */}
-// // // // // // //             <nav className="hidden md:flex items-center gap-2">
-// // // // // // //               <NavLink
-// // // // // // //                 to="/profile"
-// // // // // // //                 className="flex items-center gap-2 px-3 py-1 rounded-md hover:bg-gray-100 text-sm"
-// // // // // // //               >
-// // // // // // //                 <User size={16} />
-// // // // // // //                 <span className="hidden sm:inline">Profile</span>
-// // // // // // //               </NavLink>
-
-// // // // // // //               <button
-// // // // // // //                 onClick={() => onLogout?.()}
-// // // // // // //                 className="flex items-center gap-2 px-3 py-1 rounded-md hover:bg-gray-100 text-sm"
-// // // // // // //               >
-// // // // // // //                 <LogOut size={16} />
-// // // // // // //                 <span className="hidden sm:inline">Logout</span>
-// // // // // // //               </button>
-// // // // // // //             </nav>
-
-// // // // // // //             {/* Mobile: small profile icon */}
-// // // // // // //             <div className="md:hidden">
-// // // // // // //               <NavLink to="/profile" className="p-2 rounded-md hover:bg-gray-100">
-// // // // // // //                 <User size={18} />
-// // // // // // //               </NavLink>
-// // // // // // //             </div>
-// // // // // // //           </div>
-// // // // // // //         </div>
-// // // // // // //       </div>
-// // // // // // //     </header>
-// // // // // // //   );
-// // // // // // // }
 
 
-// // // // // import React from "react";
-// // // // // import { Menu, Bell, User, LogOut } from "lucide-react";
-// // // // // import { NavLink } from "react-router-dom";
+// // "use client";
 
-// // // // // type Props = {
-// // // // //   title?: string;
-// // // // //   showSearch?: boolean;
-// // // // //   onToggleSidebar?: () => void;
-// // // // //   onLogout?: () => void;
-// // // // // };
+// // import React, { useState, useEffect, useRef } from "react";
+// // import { LayoutDashboard, Bell, User, Sun, Moon } from "lucide-react";
+// // import { useAuth } from "@/context/AuthContext";
+// // import axios from "axios";
+// // const API_URL = import.meta.env.VITE_API_URL as string;
 
-// // // // // export default function TopNavbar({
-// // // // //   title = "ShivSena Portal",
-// // // // //   showSearch = true,
-// // // // //   onToggleSidebar,
-// // // // //   onLogout,
-// // // // // }: Props) {
-// // // // //   return (
-// // // // //     <header className="w-full h-16 bg-white border-b shadow-sm flex items-center">
-// // // // //       <div className="flex items-center justify-between w-full px-4">
+// // type Props = {
+// //   sidebarHidden?: boolean;
+// //   onToggleSidebar: () => void;
+// // };
 
-// // // // //         {/* Left: Hamburger + Logo */}
-// // // // //         <div className="flex items-center gap-3">
-// // // // //           <button
-// // // // //             onClick={onToggleSidebar}
-// // // // //             className="p-2 rounded-md hover:bg-gray-100 transition"
-// // // // //           >
-// // // // //             <Menu size={20} />
-// // // // //           </button>
+// // export default function TopNavbar({ onToggleSidebar }: Props) {
+// //   const { token, logout, isAuthenticated } = useAuth();
 
-// // // // //           <div className="flex items-center gap-2">
-// // // // //             <div className="h-9 w-9 rounded-md bg-gradient-to-tr from-orange-600 to-amber-400 flex items-center justify-center text-white font-bold">
-// // // // //               एस
-// // // // //             </div>
-// // // // //             <h1 className="hidden sm:block text-lg font-semibold">{title}</h1>
-// // // // //           </div>
-// // // // //         </div>
+// //   const [theme, setTheme] = useState<"light" | "dark">("light");
+// //   const [showProfile, setShowProfile] = useState(false);
+// //   const profileRef = useRef<HTMLDivElement | null>(null);
 
-// // // // //         {/* Search Bar */}
-// // // // //         {showSearch && (
-// // // // //           <div className="hidden md:flex flex-1 px-6">
-// // // // //             <input
-// // // // //               placeholder="Search members, taluka, complaints..."
-// // // // //               className="w-full max-w-md px-4 py-2 rounded-lg border border-gray-200 shadow-sm focus:ring-2 focus:ring-orange-300"
-// // // // //             />
-// // // // //           </div>
-// // // // //         )}
+// //   const [admin, setAdmin] = useState<{
+// //     adminId?: string;
+// //     name?: string;
+// //     email?: string;
+// //     phone?: string;
+// //     role?: string;
+// //   } | null>(null);
 
-// // // // //         {/* Right: Icons */}
-// // // // //         <div className="flex items-center gap-4">
-// // // // //           <button className="relative p-2 rounded-md hover:bg-gray-100 transition">
-// // // // //             <Bell size={18} />
-// // // // //             <span className="absolute -top-1 -right-1 px-1.5 py-0.5 bg-red-600 text-white text-xs rounded-full">
-// // // // //               3
-// // // // //             </span>
-// // // // //           </button>
+// //   // ================= LOAD ADMIN =================
+// //   useEffect(() => {
+// //     if (!isAuthenticated) {
+// //       setAdmin(null);
+// //       return;
+// //     }
 
-// // // // //           <NavLink
-// // // // //             to="/profile"
-// // // // //             className="hidden md:flex items-center gap-2 px-3 py-1 rounded-md hover:bg-gray-100"
-// // // // //           >
-// // // // //             <User size={16} /> Profile
-// // // // //           </NavLink>
+// //     const stored = localStorage.getItem("admin");
+// //     if (!stored || stored === "undefined" || stored === "null") return;
 
-// // // // //           <button
-// // // // //             onClick={onLogout}
-// // // // //             className="hidden md:flex items-center gap-2 px-3 py-1 rounded-md hover:bg-gray-100"
-// // // // //           >
-// // // // //             <LogOut size={16} /> Logout
-// // // // //           </button>
-// // // // //         </div>
+// //     try {
+// //       const parsed = JSON.parse(stored);
+// //       setAdmin(parsed);
+// //     } catch {
+// //       localStorage.removeItem("admin");
+// //       setAdmin(null);
+// //     }
+// //   }, [isAuthenticated, token]); // ✅ refresh on token change
 
-// // // // //       </div>
-// // // // //     </header>
-// // // // //   );
-// // // // // }
+// //   // ================= FETCH PROFILE FROM BACKEND =================
+// //   useEffect(() => {
+// //     const fetchAdminProfile = async () => {
+// //       if (!token) return;
 
-// // // // import React from "react";
-// // // // import { Menu, Bell, User, LogOut } from "lucide-react";
-// // // // import { NavLink } from "react-router-dom";
+// //       const stored = localStorage.getItem("admin");
+// //       if (!stored) return;
 
-// // // // type Props = {
-// // // //   onToggleSidebar?: () => void;
-// // // // };
+// //       let parsed: any;
+// //       try {
+// //         parsed = JSON.parse(stored);
+// //       } catch {
+// //         localStorage.removeItem("admin");
+// //         return;
+// //       }
 
-// // // // export default function TopNavbar({ onToggleSidebar }: Props) {
-// // // //   return (
-// // // //     <header className="flex items-center justify-between h-16 px-4 bg-white border-b shadow-sm">
-      
-// // // //       {/* Left: Hamburger + Logo */}
-// // // //       <div className="flex items-center gap-3">
-// // // //         <button
-// // // //           className="p-2 rounded-md hover:bg-gray-100 md:hidden"
-// // // //           onClick={onToggleSidebar}
-// // // //         >
-// // // //           <Menu size={20} />
-// // // //         </button>
+// //       if (!parsed?.adminId) return;
 
-// // // //         <div className="flex items-center gap-2">
-// // // //           <div className="h-9 w-9 rounded-md bg-gradient-to-tr from-orange-600 to-amber-400 flex items-center justify-center text-white font-bold">
-// // // //             एस
-// // // //           </div>
-// // // //           <span className="hidden sm:block font-semibold text-lg">ShivSena Portal</span>
-// // // //         </div>
-// // // //       </div>
+// //       try {
+// //         const res = await axios.get(`${API_URL}/admin/id/${parsed.adminId}`, {
+// //           headers: { Authorization: `Bearer ${token}` },
+// //         });
 
-// // // //       {/* Search Bar */}
-// // // //       <div className="flex-1 mx-4 hidden md:flex">
-// // // //         <input
-// // // //           placeholder="Search members, taluka, complaints..."
-// // // //           className="w-full max-w-md px-4 py-2 rounded-lg border border-gray-200 shadow-sm focus:ring-2 focus:ring-orange-300"
-// // // //         />
-// // // //       </div>
+// //         const updated = {
+// //           adminId: res.data.adminId,
+// //           name: res.data.name,
+// //           email: res.data.email,
+// //           phone: res.data.phone,
+// //           role: res.data.role,
+// //         };
 
-// // // //       {/* Right Icons */}
-// // // //       <div className="flex items-center gap-4">
-// // // //         <button className="relative p-2 rounded-md hover:bg-gray-100 transition">
-// // // //           <Bell size={18} />
-// // // //           <span className="absolute -top-1 -right-1 px-1.5 py-0.5 bg-red-600 text-white text-xs rounded-full">
-// // // //             3
-// // // //           </span>
-// // // //         </button>
+// //         setAdmin(updated);
+// //         localStorage.setItem("admin", JSON.stringify(updated));
+// //       } catch (error) {
+// //         console.error("Failed to fetch admin profile", error);
+// //       }
+// //     };
 
-// // // //         <NavLink
-// // // //           to="/profile"
-// // // //           className="hidden md:flex items-center gap-2 px-3 py-1 rounded-md hover:bg-gray-100"
-// // // //         >
-// // // //           <User size={16} /> Profile
-// // // //         </NavLink>
+// //     if (isAuthenticated) fetchAdminProfile();
+// //   }, [isAuthenticated, token]);
 
-// // // //         <button className="hidden md:flex items-center gap-2 px-3 py-1 rounded-md hover:bg-gray-100">
-// // // //           <LogOut size={16} /> Logout
-// // // //         </button>
-// // // //       </div>
+// //   // ================= DROPDOWN CLICK OUTSIDE =================
+// //   useEffect(() => {
+// //     const handleClickOutside = (e: MouseEvent) => {
+// //       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+// //         setShowProfile(false);
+// //       }
+// //     };
+// //     document.addEventListener("mousedown", handleClickOutside);
+// //     return () => document.removeEventListener("mousedown", handleClickOutside);
+// //   }, []);
 
-// // // //     </header>
-// // // //   );
-// // // // }
+// //   const toggleTheme = () => {
+// //     const newTheme = theme === "light" ? "dark" : "light";
+// //     setTheme(newTheme);
+// //     localStorage.setItem("theme", newTheme);
+// //     document.documentElement.classList.toggle("dark", newTheme === "dark");
+// //   };
 
+// //   return (
+// //     <nav className="w-full h-16 bg-orange-400 dark:bg-blue-950 dark:text-white text-white rounded-[15px] shadow-lg flex items-center px-6 justify-between">
+// //   <div className="flex items-center gap-4">
+// //     <button onClick={onToggleSidebar} className="p-2 rounded-lg">
+// //       <LayoutDashboard className="w-6 h-6" />
+// //     </button>
+// //     <span className="text-xl font-bold">DHARASHIV</span>
+// //   </div>
 
+// //   <div className="flex items-center gap-6">
+// //     <button onClick={toggleTheme} className="p-2 rounded-full">
+// //       {theme === "light" ? <Moon /> : <Sun />}
+// //     </button>
 
-// // // // import React, { useState } from "react";
-// // // // import { Menu, Bell, User, LogOut } from "lucide-react";
-// // // // import { NavLink } from "react-router-dom";
+// //     <Bell className="w-6 h-6" />
 
-// // // // type Props = {
-// // // //   onToggleSidebar?: () => void;
-// // // // };
+// //     <div
+// //       ref={profileRef}
+// //       className="relative cursor-pointer"
+// //       onClick={() => setShowProfile((p) => !p)}
+// //     >
+// //       <div className="flex items-center gap-3 py-1.5 px-4 rounded-xl shadow-sm
+// //         bg-white dark:bg-transparent
+// //         text-gray-900 dark:text-blue-200"
+// //       >
+// //         <div className="hidden sm:block">
+// //           <p className="text-xs font-bold">{admin?.name || "Guest"}</p>
+// //           <p className="text-[10px]">{admin?.email || "No email"}</p>
+// //         </div>
+// //         <div className="w-8 h-8 bg-orange-100 dark:bg-orange-900 rounded-full flex items-center justify-center">
+// //           <User />
+// //         </div>
+// //       </div>
 
-// // // // export default function TopNavbar({ onToggleSidebar }: Props) {
-// // // //   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
-// // // //   const handleToggleSidebar = () => {
-// // // //     setIsSidebarOpen(!isSidebarOpen);
-// // // //     onToggleSidebar?.();
-// // // //   };
-
-// // // //   return (
-// // // //     <header className="flex items-center justify-between h-16 px-4 bg-gradient-to-r from-orange-500 to-amber-400 shadow-lg text-white">
-      
-// // // //       {/* Left: Hamburger + Logo */}
-// // // //       <div className="flex items-center gap-3">
-// // // //         {/* Hamburger */}
-// // // //         <button
-// // // //           className="p-2 rounded-md hover:bg-white/20 transition md:hidden"
-// // // //           onClick={handleToggleSidebar}
-// // // //         >
-// // // //           <Menu size={24} />
-// // // //         </button>
-
-// // // //         {/* Logo */}
-// // // //         <div className="flex items-center gap-2 cursor-pointer select-none">
-// // // //           <div className="h-10 w-10 rounded-full bg-white text-orange-500 flex items-center justify-center font-bold text-lg shadow-md">
-// // // //             एस
-// // // //           </div>
-// // // //           <span className="hidden sm:block font-bold text-lg tracking-wide">
-// // // //             ShivSena Portal
-// // // //           </span>
-// // // //         </div>
-// // // //       </div>
-
-// // // //       {/* Search Bar */}
-// // // //       <div className="flex-1 mx-4 hidden md:flex">
-// // // //         <input
-// // // //           placeholder="Search members, taluka, complaints..."
-// // // //           className="w-full max-w-md px-4 py-2 rounded-xl border border-white/30 bg-white/20 text-white placeholder-white/70 shadow-sm focus:outline-none focus:ring-2 focus:ring-white/50 backdrop-blur-sm transition"
-// // // //         />
-// // // //       </div>
-
-// // // //       {/* Right Icons */}
-// // // //       <div className="flex items-center gap-4">
-// // // //         {/* Notifications */}
-// // // //         <button className="relative p-2 rounded-full hover:bg-white/20 transition">
-// // // //           <Bell size={20} />
-// // // //           <span className="absolute -top-1 -right-1 px-2 py-0.5 bg-red-600 text-white text-xs rounded-full animate-pulse">
-// // // //             3
-// // // //           </span>
-// // // //         </button>
-
-// // // //         {/* Profile */}
-// // // //         <NavLink
-// // // //           to="/profile"
-// // // //           className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/20 transition"
-// // // //         >
-// // // //           <User size={18} /> Profile
-// // // //         </NavLink>
-
-// // // //         {/* Logout */}
-// // // //         <button className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/20 transition">
-// // // //           <LogOut size={18} /> Logout
-// // // //         </button>
-// // // //       </div>
-
-// // // //       {/* Sidebar Overlay for Mobile */}
-// // // //       {isSidebarOpen && (
-// // // //         <div
-// // // //           className="fixed inset-0 bg-black/50 z-40 md:hidden"
-// // // //           onClick={handleToggleSidebar}
-// // // //         ></div>
-// // // //       )}
-// // // //     </header>
-// // // //   );
-// // // // }
+// //       {showProfile && (
+// //             <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-2xl shadow-xl border dark:border-gray-700 p-4 z-50">
+// //               <p className="text-sm font-semibold">Admin Profile</p>
+// //               <hr className="my-2 dark:border-gray-700" />
+// //               <div className="space-y-2 text-sm">
+// //                 <p>
+// //                   <span className="font-semibold">Name: </span>
+// //                   {admin?.name || "Guest"}
+// //                 </p>
+// //                 <p>
+// //                   <span className="font-semibold">Email: </span>
+// //                   {admin?.email || "No email"}
+// //                 </p>
+// //                 <p>
+// //                   <span className="font-semibold">Phone: </span>
+// //                   {admin?.phone || "No phone"}
+// //                 </p>
+// //                 <p>
+// //                   <span className="font-semibold">Role: </span>
+// //                   {admin?.role || "—"}
+// //                 </p>
+// //               </div>
+// //               <hr className="my-2 dark:border-gray-700" />
+// //               <button
+// //                 className="w-full text-sm py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white"
+// //                 onClick={logout} // logout via AuthContext
+// //               >
+// //                 Logout
+// //               </button>
+// //             </div>
+// //           )}
+// // </div>
+// //   </div>
+// // </nav>
+// //   );
+// // }
 
 
+// "use client";
 
-// import React, { useState } from "react";
-// import { Menu, Bell, User, LogOut } from "lucide-react";
-// import { NavLink } from "react-router-dom";
+// import React, { useState, useEffect, useRef } from "react";
+// import { LayoutDashboard, Bell, User, Sun, Moon } from "lucide-react";
+// import { useAuth } from "@/context/AuthContext";
+// import axios from "axios";
+
+// const API_URL = import.meta.env.VITE_API_URL as string;
 
 // type Props = {
-//   onToggleSidebar?: () => void;
+//   sidebarHidden?: boolean;
+//   onToggleSidebar: () => void;
 // };
 
 // export default function TopNavbar({ onToggleSidebar }: Props) {
-//   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+//   const { token, logout, isAuthenticated } = useAuth();
 
-//   const handleToggleSidebar = () => {
-//     setIsSidebarOpen(!isSidebarOpen);
-//     onToggleSidebar?.();
+//   const [theme, setTheme] = useState<"light" | "dark">("light");
+//   const [showProfile, setShowProfile] = useState(false);
+//   const profileRef = useRef<HTMLDivElement | null>(null);
+
+//   const [admin, setAdmin] = useState<{
+//     adminId?: string;
+//     name?: string;
+//     email?: string;
+//     phone?: string;
+//     role?: string;
+//   } | null>(null);
+
+//   // ================= LOAD ADMIN FROM LOCAL STORAGE =================
+//   useEffect(() => {
+//     if (!isAuthenticated) {
+//       setAdmin(null);
+//       return;
+//     }
+
+//     const stored = localStorage.getItem("admin");
+//     if (!stored || stored === "undefined" || stored === "null") return;
+
+//     try {
+//       const parsed = JSON.parse(stored);
+//       setAdmin(parsed);
+//     } catch {
+//       localStorage.removeItem("admin");
+//       setAdmin(null);
+//     }
+//   }, [isAuthenticated, token]);
+
+//   // ================= FETCH ADMIN PROFILE FROM BACKEND =================
+//   useEffect(() => {
+//     const fetchAdminProfile = async () => {
+//       if (!token) return;
+
+//       const stored = localStorage.getItem("admin");
+//       if (!stored) return;
+
+//       let parsed: any;
+//       try {
+//         parsed = JSON.parse(stored);
+//       } catch {
+//         localStorage.removeItem("admin");
+//         return;
+//       }
+
+//       if (!parsed?.adminId) return;
+
+//       try {
+//         const res = await axios.get(`${API_URL}/admin/id/${parsed.adminId}`, {
+//           headers: { Authorization: `Bearer ${token}` },
+//         });
+
+//         const updated = {
+//           adminId: res.data.adminId,
+//           name: res.data.name,
+//           email: res.data.email,
+//           phone: res.data.phone,
+//           role: res.data.role,
+//         };
+
+//         setAdmin(updated);
+//         localStorage.setItem("admin", JSON.stringify(updated));
+//       } catch (error) {
+//         console.error("Failed to fetch admin profile", error);
+//       }
+//     };
+
+//     if (isAuthenticated) fetchAdminProfile();
+//   }, [isAuthenticated, token]);
+
+//   // ================= DROPDOWN CLICK OUTSIDE =================
+//   useEffect(() => {
+//     const handleClickOutside = (e: MouseEvent) => {
+//       if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+//         setShowProfile(false);
+//       }
+//     };
+//     document.addEventListener("mousedown", handleClickOutside);
+//     return () => document.removeEventListener("mousedown", handleClickOutside);
+//   }, []);
+
+//   // ================= THEME TOGGLE =================
+//   const toggleTheme = () => {
+//     const newTheme = theme === "light" ? "dark" : "light";
+//     setTheme(newTheme);
+//     localStorage.setItem("theme", newTheme);
+//     document.documentElement.classList.toggle("dark", newTheme === "dark");
 //   };
 
 //   return (
-//     <header className="fixed top-0 left-0 right-0 h-16 z-50 bg-gradient-to-r from-orange-500 to-amber-400 shadow-lg flex items-center justify-between px-4">
-      
-//       {/* Left: Hamburger + Logo */}
-//       <div className="flex items-center gap-3">
-//         <button
-//           className="p-2 rounded-md hover:bg-white/20 transition md:hidden"
-//           onClick={handleToggleSidebar}
-//         >
-//           <Menu size={24} />
-//         </button>
-
-//         <div className="flex items-center gap-2 cursor-pointer select-none">
-//           <div className="h-10 w-10 rounded-full bg-white text-orange-500 flex items-center justify-center font-bold text-lg shadow-md">
-//             एस
-//           </div>
-//           <span className="hidden sm:block font-bold text-lg tracking-wide text-white">
-//             ShivSena Portal
-//           </span>
-//         </div>
-//       </div>
-
-//       {/* Search Bar */}
-//       {/* <div className="flex-1 mx-4 hidden md:flex">
-//         <input
-//           placeholder="Search members, taluka, complaints..."
-//           className="w-full max-w-md px-4 py-2 rounded-xl border border-white/30 bg-white/20 text-white placeholder-white/70 shadow-sm focus:outline-none focus:ring-2 focus:ring-white/50 backdrop-blur-sm transition"
-//         />
-//       </div> */}
-
-//       {/* Right Icons */}
+//     <nav className="w-full h-16 bg-orange-400 dark:bg-blue-950 dark:text-white text-white rounded-[15px] shadow-lg flex items-center px-6 justify-between">
+//       {/* Left: Sidebar Toggle & Brand */}
 //       <div className="flex items-center gap-4">
-//         <button className="relative p-2 rounded-full hover:bg-white/20 transition">
-//           <Bell size={20} />
-//           <span className="absolute -top-1 -right-1 px-2 py-0.5 bg-red-600 text-white text-xs rounded-full animate-pulse">
-//             3
-//           </span>
+//         <button onClick={onToggleSidebar} className="p-2 rounded-lg hover:bg-orange-500/20">
+//           <LayoutDashboard className="w-6 h-6" />
 //         </button>
-
-//         <NavLink
-//           to="/profile"
-//           className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/20 transition text-white"
-//         >
-//           <User size={18} /> Profile
-//         </NavLink>
-
-//         <button className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/20 transition text-white">
-//           <LogOut size={18} /> Logout
-//         </button>
-//       </div>
-//     </header>
-//   );
-// }
-
-
-// import React, { useState } from "react";
-// import { Menu, Bell, User, LogOut, X } from "lucide-react";
-// import { NavLink } from "react-router-dom";
-// import bgSmall from "@/assets/images/image.png";
-
-
-// type Props = {
-//   sidebarHidden?: boolean;      // 👈 NEW PROP
-//   onToggleSidebar?: () => void;
-// };
-
-// export default function TopNavbar({ sidebarHidden = false, onToggleSidebar }: Props) {
-//   const [localToggle, setLocalToggle] = useState(false);
-
-//   const handleToggleSidebar = () => {
-//     setLocalToggle(!localToggle);
-//     onToggleSidebar?.();
-//   };
-
-//   return (
-//     <header className="fixed top-0 left-0 right-0 h-16 z-50 bg-gradient-to-r from-orange-500 to-amber-400 shadow-lg flex items-center justify-between px-4">
-
-//       {/* Left: Hamburger + Logo */}
-//       <div className="flex items-center gap-3">
-
-//         {/* HAMBURGER ONLY WHEN SIDEBAR IS HIDDEN */}
-//         {sidebarHidden && (
-//           <button
-//             className="p-2 rounded-md hover:bg-white/20 transition"
-//             onClick={handleToggleSidebar}
-//           >
-//             <Menu size={26} className="text-white" />
-//           </button>
-//         )}
-
-//         {/* OR Show Close Icon if sidebar is open (optional) */}
-//         {!sidebarHidden && (
-//           <button
-//             className="p-2 rounded-md hover:bg-white/20 transition md:hidden"
-//             onClick={handleToggleSidebar}
-//           >
-//             <X size={26} className="text-white" />
-//           </button>
-//         )}
-
-//         {/* Logo */}
-//         <div className="flex items-center gap-2 cursor-pointer select-none">
-//           <div className="h-12 w-13 rounded-full bg-white text-orange-500 flex items-center justify-center font-bold text-lg shadow-md">
-//             <img
-//                         src={bgSmall}
-//                         alt="Login Background"
-//                         className="w-auto h-full object-cover"
-//                         style={{ pointerEvents: "none", userSelect: "none" }}
-//                       />
-//           </div>
-
-//           <span className="hidden sm:inline-block font-bold text-lg tracking-wide text-white">
-//             Dharashiv Lokshabha
-//           </span>
-//         </div>
+//         <span className="text-xl font-bold">DHARASHIV</span>
 //       </div>
 
-//       {/* Right Side Icons */}
-//       <div className="flex items-center gap-4">
-
-//         <button className="relative p-2 rounded-full hover:bg-white/20 transition text-white">
-//           <Bell size={20} />
-//           <span className="absolute -top-1 -right-1 px-1.5 py-0.5 bg-red-600 text-white text-xs rounded-full animate-pulse">
-//             3
-//           </span>
-//         </button>
-
-//         <NavLink
-//           to="/profile"
-//           className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/20 transition text-white"
-//         >
-//           <User size={18} /> Profile
-//         </NavLink>
-
-//         <button className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/20 transition text-white">
-//           <LogOut size={18} /> Logout
-//         </button>
-
-//       </div>
-//     </header>
-//   );
-// }
-
-
-// import React, { useState } from "react";
-// import { Menu, Bell, User, LogOut, X, Sun, Moon } from "lucide-react";
-// import { NavLink } from "react-router-dom";
-// import bgSmall from "@/assets/images/image.png";
-// import { useTheme } from "@/context/ThemeContext"; // 👈 import your updated context
-
-// type Props = {
-//   sidebarHidden?: boolean;
-//   onToggleSidebar?: () => void;
-// };
-
-// export default function TopNavbar({ sidebarHidden = false, onToggleSidebar }: Props) {
-//   const [localToggle, setLocalToggle] = useState(false);
-//   const { theme, toggleTheme } = useTheme(); // 👈 updated to use `theme`
-
-//   const handleToggleSidebar = () => {
-//     setLocalToggle(!localToggle);
-//     onToggleSidebar?.();
-//   };
-
-//   return (
-//     <header className="fixed top-0 left-0 right-0 h-16 z-50 bg-gradient-to-r from-orange-500 to-amber-400 shadow-lg flex items-center justify-between px-4">
-
-//       {/* Left: Hamburger + Logo */}
-//       <div className="flex items-center gap-3">
-//         {sidebarHidden && (
-//           <button
-//             className="p-2 rounded-md hover:bg-white/20 transition"
-//             onClick={handleToggleSidebar}
-//           >
-//             <Menu size={26} className="text-white" />
-//           </button>
-//         )}
-
-//         {!sidebarHidden && (
-//           <button
-//             className="p-2 rounded-md hover:bg-white/20 transition md:hidden"
-//             onClick={handleToggleSidebar}
-//           >
-//             <X size={26} className="text-white" />
-//           </button>
-//         )}
-
-//         {/* Logo */}
-//         <div className="flex items-center gap-2 cursor-pointer select-none">
-//           <div className="h-12 w-13 rounded-full bg-white text-orange-500 flex items-center justify-center font-bold text-lg shadow-md">
-//             <img
-//               src={bgSmall}
-//               alt="Login Background"
-//               className="w-auto h-full object-cover"
-//               style={{ pointerEvents: "none", userSelect: "none" }}
-//             />
-//           </div>
-
-//           <span className="hidden sm:inline-block font-bold text-lg tracking-wide text-white">
-//             Dharashiv Lokshabha
-//           </span>
-//         </div>
-//       </div>
-
-//       {/* Right Side Icons */}
-//       <div className="flex items-center gap-4">
-
-//         {/* Theme toggle button */}
-//         <button
-//           onClick={toggleTheme}
-//           className="p-2 rounded-full hover:bg-white/20 transition text-white"
-//           title="Toggle dark/light theme"
-//         >
-//           {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+//       {/* Right: Actions */}
+//       <div className="flex items-center gap-6">
+//         {/* Theme Toggle */}
+//         <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-white/20 dark:hover:bg-white/10 transition">
+//           {theme === "light" ? <Moon /> : <Sun />}
 //         </button>
 
 //         {/* Notifications */}
-//         <button className="relative p-2 rounded-full hover:bg-white/20 transition text-white">
-//           <Bell size={20} />
-//           <span className="absolute -top-1 -right-1 px-1.5 py-0.5 bg-red-600 text-white text-xs rounded-full animate-pulse">
-//             3
-//           </span>
-//         </button>
+//         <Bell className="w-6 h-6 cursor-pointer hover:text-gray-200 transition" />
 
-//         {/* Profile */}
-//         <NavLink
-//           to="/profile"
-//           className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/20 transition text-white"
-//         >
-//           <User size={18} /> Profile
-//         </NavLink>
-
-//         {/* Logout */}
-//         <button className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/20 transition text-white">
-//           <LogOut size={18} /> Logout
-//         </button>
-
-//       </div>
-//     </header>
-//   );
-// }
-
-// import React, { useState } from "react";
-// import { Menu, X, Sun, Moon, Bell, User, LogOut } from "lucide-react";
-// import { NavLink } from "react-router-dom";
-// import { useTheme } from "@/context/ThemeContext";
-// import bgSmall from "@/assets/images/image.png";
-
-// type Props = {
-//   sidebarHidden?: boolean;
-//   onToggleSidebar?: () => void;
-// };
-
-// export default function TopNavbar({ sidebarHidden = false, onToggleSidebar }: Props) {
-//   const [localToggle, setLocalToggle] = useState(false);
-//   const { theme, toggleTheme } = useTheme();
-
-//   const handleToggleSidebar = () => {
-//     setLocalToggle(!localToggle);
-//     onToggleSidebar?.();
-//   };
-
-//   return (
-//     <header className="fixed top-0 left-0 right-0 h-16 z-50 flex items-center justify-between px-4 bg-gradient-to-r from-orange-500 to-amber-400 dark:from-gray-800 dark:to-gray-900 shadow-lg transition-colors duration-300">
-//       {/* Left: Hamburger + Logo */}
-//       <div className="flex items-center gap-3">
-//         {sidebarHidden ? (
-//           <button
-//             className="p-2 rounded-md hover:bg-white/20 dark:hover:bg-gray-700 transition"
-//             onClick={handleToggleSidebar}
+//         {/* Profile Dropdown */}
+//         <div ref={profileRef} className="relative cursor-pointer">
+//           <div
+//             onClick={() => setShowProfile((p) => !p)}
+//             className="flex items-center gap-3 py-1.5 px-4 rounded-xl shadow-sm
+//               bg-white dark:bg-transparent
+//               text-gray-900 dark:text-blue-200 hover:bg-orange-100 dark:hover:bg-blue-900 transition"
 //           >
-//             <Menu size={26} className="text-white dark:text-gray-200" />
-//           </button>
-//         ) : (
-//           <button
-//             className="p-2 rounded-md hover:bg-white/20 dark:hover:bg-gray-700 transition md:hidden"
-//             onClick={handleToggleSidebar}
-//           >
-//             <X size={26} className="text-white dark:text-gray-200" />
-//           </button>
-//         )}
-
-//         {/* Logo */}
-//         <div className="flex items-center gap-2 cursor-pointer select-none">
-//           <div className="h-12 w-12 rounded-full bg-white dark:bg-gray-700 flex items-center justify-center shadow-md">
-//             <img
-//               src={bgSmall}
-//               alt="Logo"
-//               className="w-auto h-full object-cover pointer-events-none select-none"
-//             />
+//             <div className="hidden sm:block">
+//               <p className="text-xs font-bold">{admin?.name || "Guest"}</p>
+//               <p className="text-[10px]">{admin?.email || "No email"}</p>
+//             </div>
+//             <div className="w-8 h-8 bg-orange-100 dark:bg-orange-900 rounded-full flex items-center justify-center">
+//               <User />
+//             </div>
 //           </div>
-//           <span className="hidden sm:inline-block font-bold text-lg tracking-wide text-white dark:text-gray-200">
-//             Dharashiv Loksabha
-//           </span>
+
+//           {/* Popup */}
+//           {showProfile && (
+//             <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-2xl shadow-xl border dark:border-gray-700 p-4 z-50">
+//               <p className="text-sm font-semibold">Admin Profile</p>
+//               <hr className="my-2 dark:border-gray-700" />
+//               <div className="space-y-2 text-sm">
+//                 <p>
+//                   <span className="font-semibold">Name: </span>
+//                   {admin?.name || "Guest"}
+//                 </p>
+//                 <p>
+//                   <span className="font-semibold">Email: </span>
+//                   {admin?.email || "No email"}
+//                 </p>
+//                 <p>
+//                   <span className="font-semibold">Phone: </span>
+//                   {admin?.phone || "No phone"}
+//                 </p>
+//                 <p>
+//                   <span className="font-semibold">Role: </span>
+//                   {admin?.role || "—"}
+//                 </p>
+//               </div>
+//               <hr className="my-2 dark:border-gray-700" />
+//               <button
+//                 className="w-full text-sm py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white transition"
+//                 onClick={logout}
+//               >
+//                 Logout
+//               </button>
+//             </div>
+//           )}
 //         </div>
 //       </div>
-
-//       {/* Right Side Icons */}
-//       <div className="flex items-center gap-4">
-//         {/* Theme toggle */}
-//         <button
-//           onClick={toggleTheme}
-//           className="p-2 rounded-full hover:bg-white/20 dark:hover:bg-gray-700 transition text-white dark:text-gray-200"
-//         >
-//           {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
-//         </button>
-
-//         {/* Notifications */}
-//         <button className="relative p-2 rounded-full hover:bg-white/20 dark:hover:bg-gray-700 transition text-white dark:text-gray-200">
-//           <Bell size={20} />
-//           <span className="absolute -top-1 -right-1 px-1.5 py-0.5 bg-red-600 text-white text-xs rounded-full animate-pulse">
-//             3
-//           </span>
-//         </button>
-
-//         {/* Profile */}
-//         <NavLink
-//           to="/profile"
-//           className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/20 dark:hover:bg-gray-700 transition text-white dark:text-gray-200"
-//         >
-//           <User size={18} /> Profile
-//         </NavLink>
-
-//         {/* Logout */}
-//         <button className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/20 dark:hover:bg-gray-700 transition text-white dark:text-gray-200">
-//           <LogOut size={18} /> Logout
-//         </button>
-//       </div>
-//     </header>
+//     </nav>
 //   );
 // }
 
+"use client";
 
-
-import React, { useState, useRef, useEffect } from "react";
-import { Menu, X, Sun, Moon, Bell, User, LogOut } from "lucide-react";
-import { NavLink, useNavigate } from "react-router-dom";
-import { useTheme } from "@/context/ThemeContext";
-import bgSmall from "@/assets/images/image.png";
+import React, { useState, useEffect, useRef } from "react";
+import { LayoutDashboard, Bell, User, Sun, Moon } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
+import api from "@/lib/api"; // ✅ use your deployed backend
 
 type Props = {
   sidebarHidden?: boolean;
-  onToggleSidebar?: () => void;
+  onToggleSidebar: () => void;
 };
 
-export default function TopNavbar({
-  sidebarHidden = false,
-  onToggleSidebar,
-}: Props) {
-  const [localToggle, setLocalToggle] = useState(false);
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [notifications, setNotifications] = useState([
-    { id: 1, text: "New complaint submitted", read: false },
-    { id: 2, text: "Department updated", read: false },
-    { id: 3, text: "Village mapping completed", read: false },
-  ]);
+export default function TopNavbar({ onToggleSidebar }: Props) {
+  const { token, logout, isAuthenticated } = useAuth();
 
-  const { theme, toggleTheme } = useTheme();
-  const navigate = useNavigate();
-  const notifRef = useRef<HTMLDivElement>(null);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [showProfile, setShowProfile] = useState(false);
+  const profileRef = useRef<HTMLDivElement | null>(null);
 
-  /* ================= SIDEBAR ================= */
-  const handleToggleSidebar = () => {
-    setLocalToggle(!localToggle);
-    onToggleSidebar?.();
-  };
+  const [admin, setAdmin] = useState<{
+    adminId?: string;
+    name?: string;
+    email?: string;
+    phone?: string;
+    role?: string;
+  } | null>(null);
 
-  /* ================= LOGOUT ================= */
-  const handleLogout = () => {
-    localStorage.removeItem("token"); // or user data
-    localStorage.removeItem("user");
-
-    navigate("/login");
-  };
-
-  /* ================= NOTIFICATIONS ================= */
-  const unreadCount = notifications.filter(n => !n.read).length;
-
-  const markAllRead = () => {
-    setNotifications(prev =>
-      prev.map(n => ({ ...n, read: true }))
-    );
-  };
-
-  /* close notification dropdown on outside click */
+  // ================= LOAD ADMIN FROM LOCAL STORAGE =================
   useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
-        setShowNotifications(false);
+    if (!isAuthenticated) {
+      setAdmin(null);
+      return;
+    }
+
+    const stored = localStorage.getItem("admin");
+    if (!stored || stored === "undefined" || stored === "null") return;
+
+    try {
+      const parsed = JSON.parse(stored);
+      setAdmin(parsed);
+    } catch {
+      localStorage.removeItem("admin");
+      setAdmin(null);
+    }
+  }, [isAuthenticated, token]);
+
+  // ================= FETCH ADMIN PROFILE FROM DEPLOYED BACKEND =================
+  useEffect(() => {
+    const fetchAdminProfile = async () => {
+      if (!token) return;
+
+      const stored = localStorage.getItem("admin");
+      if (!stored) return;
+
+      let parsed: any;
+      try {
+        parsed = JSON.parse(stored);
+      } catch {
+        localStorage.removeItem("admin");
+        return;
+      }
+
+      if (!parsed?.adminId) return;
+
+      try {
+        // ✅ Use your Axios instance that points to Render backend
+        const res = await api.get(`/admin/id/${parsed.adminId}`);
+
+        const updated = {
+          adminId: res.data.adminId,
+          name: res.data.name,
+          email: res.data.email,
+          phone: res.data.phone,
+          role: res.data.role,
+        };
+
+        setAdmin(updated);
+        localStorage.setItem("admin", JSON.stringify(updated));
+      } catch (error) {
+        console.error("Failed to fetch admin profile", error);
       }
     };
-    document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+
+    if (isAuthenticated) fetchAdminProfile();
+  }, [isAuthenticated, token]);
+
+  // ================= DROPDOWN CLICK OUTSIDE =================
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+        setShowProfile(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  return (
-    <header className="fixed top-0 left-0 right-0 h-16 z-50 flex items-center justify-between px-4 bg-gradient-to-r from-orange-500 to-amber-400 dark:from-gray-800 dark:to-gray-900 shadow-lg">
-      {/* ================= LEFT ================= */}
-      <div className="flex items-center gap-3">
-        <button
-          className="p-2 rounded-md hover:bg-white/20 dark:hover:bg-gray-700 transition"
-          onClick={handleToggleSidebar}
-        >
-          {sidebarHidden ? (
-            <Menu size={26} className="text-white" />
-          ) : (
-            <X size={26} className="text-white md:hidden" />
-          )}
-        </button>
+  // ================= THEME TOGGLE =================
+  const toggleTheme = () => {
+    const newTheme = theme === "light" ? "dark" : "light";
+    setTheme(newTheme);
+    localStorage.setItem("theme", newTheme);
+    document.documentElement.classList.toggle("dark", newTheme === "dark");
+  };
 
-        {/* Logo */}
-        <div className="flex items-center gap-2 select-none cursor-pointer">
-          <div className="h-12 w-12 rounded-full bg-white dark:bg-gray-700 flex items-center justify-center shadow-md">
-            <img
-              src={bgSmall}
-              alt="Logo"
-              className="h-full object-cover"
-            />
-          </div>
-          <span className="hidden sm:block font-bold text-lg text-white">
-            Dharashiv Loksabha
-          </span>
-        </div>
+  return (
+    <nav className="w-full h-16 bg-orange-400 dark:bg-blue-950 dark:text-white text-white rounded-[15px] shadow-lg flex items-center px-6 justify-between">
+      {/* Left: Sidebar Toggle & Brand */}
+      <div className="flex items-center gap-4">
+        <button onClick={onToggleSidebar} className="p-2 rounded-lg hover:bg-orange-500/20">
+          <LayoutDashboard className="w-6 h-6" />
+        </button>
+        <span className="text-xl font-bold">DHARASHIV</span>
       </div>
 
-      {/* ================= RIGHT ================= */}
-      <div className="flex items-center gap-4">
-        {/* Theme */}
-        <button
-          onClick={toggleTheme}
-          className="p-2 rounded-full hover:bg-white/20 dark:hover:bg-gray-700 transition text-white"
-        >
-          {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+      {/* Right: Actions */}
+      <div className="flex items-center gap-6">
+        {/* Theme Toggle */}
+        <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-white/20 dark:hover:bg-white/10 transition">
+          {theme === "light" ? <Moon /> : <Sun />}
         </button>
 
         {/* Notifications */}
-        <div className="relative" ref={notifRef}>
-          <button
-            onClick={() => setShowNotifications(prev => !prev)}
-            className="relative p-2 rounded-full hover:bg-white/20 dark:hover:bg-gray-700 transition text-white"
+        <Bell className="w-6 h-6 cursor-pointer hover:text-gray-200 transition" />
+
+        {/* Profile Dropdown */}
+        <div ref={profileRef} className="relative cursor-pointer">
+          <div
+            onClick={() => setShowProfile((p) => !p)}
+            className="flex items-center gap-3 py-1.5 px-4 rounded-xl shadow-sm
+              bg-white dark:bg-transparent
+              text-gray-900 dark:text-blue-200 hover:bg-orange-100 dark:hover:bg-blue-900 transition"
           >
-            <Bell size={20} />
-            {unreadCount > 0 && (
-              <span className="absolute -top-1 -right-1 px-1.5 py-0.5 bg-red-600 text-xs rounded-full">
-                {unreadCount}
-              </span>
-            )}
-          </button>
+            <div className="hidden sm:block">
+              <p className="text-xs font-bold">{admin?.name || "Guest"}</p>
+              <p className="text-[10px]">{admin?.email || "No email"}</p>
+            </div>
+            <div className="w-8 h-8 bg-orange-100 dark:bg-orange-900 rounded-full flex items-center justify-center">
+              <User />
+            </div>
+          </div>
 
-          {showNotifications && (
-            <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-gray-800 rounded-lg shadow-lg overflow-hidden">
-              <div className="flex justify-between items-center px-4 py-2 border-b dark:border-gray-700">
-                <span className="font-semibold">Notifications</span>
-                <button
-                  onClick={markAllRead}
-                  className="text-sm text-blue-600 hover:underline"
-                >
-                  Mark all read
-                </button>
+          {/* Popup */}
+          {showProfile && (
+            <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-2xl shadow-xl border dark:border-gray-700 p-4 z-50">
+              <p className="text-sm font-semibold">Admin Profile</p>
+              <hr className="my-2 dark:border-gray-700" />
+              <div className="space-y-2 text-sm">
+                <p>
+                  <span className="font-semibold">Name: </span>
+                  {admin?.name || "Guest"}
+                </p>
+                <p>
+                  <span className="font-semibold">Email: </span>
+                  {admin?.email || "No email"}
+                </p>
+                <p>
+                  <span className="font-semibold">Phone: </span>
+                  {admin?.phone || "No phone"}
+                </p>
+                <p>
+                  <span className="font-semibold">Role: </span>
+                  {admin?.role || "—"}
+                </p>
               </div>
-
-              {notifications.length === 0 ? (
-                <p className="p-4 text-sm text-gray-500">No notifications</p>
-              ) : (
-                notifications.map(n => (
-                  <div
-                    key={n.id}
-                    className={`px-4 py-2 text-sm border-b dark:border-gray-700 ${
-                      n.read ? "text-gray-400" : "font-medium"
-                    }`}
-                  >
-                    {n.text}
-                  </div>
-                ))
-              )}
+              <hr className="my-2 dark:border-gray-700" />
+              <button
+                className="w-full text-sm py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white transition"
+                onClick={logout}
+              >
+                Logout
+              </button>
             </div>
           )}
         </div>
-
-        {/* Profile */}
-        <NavLink
-          to="/profile"
-          className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/20 dark:hover:bg-gray-700 transition text-white"
-        >
-          <User size={18} /> Profile
-        </NavLink>
-
-        {/* Logout */}
-        <button
-          onClick={handleLogout}
-          className="hidden md:flex items-center gap-2 px-3 py-1 rounded-lg hover:bg-white/20 dark:hover:bg-gray-700 transition text-white"
-        >
-          <LogOut size={18} /> Logout
-        </button>
       </div>
-    </header>
+    </nav>
   );
 }
