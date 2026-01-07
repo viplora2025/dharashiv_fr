@@ -1,22 +1,28 @@
 
+
+
+
 "use client";
 
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "@/api/axios";
 import { X, Eye, EyeOff } from "lucide-react";
+import { jwtDecode } from "jwt-decode";
 
 /* ================= TYPES ================= */
-interface Admin {
+interface LoginResponse {
+  accessToken: string;
+  refreshToken: string;
+  role: string;
+}
+
+interface NormalizedAdmin {
   _id: string;
   name: string;
   email: string;
-  role?: "admin" | "superAdmin";
-}
-
-interface LoginResponse {
-  token: string;
-  admin: Admin;
+  phone: string;
+  role: string;
 }
 
 const AdminLogin: React.FC = () => {
@@ -27,53 +33,68 @@ const AdminLogin: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  /* Password visibility */
   const [showPassword, setShowPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-
-  /* Forgot Password */
   const [showForgot, setShowForgot] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
 
-  
-  
-const handleLogin = async (e: React.FormEvent) => {
-  e.preventDefault();
-  setErrorMsg(null);
+  /* ================= HANDLE LOGIN ================= */
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
 
-  if (!email || !password) {
-    setErrorMsg("Email and password are required");
-    return;
-  }
+    if (!email || !password) {
+      setErrorMsg("Email and password are required");
+      return;
+    }
 
-  setLoading(true);
-  try {
-    const res = await api.post("/admins/login", { email, password });
+    setLoading(true);
 
-    // Store tokens and role correctly
-    // localStorage.setItem("accessToken", res.data.accessToken);
-    localStorage.setItem("token", res.data.accessToken);
+    try {
+      const res = await api.post<LoginResponse>("/admins/login", { email, password });
+      console.log("Login response:", res.data);
 
-    localStorage.setItem("refreshToken", res.data.refreshToken);
-    localStorage.setItem("role", res.data.role);
-localStorage.setItem("admin", JSON.stringify(res.data.admin));
+      const { accessToken, refreshToken, role } = res.data;
 
-    navigate("/dashboard",{ replace: true });
-  } catch (err: any) {
-    setErrorMsg(err?.response?.data?.message || "Login failed");
-  } finally {
-    setLoading(false);
-  }
-};
+      // Store tokens
+      localStorage.setItem("token", accessToken);
+      localStorage.setItem("refreshToken", refreshToken);
+      localStorage.setItem("role", role);
+
+      // Decode JWT safely
+      let decoded: any = {};
+      try {
+        decoded = jwtDecode(accessToken);
+      } catch (err) {
+        console.warn("JWT decode failed:", err);
+      }
+
+      // Normalize admin object
+      const normalizedAdmin: NormalizedAdmin = {
+        _id: decoded._id || decoded.id || "", // fallback if no _id
+        name: decoded.name ?? "Admin",
+        email: decoded.email ?? email,
+        phone: decoded.phone ?? "N/A",
+        role: decoded.role ?? role ?? "admin",
+      };
+
+      localStorage.setItem("admin", JSON.stringify(normalizedAdmin));
+      console.log("Admin stored successfully:", normalizedAdmin);
+
+      navigate("/dashboard", { replace: true });
+    } catch (err: any) {
+      console.error("Login error:", err.response?.data || err.message);
+      setErrorMsg(err?.response?.data?.message || "Login failed");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   /* ================= SEND OTP ================= */
   const sendOtp = async () => {
-    if (!email) {
-      alert("Email required");
-      return;
-    }
+    if (!email) return alert("Email required");
 
     try {
       await api.post("/admins/forgot-password", { email });
@@ -85,18 +106,10 @@ localStorage.setItem("admin", JSON.stringify(res.data.admin));
 
   /* ================= RESET PASSWORD ================= */
   const resetPassword = async () => {
-    if (!otp || !newPassword) {
-      alert("All fields required");
-      return;
-    }
+    if (!otp || !newPassword) return alert("All fields required");
 
     try {
-      await api.post("/admins/reset-password", {
-        email,
-        otp,
-        newPassword,
-      });
-
+      await api.post("/admins/reset-password", { email, otp, newPassword });
       alert("Password reset successful");
       setShowForgot(false);
       setOtpSent(false);
@@ -109,24 +122,15 @@ localStorage.setItem("admin", JSON.stringify(res.data.admin));
 
   return (
     <>
-      {/* ================= MAIN LAYOUT ================= */}
+      {/* ================= LOGIN FORM ================= */}
       <div className="min-h-screen w-full flex overflow-hidden">
-        {/* RIGHT LOGIN FORM */}
         <div className="w-full flex items-center justify-center bg-orange-500">
-<div className="w-3/4 max-w-sm h-[400px] bg-white rounded-xl shadow-xl p-6 flex flex-col justify-center">
+          <div className="w-3/4 max-w-sm h-[400px] bg-white rounded-xl shadow-xl p-6 flex flex-col justify-center">
             <form onSubmit={handleLogin}>
-              <h2 className="text-2xl font-bold text-center mb-2">
-                Admin Panel Login
-              </h2>
-              <p className="text-sm text-center text-gray-500 mb-4">
-                Only Admin & Super Admin allowed
-              </p>
+              <h2 className="text-2xl font-bold text-center mb-2">Admin Panel Login</h2>
+              <p className="text-sm text-center text-gray-500 mb-4">Only Admin & Super Admin allowed</p>
 
-              {errorMsg && (
-                <p className="text-red-600 text-sm text-center mb-3">
-                  {errorMsg}
-                </p>
-              )}
+              {errorMsg && <p className="text-red-600 text-sm text-center mb-3">{errorMsg}</p>}
 
               <input
                 type="email"
@@ -136,7 +140,7 @@ localStorage.setItem("admin", JSON.stringify(res.data.admin));
                 onChange={(e) => setEmail(e.target.value)}
               />
 
-              {/* ===== PASSWORD WITH EYE TOGGLE ===== */}
+              {/* ===== PASSWORD ===== */}
               <div className="relative mb-3">
                 <input
                   type={showPassword ? "text" : "password"}
@@ -145,7 +149,6 @@ localStorage.setItem("admin", JSON.stringify(res.data.admin));
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
-
                 <span
                   className="absolute right-3 top-2.5 cursor-pointer text-gray-600"
                   onClick={() => setShowPassword(!showPassword)}
@@ -176,20 +179,12 @@ localStorage.setItem("admin", JSON.stringify(res.data.admin));
       {/* ================= FORGOT PASSWORD MODAL ================= */}
       {showForgot && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() => setShowForgot(false)}
-          />
-
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowForgot(false)} />
           <div className="relative bg-white p-6 rounded-lg w-full max-w-md">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-semibold text-lg">Reset Password</h3>
-              <X
-                className="cursor-pointer"
-                onClick={() => setShowForgot(false)}
-              />
+              <X className="cursor-pointer" onClick={() => setShowForgot(false)} />
             </div>
-
             {!otpSent ? (
               <>
                 <input
@@ -199,10 +194,7 @@ localStorage.setItem("admin", JSON.stringify(res.data.admin));
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <button
-                  onClick={sendOtp}
-                  className="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 transition"
-                >
+                <button onClick={sendOtp} className="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 transition">
                   Send OTP
                 </button>
               </>
@@ -214,8 +206,6 @@ localStorage.setItem("admin", JSON.stringify(res.data.admin));
                   value={otp}
                   onChange={(e) => setOtp(e.target.value)}
                 />
-
-                {/* ===== NEW PASSWORD WITH EYE ===== */}
                 <div className="relative mb-3">
                   <input
                     type={showNewPassword ? "text" : "password"}
@@ -224,23 +214,11 @@ localStorage.setItem("admin", JSON.stringify(res.data.admin));
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                   />
-
-                  <span
-                    className="absolute right-3 top-2.5 cursor-pointer text-gray-600"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                  >
-                    {showNewPassword ? (
-                      <EyeOff size={18} />
-                    ) : (
-                      <Eye size={18} />
-                    )}
+                  <span className="absolute right-3 top-2.5 cursor-pointer text-gray-600" onClick={() => setShowNewPassword(!showNewPassword)}>
+                    {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </span>
                 </div>
-
-                <button
-                  onClick={resetPassword}
-                  className="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 transition"
-                >
+                <button onClick={resetPassword} className="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 transition">
                   Reset Password
                 </button>
               </>
@@ -251,5 +229,5 @@ localStorage.setItem("admin", JSON.stringify(res.data.admin));
     </>
   );
 };
- export default AdminLogin;
 
+export default AdminLogin;

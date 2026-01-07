@@ -3,7 +3,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "https://dharashiv-b.onrender.com/api",
+  baseURL: "http://localhost:4000/api",
 });
 
 // Attach token to each request
@@ -30,7 +30,7 @@ API.interceptors.response.use(
           return Promise.reject(error);
         }
 
-        const res = await axios.post("https://dharashiv-b.onrender.com/api/auth/refresh", {
+        const res = await axios.post("http://localhost:4000/api/auth/refresh-token", {
           refreshToken,
         });
 

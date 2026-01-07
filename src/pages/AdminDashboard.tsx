@@ -169,14 +169,30 @@ const ComplaintsLineChartWithMap: React.FC = () => {
         <div className="flex-1 h-[500px] rounded-xl overflow-hidden shadow">
 
           <MapContainer
-            center={osmanabadCenter}
-            zoom={10}
-            scrollWheelZoom={true}
-            style={{ height: "100%", width: "100%" }}
-          >
-            <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-            {geoJsonData && <GeoJSON data={geoJsonData} />}
-          </MapContainer>
+  center={osmanabadCenter}
+  zoom={10}
+  scrollWheelZoom={true}
+  style={{ height: "100%", width: "100%" }}
+>
+  <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+
+  {geoJsonData && (
+    <GeoJSON
+      data={geoJsonData}
+      style={() => ({
+        color: "",   // border color
+        weight: 2,           // border thickness
+        fillOpacity: 0,      // fully transparent fill
+      })}
+      onEachFeature={(feature, layer) => {
+        if (feature.properties?.name) {
+          layer.bindPopup(`<strong>${feature.properties.name}</strong>`);
+        }
+      }}
+    />
+  )}
+</MapContainer>
+
         </div>
       </div>
     </div>
