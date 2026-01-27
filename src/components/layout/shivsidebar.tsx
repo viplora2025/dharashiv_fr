@@ -1,9 +1,5 @@
 
-
-
-
 "use client";
-
 import React from "react";
 import { NavLink } from "react-router-dom";
 import {
@@ -33,8 +29,10 @@ export default function ShivSenaSidebar({
     { id: "taluka", title: "Taluka", url: "/dashboard/taluka", Icon: MapPin },
     { id: "complaints", title: "Complaints", url: "/dashboard/complaints", Icon: MessageCircle },
     { id: "department", title: "Department", url: "/dashboard/Department", Icon: Building },
+    {id:"events", title:"Events", url:"/dashboard/events", Icon: MapPin},
     { id: "complainerlist", title: "Complainer List", url: "/dashboard/ComplaintList", Icon: ListChecks },
     { id: "Adminlist", title: "Admin List", url: "/dashboard/Adminlist", Icon: Users },
+    { id: "visitor", title: "Visitor", url: "/dashboard/visitor", Icon: Users },
   //  { id: "loginout", title: "Login/Logout", url: "/login", Icon: LogOut },
   ];
 

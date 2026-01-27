@@ -15,6 +15,8 @@ import TalukaPage from "./pages/Taluka";
 import DepartmentPage from "./pages/Depatment";
 import ComplainerPage from "./pages/ComplaintsList";
 import AdminCRUD from "./pages/AdminList";
+import VisitorPage from "./pages/visitor";
+import EventPage from "./pages/events";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { AuthProvider } from "@/context/AuthContext";
 
@@ -43,6 +45,8 @@ export default function App() {
             <Route path="Department" element={<DepartmentPage />} />
             <Route path="ComplaintList" element={<ComplainerPage />} />
             <Route path="AdminList" element={<AdminCRUD />} />
+            <Route path="visitor" element={<VisitorPage />} />
+            <Route path="events" element={<EventPage />} />
           </Route>
 
           {/* Fallback */}
