@@ -1,333 +1,13 @@
-
-"use client";
-
-import React, { useEffect, useState, useMemo } from "react";
-import axios from "axios";
-import { Button } from "@/components/ui/button";
-import {
-  Plus,
-  Edit2,
-  Trash2,
-  Search,
-  FileText,
-  X,
-  Calendar,
-  Filter,
-  MapPin,
-  User,
-} from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-
-/* ================= TYPES ================= */
-interface Complainer {
-  _id: string;
-  name: any;
-  phone?: string;
-  taluka: any;
-  village: any;
-  createdAt?: string;
-}
-
-interface ComplaintSummary {
-  _id: string;
-  complaintId: string;
-  subject: string;
-  status: string;
-  createdAt: string;
-}
-
-/* ================= AXIOS ================= */
-const api = axios.create({
-  baseURL: "http://localhost:4000/api",
-});
-
-api.interceptors.request.use((config) => {
-  const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
-  if (token) {
-    config.headers = config.headers || {};
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-/* ================= SAFE TEXT HELPER ================= */
-const safeText = (value: any): string => {
-  if (!value) return "";
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (typeof value === "object") {
-    if (value.en) return value.en;
-    if (value.mr) return value.mr;
-    if (value.name) return typeof value.name === 'object' ? (value.name.en || value.name.mr) : value.name;
-  }
-  return "";
-};
-
-export default function ComplainerPage() {
-  const [complainers, setComplainers] = useState<Complainer[]>([]);
-  const [complaints, setComplaints] = useState<ComplaintSummary[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [loadingHistory, setLoadingHistory] = useState(false);
-  const [search, setSearch] = useState("");
-  
-  // New Filter States
-  const [selectedTaluka, setSelectedTaluka] = useState("All");
-
-  const [showModal, setShowModal] = useState(false);
-  const [showHistoryModal, setShowHistoryModal] = useState(false);
-  const [editing, setEditing] = useState<Complainer | null>(null);
-  const [selectedComplainer, setSelectedComplainer] = useState<Complainer | null>(null);
-
-  const [form, setForm] = useState({ name: "", phone: "", taluka: "", village: "" });
-
-  const fetchComplainers = async () => {
-    try {
-      setLoading(true);
-      const res = await api.get("/complainers");
-      setComplainers(res.data || []);
-    } catch (err) {
-      console.error("Failed to load complainers");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { fetchComplainers(); }, []);
-
-  /* ================= DYNAMIC FILTER OPTIONS ================= */
-  const talukaOptions = useMemo(() => {
-    const list = complainers.map(c => safeText(c.taluka)).filter(t => t !== "");
-    return ["All", ...Array.from(new Set(list))];
-  }, [complainers]);
-
-  /* ================= FILTERING LOGIC ================= */
-  const filtered = complainers.filter((c) => {
-    const name = safeText(c.name) || "Anonymous";
-    const taluka = safeText(c.taluka);
-    const matchesSearch = name.toLowerCase().includes(search.toLowerCase()) || (c.phone && c.phone.includes(search));
-    const matchesTaluka = selectedTaluka === "All" || taluka === selectedTaluka;
-    
-    return matchesSearch && matchesTaluka;
-  });
-
-  /* ================= ACTIONS ================= */
-  const openHistoryModal = async (c: Complainer) => {
-    setSelectedComplainer(c);
-    setShowHistoryModal(true);
-    setLoadingHistory(true);
-    try {
-      const res = await api.get(`/complaints/by-complainer/${c._id}`);
-      setComplaints(res.data?.data || []);
-    } catch (err) {
-      setComplaints([]);
-    } finally {
-      setLoadingHistory(false);
-    }
-  };
-
-  const saveComplainer = async () => {
-    try {
-      setLoading(true);
-      editing 
-        ? await api.put(`/complainers/${editing._id}`, form)
-        : await api.post("/complainers", form);
-      setShowModal(false);
-      fetchComplainers();
-    } catch {
-      alert("Save failed");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="p-6 min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* HEADER & FILTERS */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 mb-6 shadow-sm">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <h1 className="text-2xl font-black flex items-center gap-2">
-               Complainer Directory
-            </h1>
-            <p className="text-sm text-gray-500">Filter by taluka or search by name/phone</p>
-          </div>
-
-          <div className="flex flex-wrap gap-3 w-full md:w-auto">
-            {/* Taluka Filter */}
-            <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-700 px-3 py-1 rounded-xl">
-              <Filter size={16} className="text-gray-400" />
-              <select 
-                className="bg-transparent border-none text-sm focus:ring-0 outline-none"
-                value={selectedTaluka}
-                onChange={(e) => setSelectedTaluka(e.target.value)}
-              >
-                {talukaOptions.map(t => <option key={t} value={t}>{t}</option>)}
-              </select>
-            </div>
-
-            <div className="relative flex-1 md:flex-none">
-              <Search className="absolute left-3 top-3 text-gray-400" size={18} />
-              <input
-                className="pl-10 h-11 w-full rounded-xl border bg-white dark:bg-gray-900"
-                placeholder="Search name or phone..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
-            <Button onClick={() => { setEditing(null); setForm({name:"", phone:"", taluka:"", village:""}); setShowModal(true); }}>
-              <Plus size={16} className="mr-2" /> Add New
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* DATA TABLE */}
-      <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border overflow-hidden">
-        <Table>
-          <TableHeader className="bg-slate-50 dark:bg-slate-900">
-            <TableRow>
-              <TableHead className="w-[80px]">Sr.</TableHead>
-              <TableHead>Full Name</TableHead>
-              <TableHead>Contact</TableHead>
-              <TableHead>Village / Taluka</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-
-          <TableBody>
-            {filtered.length > 0 ? filtered.map((c, i) => {
-              const name = safeText(c.name);
-              return (
-                <TableRow key={c._id} className="hover:bg-gray-50/50">
-                  <TableCell className="font-medium text-gray-400">{i + 1}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center text-orange-600">
-                        <User size={14} />
-                      </div>
-                      <span className={!name ? "italic text-gray-400" : "font-semibold"}>
-                        {name || "Anonymous"}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell>{c.phone || "N/A"}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1 text-sm text-gray-600">
-                      <MapPin size={14} className="text-blue-500" />
-                      <span>{safeText(c.village) || "Unknown"}</span>
-                      <span className="text-gray-300 mx-1">|</span>
-                      <span className="font-medium">{safeText(c.taluka) || "Unknown"}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button variant="outline" size="sm" onClick={() => openHistoryModal(c)}>
-                        <FileText size={14} className="mr-1"/> History
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => { setEditing(c); setForm({name: safeText(c.name), phone: c.phone || "", taluka: safeText(c.taluka), village: safeText(c.village)}); setShowModal(true); }}>
-                        <Edit2 size={14} />
-                      </Button>
-                      <Button variant="ghost" size="icon" className="text-red-500" onClick={() => { if(window.confirm("Delete?")) api.delete(`/complainers/${c._id}`).then(fetchComplainers) }}>
-                        <Trash2 size={14} />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              );
-            }) : (
-              <TableRow>
-                <TableCell colSpan={5} className="h-32 text-center text-gray-400">
-                  No complainers found for the selected criteria.
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
-      </div>
-
-      {/* MODAL FOR COMPLAINT HISTORY (As per your request) */}
-      {showHistoryModal && selectedComplainer && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl">
-            <div className="p-6 border-b flex justify-between items-center bg-slate-50 dark:bg-slate-900 rounded-t-2xl">
-              <div>
-                <h2 className="text-xl font-bold">Complaint History</h2>
-                <p className="text-sm text-gray-500">{safeText(selectedComplainer.name) || "Anonymous"} • {safeText(selectedComplainer.village)}</p>
-              </div>
-              <Button variant="ghost" size="icon" onClick={() => setShowHistoryModal(false)}>
-                <X />
-              </Button>
-            </div>
-
-            <div className="p-6 overflow-auto flex-1">
-              {loadingHistory ? (
-                <div className="space-y-4">
-                  {[1,2,3].map(i => <div key={i} className="h-12 bg-gray-100 animate-pulse rounded-lg" />)}
-                </div>
-              ) : complaints.length === 0 ? (
-                <div className="text-center py-12 text-gray-400">This user hasn't filed any complaints yet.</div>
-              ) : (
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Complaint ID</TableHead>
-                      <TableHead>Subject</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Date</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {complaints.map((c) => (
-                      <TableRow key={c._id}>
-                        <TableCell className="font-mono font-bold text-blue-600">{c.complaintId}</TableCell>
-                        <TableCell>{c.subject}</TableCell>
-                        <TableCell>
-                          <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            c.status === 'Resolved' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'
-                          }`}>
-                            {c.status}
-                          </span>
-                        </TableCell>
-                        <TableCell className="text-gray-500 flex items-center gap-1">
-                          <Calendar size={12} />
-                          {new Date(c.createdAt).toLocaleDateString()}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
+// // // //comaplainer form 
 
 
 // "use client";
 
 // import React, { useEffect, useState } from "react";
-// import axios from "axios";
+// import API from "@/lib/api";
+// import axios from "axios"; // Ensure axios is imported or use your API instance
 // import { Button } from "@/components/ui/button";
-// import {
-//   Plus,
-//   Edit2,
-//   Trash2,
-//   Search,
-//   FileText,
-//   X,
-//   Calendar,
-// } from "lucide-react";
+// import { X, Plus, Trash2, Edit2, Search, MapPin, Eye } from "lucide-react";
 // import {
 //   Table,
 //   TableBody,
@@ -337,285 +17,704 @@ export default function ComplainerPage() {
 //   TableRow,
 // } from "@/components/ui/table";
 
-// /* ================= TYPES ================= */
+// // --- TYPES ---
+// interface NameLoc {
+//   en: string;
+//   mr: string;
+// }
+
 // interface Complainer {
 //   _id: string;
-//   name: any;
-//   phone?: string;
-//   taluka: any;
-//   village: any;
-//   createdAt?: string;
+//   complainerId: string;
+//   name: string;
+//   phone: string;
+//   taluka: { _id: string; name: NameLoc };
+//   village: { _id: string; name: NameLoc };
 // }
 
-// interface ComplaintSummary {
-//   _id: string;
-//   complaintId: string;
-//   subject: string;
-//   status: string;
-//   createdAt: string;
-// }
-
-// /* ================= AXIOS ================= */
-// const api = axios.create({
-//   baseURL: "http://localhost:4000/api",
-// });
-
-// api.interceptors.request.use((config) => {
-//   const token =
-//     typeof window !== "undefined" ? localStorage.getItem("token") : null;
-//   if (token) {
-//     config.headers = config.headers || {};
-//     config.headers.Authorization = `Bearer ${token}`;
-//   }
-//   return config;
-// });
-
-// /* ================= SAFE TEXT ================= */
-// const safeText = (value: any): string => {
-//   if (!value) return "-";
-//   if (typeof value === "string" || typeof value === "number")
-//     return String(value);
-//   if (typeof value === "object") {
-//     if (typeof value.name === "string") return value.name;
-//     if (typeof value.name === "object")
-//       return value.name.en || value.name.mr || "-";
-//     if (typeof value.en === "string") return value.en;
-//     if (typeof value.mr === "string") return value.mr;
-//   }
-//   return "-";
-// };
-
-// /* ================= COMPONENT ================= */
 // export default function ComplainerPage() {
 //   const [complainers, setComplainers] = useState<Complainer[]>([]);
-//   const [complaints, setComplaints] = useState<ComplaintSummary[]>([]);
+//   const [talukas, setTalukas] = useState<any[]>([]);
+//   const [villages, setVillages] = useState<any[]>([]);
 //   const [loading, setLoading] = useState(false);
-//   const [loadingHistory, setLoadingHistory] = useState(false);
-//   const [error, setError] = useState("");
-//   const [search, setSearch] = useState("");
+//   const [searchTerm, setSearchTerm] = useState("");
 
+//   // Modal & Form State
 //   const [showModal, setShowModal] = useState(false);
-//   const [showHistoryModal, setShowHistoryModal] = useState(false);
-
-//   const [editing, setEditing] = useState<Complainer | null>(null);
-//   const [selectedComplainer, setSelectedComplainer] =
-//     useState<Complainer | null>(null);
-
+//   const [editingId, setEditingId] = useState<string | null>(null);
+//   const [selectedComplaint, setSelectedComplaint] = useState<any>(null); // State for viewing details
 //   const [form, setForm] = useState({
 //     name: "",
 //     phone: "",
-//     taluka: "",
-//     village: "",
+//     taluka: "", 
+//     village: "", 
 //   });
 
-//   /* ================= API ================= */
-//   const fetchComplainers = async () => {
+//   // --- FETCH DATA ---
+//   const fetchData = async () => {
+//     setLoading(true);
 //     try {
-//       setLoading(true);
-//       const res = await api.get("/complainers");
-//       setComplainers(res.data || []);
-//     } catch (err: any) {
-//       setError("Failed to load complainers");
+//       const [compRes, talRes] = await Promise.all([
+//         API.get("/complainers"),
+//         API.get("/talukas/get-all"),
+//       ]);
+//       setComplainers(compRes.data?.data || []);
+//       setTalukas(talRes.data?.data || []);
+//     } catch (err) {
+//       console.error("Fetch Error:", err);
 //     } finally {
 //       setLoading(false);
 //     }
 //   };
 
-//   const fetchComplaintsByComplainer = async (complainerId: string) => {
+//   const fetchVillages = async (talukaObjectId: string) => {
+//     if (!talukaObjectId) {
+//       setVillages([]);
+//       return;
+//     }
 //     try {
-//       setLoadingHistory(true);
-//       const res = await api.get(
-//         `/complaints/by-complainer/${complainerId}`
-//       );
-//       setComplaints(res.data?.data || []);
+//       const res = await API.get(`/villages/by2-taluka/${talukaObjectId}`);
+//       setVillages(res.data?.data || []);
 //     } catch (err) {
-//       setComplaints([]);
-//     } finally {
-//       setLoadingHistory(false);
+//       console.error("Error fetching villages:", err);
+//       setVillages([]);
 //     }
 //   };
 
 //   useEffect(() => {
-//     fetchComplainers();
+//     fetchData();
 //   }, []);
 
-//   /* ================= FILTER ================= */
-//   const filtered = complainers.filter(
-//     (c) =>
-//       safeText(c.name).toLowerCase().includes(search.toLowerCase()) ||
-//       (c.phone && c.phone.includes(search))
-//   );
-
-//   /* ================= ACTIONS ================= */
-//   const openCreateModal = () => {
-//     setEditing(null);
-//     setForm({ name: "", phone: "", taluka: "", village: "" });
-//     setShowModal(true);
-//   };
-
-//   const openEditModal = (c: Complainer) => {
-//     setEditing(c);
-//     setForm({
-//       name: safeText(c.name),
-//       phone: c.phone || "",
-//       taluka: safeText(c.taluka),
-//       village: safeText(c.village),
-//     });
-//     setShowModal(true);
-//   };
-
-//   const openHistoryModal = (c: Complainer) => {
-//     setSelectedComplainer(c);
-//     fetchComplaintsByComplainer(c._id);
-//     setShowHistoryModal(true);
-//   };
-
-//   const saveComplainer = async () => {
-//     if (!form.name || !form.taluka || !form.village)
-//       return alert("Required fields missing");
-
+//   // --- HANDLERS ---
+//   const handleSubmit = async () => {
+//     if (!form.name || !form.phone || !form.taluka || !form.village) {
+//       alert("Please fill all fields");
+//       return;
+//     }
 //     try {
-//       setLoading(true);
-//       editing
-//         ? await api.put(`/complainers/${editing._id}`, form)
-//         : await api.post("/complainers", form);
-
+//       if (editingId) {
+//         await API.put(`/complainers/${editingId}`, form);
+//       } else {
+//         await API.post("/complainers", form);
+//       }
 //       setShowModal(false);
-//       fetchComplainers();
-//     } catch {
-//       alert("Save failed");
-//     } finally {
-//       setLoading(false);
+//       fetchData();
+//     } catch (err: any) {
+//       alert(err.response?.data?.message || "Error saving data");
 //     }
 //   };
 
-//   const deleteComplainer = async (id: string) => {
-//     if (!window.confirm("Delete this complainer?")) return;
+//   const deleteItem = async (id: string) => {
+//     if (!confirm("Are you sure?")) return;
 //     try {
-//       await api.delete(`/complainers/${id}`);
-//       fetchComplainers();
-//     } catch {
+//       await API.delete(`/complainers/${id}`);
+//       fetchData();
+//     } catch (err) {
 //       alert("Delete failed");
 //     }
 //   };
 
-//   /* ================= UI ================= */
+//    const loadComplaintDetails = async (id: string) => {
+//   setLoading(true);
+//   try {
+//     // 1. Fetch Complainer Profile
+//     const profileRes = await API.get(`/complainers/${id}`);
+//     const profileData = profileRes.data?.data || profileRes.data;
+
+//     // 2. Fetch all complaints to filter for this user
+//     // Note: If your backend has an endpoint like /complaints?complainer={id}, use that instead!
+//     const complaintsRes = await API.get("/complaints");
+//     const allComplaints = complaintsRes.data?.data || [];
+    
+//     // Filter complaints where complainer._id matches the current ID
+//     const userComplaints = allComplaints.filter(
+//       (c: any) => c.complainer?._id === id
+//     );
+
+//     setSelectedComplaint({
+//       profile: profileData,
+//       complaints: userComplaints
+//     });
+    
+//     setShowDetailModal(true); // Open the new detail modal
+//   } catch (err) {
+//     console.error("Error loading details:", err);
+//     alert("Failed to load details");
+//   } finally {
+//     setLoading(false);
+//   }
+// };
+  
+
+//   const openEditModal = async (item: Complainer) => {
+//     setEditingId(item._id);
+//     setForm({
+//       name: item.name,
+//       phone: item.phone,
+//       taluka: item.taluka._id,
+//       village: item.village._id,
+//     });
+//     await fetchVillages(item.taluka._id);
+//     setShowModal(true);
+//   };
+
+//   const filteredData = complainers.filter((c) =>
+//     c.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+//     c.phone?.includes(searchTerm)
+//   );
+
 //   return (
-//     <div className="p-6 min-h-screen bg-gray-50 dark:bg-gray-900">
+//     <div className="p-6 flex flex-col gap-6 dark:bg-gray-900 min-h-screen">
 //       {/* HEADER */}
-//       <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 flex justify-between items-center mb-6">
+//       <div className="flex flex-col md:flex-row justify-between items-center p-6 rounded-3xl bg-white border dark:bg-slate-900/70 dark:border-white/10 shadow-sm">
 //         <div>
-//           <h1 className="text-2xl font-black">Complainer Management</h1>
-//           <p className="text-sm text-gray-500">
-//             View complaint history & manage complainers
-//           </p>
+//           <h1 className="text-2xl font-black dark:text-white">Complainer Directory</h1>
+//           <p className="text-sm text-gray-400">Manage citizen profiles</p>
 //         </div>
-
-//         <div className="flex gap-3">
+//         <div className="flex gap-3 mt-4 md:mt-0">
 //           <div className="relative">
-//             <Search className="absolute left-3 top-3 text-gray-400" size={18} />
 //             <input
-//               className="pl-10 h-11 rounded-xl border"
+//               type="text"
 //               placeholder="Search..."
-//               value={search}
-//               onChange={(e) => setSearch(e.target.value)}
+//               className="h-12 pl-10 pr-4 rounded-2xl border bg-gray-50 outline-none focus:border-orange-500 dark:bg-blue-900/20 dark:text-white"
+//               value={searchTerm}
+//               onChange={(e) => setSearchTerm(e.target.value)}
 //             />
+//             <Search className="absolute left-3 top-3 text-gray-400" size={18} />
 //           </div>
-
-//           <Button onClick={openCreateModal}>
-//             <Plus size={16} className="mr-2" /> Add
+//           <Button
+//             onClick={() => {
+//               setEditingId(null);
+//               setForm({ name: "", phone: "", taluka: "", village: "" });
+//               setVillages([]);
+//               setShowModal(true);
+//             }}
+//             className="rounded-2xl h-12 bg-orange-500 hover:bg-orange-600 font-bold"
+//           >
+//             <Plus size={20} className="mr-1" /> Add New
 //           </Button>
 //         </div>
 //       </div>
 
 //       {/* TABLE */}
-//       <div className="bg-white dark:bg-gray-800 rounded-xl overflow-auto max-h-[70vh]">
+//       <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl">
 //         <Table>
-//           <TableHeader className="bg-orange-500">
+//           <TableHeader className="bg-orange-400 dark:bg-gray-800">
 //             <TableRow>
-//               <TableHead className="text-white">#</TableHead>
-//               <TableHead className="text-white">Name</TableHead>
-//               <TableHead className="text-white">Phone</TableHead>
-//               <TableHead className="text-white">Location</TableHead>
-//               <TableHead className="text-white">Actions</TableHead>
+//               <TableHead className="text-white font-bold px-6">ID</TableHead>
+//               <TableHead className="text-white font-bold px-6">Name</TableHead>
+//               <TableHead className="text-white font-bold px-6">Phone</TableHead>
+//               <TableHead className="text-white font-bold px-6">Location</TableHead>
+//               <TableHead className="text-white font-bold text-right px-6">Actions</TableHead>
 //             </TableRow>
 //           </TableHeader>
-
 //           <TableBody>
-//             {filtered.map((c, i) => (
-//               <TableRow key={c._id}>
-//                 <TableCell>{i + 1}</TableCell>
-//                 <TableCell>{safeText(c.name)}</TableCell>
-//                 <TableCell>{c.phone || "-"}</TableCell>
-//                 <TableCell>
-//                   {safeText(c.taluka)} / {safeText(c.village)}
-//                 </TableCell>
-//                 <TableCell className="flex gap-2">
-//                   <Button size="icon" onClick={() => openHistoryModal(c)}>
-//                     <FileText size={16} />
-//                   </Button>
-//                   <Button size="icon" onClick={() => openEditModal(c)}>
-//                     <Edit2 size={16} />
-//                   </Button>
-//                   <Button
-//                     size="icon"
-//                     variant="destructive"
-//                     onClick={() => deleteComplainer(c._id)}
-//                   >
-//                     <Trash2 size={16} />
-//                   </Button>
-//                 </TableCell>
-//               </TableRow>
-//             ))}
+//             {loading ? (
+//               <TableRow><TableCell colSpan={5} className="text-center py-10">Loading...</TableCell></TableRow>
+//             ) : (
+//               filteredData.map((item) => (
+//                 <TableRow key={item._id} className="dark:border-white/5 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+//                   <TableCell className="text-xs font-mono text-gray-400 px-6">{item.complainerId}</TableCell>
+//                   <TableCell className="font-bold px-6 dark:text-gray-200">{item.name}</TableCell>
+//                   <TableCell className="px-6">{item.phone}</TableCell>
+//                   <TableCell className="px-6">
+//                     <div className="flex items-center gap-2">
+//                       <MapPin size={14} className="text-orange-400" />
+//                       <div className="flex flex-col text-xs">
+//                         <span className="font-bold">{item.taluka?.name?.en}</span>
+//                         <span className="text-orange-500 uppercase">{item.village?.name?.en}</span>
+//                       </div>
+//                     </div>
+//                   </TableCell>
+//                   <TableCell className="text-right px-6">
+//                     <div className="flex justify-end gap-2">
+//                       <Button 
+//                         variant="outline" 
+//                         size="sm" 
+//                         onClick={() => loadComplaintDetails(item._id)} 
+//                         className="rounded-xl border-orange-500 text-orange-600 hover:bg-orange-50"
+//                       >
+//                         <Eye size={16} className="mr-1" /> View
+//                       </Button>
+//                       <Button variant="ghost" size="icon" onClick={() => openEditModal(item)} className="text-blue-500">
+//                         <Edit2 size={16} />
+//                       </Button>
+//                       <Button variant="ghost" size="icon" onClick={() => deleteItem(item._id)} className="text-red-500">
+//                         <Trash2 size={16} />
+//                       </Button>
+//                     </div>
+//                   </TableCell>
+//                 </TableRow>
+//               ))
+//             )}
 //           </TableBody>
 //         </Table>
 //       </div>
+      
 
-//       {/* ================= HISTORY MODAL ================= */}
-//       {showHistoryModal && selectedComplainer && (
-//         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
-//           <div className="bg-white rounded-xl w-[900px] max-h-[80vh] p-6 overflow-auto">
-//             <div className="flex justify-between items-center mb-4">
-//               <h2 className="text-xl font-bold">
-//                 Complaint History — {safeText(selectedComplainer.name)}
-//               </h2>
-//               <Button size="icon" onClick={() => setShowHistoryModal(false)}>
-//                 <X />
-//               </Button>
+//       {/* CREATE/EDIT MODAL */}
+//       {showModal && (
+//         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50">
+//           <div className="bg-white dark:bg-slate-900 p-8 rounded-[32px] w-full max-w-md border dark:border-white/10">
+//             <div className="flex justify-between mb-6">
+//               <h2 className="text-2xl font-black dark:text-white">{editingId ? "Edit" : "New"} Complainer</h2>
+//               <button onClick={() => setShowModal(false)}><X className="text-gray-400" /></button>
 //             </div>
 
-//             {loadingHistory ? (
-//               <p>Loading...</p>
-//             ) : complaints.length === 0 ? (
-//               <p className="text-gray-500">No complaints found</p>
-//             ) : (
-//               <Table>
-//                 <TableHeader>
-//                   <TableRow>
-//                     <TableHead>ID</TableHead>
-//                     <TableHead>Subject</TableHead>
-//                     <TableHead>Status</TableHead>
-//                     <TableHead>Date</TableHead>
-//                   </TableRow>
-//                 </TableHeader>
-//                 <TableBody>
-//                   {complaints.map((c) => (
-//                     <TableRow key={c._id}>
-//                       <TableCell>{c.complaintId}</TableCell>
-//                       <TableCell>{c.subject}</TableCell>
-//                       <TableCell>{c.status}</TableCell>
-//                       <TableCell className="flex items-center gap-2">
-//                         <Calendar size={14} />
-//                         {new Date(c.createdAt).toLocaleDateString()}
-//                       </TableCell>
-//                     </TableRow>
+//             <div className="space-y-4">
+//               <input
+//                 className="w-full bg-gray-100 dark:bg-white/5 rounded-2xl h-14 px-5 outline-none focus:ring-2 ring-orange-500 dark:text-white"
+//                 placeholder="Full Name"
+//                 value={form.name}
+//                 onChange={(e) => setForm({ ...form, name: e.target.value })}
+//               />
+//               <input
+//                 className="w-full bg-gray-100 dark:bg-white/5 rounded-2xl h-14 px-5 outline-none focus:ring-2 ring-orange-500 dark:text-white"
+//                 placeholder="Phone Number"
+//                 value={form.phone}
+//                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
+//               />
+
+//               <div className="grid grid-cols-2 gap-4">
+//                 <select
+//                   className="w-full bg-gray-100 dark:bg-white/10 rounded-2xl h-14 px-4 text-sm font-bold dark:text-white"
+//                   value={form.taluka}
+//                   onChange={(e) => {
+//                     const id = e.target.value;
+//                     setForm({ ...form, taluka: id, village: "" });
+//                     fetchVillages(id);
+//                   }}
+//                 >
+//                   <option value="">Taluka</option>
+//                   {talukas.map((t) => (
+//                     <option key={t._id} value={t._id}>{t.name.en}</option>
 //                   ))}
-//                 </TableBody>
-//               </Table>
-//             )}
+//                 </select>
+
+//                 <select
+//                   className="w-full bg-gray-100 dark:bg-white/10 rounded-2xl h-14 px-4 text-sm font-bold dark:text-white disabled:opacity-50"
+//                   value={form.village}
+//                   disabled={!form.taluka}
+//                   onChange={(e) => setForm({ ...form, village: e.target.value })}
+//                 >
+//                   <option value="">Village</option>
+//                   {villages.map((v) => (
+//                     <option key={v._id} value={v._id}>{v.name.en}</option>
+//                   ))}
+//                 </select>
+//               </div>
+
+//               <Button
+//                 className="w-full bg-orange-500 h-14 rounded-2xl font-black text-white"
+//                 onClick={handleSubmit}
+//               >
+//                 {editingId ? "Update" : "Create"}
+//               </Button>
+//             </div>
 //           </div>
 //         </div>
 //       )}
 //     </div>
 //   );
 // }
+"use client";
+
+import React, { useEffect, useState } from "react";
+import API from "@/lib/api";
+import { Button } from "@/components/ui/button";
+import { X, Plus, Trash2, Edit2, Search, MapPin, Eye, Calendar, Phone, User } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+// --- TYPES ---
+interface NameLoc {
+  en: string;
+  mr: string;
+}
+
+interface Complainer {
+  _id: string;
+  complainerId: string;
+  name: string;
+  phone: string;
+  taluka: { _id: string; name: NameLoc };
+  village: { _id: string; name: NameLoc };
+}
+
+export default function ComplainerPage() {
+  const [complainers, setComplainers] = useState<Complainer[]>([]);
+  const [talukas, setTalukas] = useState<any[]>([]);
+  const [villages, setVillages] = useState<any[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  // Modal & Form State
+  const [showModal, setShowModal] = useState(false);
+  const [showDetailModal, setShowDetailModal] = useState(false); // Added this
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [selectedComplaint, setSelectedComplaint] = useState<any>(null); 
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    taluka: "", 
+    village: "", 
+  });
+
+  // --- FETCH DATA ---
+  const fetchData = async () => {
+    setLoading(true);
+    try {
+      const [compRes, talRes] = await Promise.all([
+        API.get("/complainers"),
+        API.get("/talukas/get-all"),
+      ]);
+      setComplainers(compRes.data?.data || []);
+      setTalukas(talRes.data?.data || []);
+    } catch (err) {
+      console.error("Fetch Error:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchVillages = async (talukaObjectId: string) => {
+    if (!talukaObjectId) {
+      setVillages([]);
+      return;
+    }
+    try {
+      const res = await API.get(`/villages/by2-taluka/${talukaObjectId}`);
+      setVillages(res.data?.data || []);
+    } catch (err) {
+      console.error("Error fetching villages:", err);
+      setVillages([]);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  // --- HANDLERS ---
+  const handleSubmit = async () => {
+    if (!form.name || !form.phone || !form.taluka || !form.village) {
+      alert("Please fill all fields");
+      return;
+    }
+    try {
+      if (editingId) {
+        await API.put(`/complainers/${editingId}`, form);
+      } else {
+        await API.post("/complainers", form);
+      }
+      setShowModal(false);
+      fetchData();
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Error saving data");
+    }
+  };
+
+  const deleteItem = async (id: string) => {
+    if (!confirm("Are you sure?")) return;
+    try {
+      await API.delete(`/complainers/${id}`);
+      fetchData();
+    } catch (err) {
+      alert("Delete failed");
+    }
+  };
+
+  const loadComplaintDetails = async (id: string) => {
+    setLoading(true);
+    try {
+      // 1. Fetch Complainer Profile based on your ID response format
+      const profileRes = await API.get(`/complainers/${id}`);
+      const profileData = profileRes.data?.data || profileRes.data;
+
+      // 2. Fetch all complaints
+      const complaintsRes = await API.get("/complaints");
+      const allComplaints = complaintsRes.data?.data || [];
+      
+      // Filter complaints where complainer._id matches the current ID
+      const userComplaints = allComplaints.filter(
+        (c: any) => c.complainer?._id === id
+      );
+
+      setSelectedComplaint({
+        profile: profileData,
+        complaints: userComplaints
+      });
+      
+      setShowDetailModal(true); 
+    } catch (err) {
+      console.error("Error loading details:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  const openEditModal = async (item: Complainer) => {
+    setEditingId(item._id);
+    setForm({
+      name: item.name,
+      phone: item.phone,
+      taluka: item.taluka._id,
+      village: item.village._id,
+    });
+    await fetchVillages(item.taluka._id);
+    setShowModal(true);
+  };
+
+  const filteredData = complainers.filter((c) =>
+    c.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    c.phone?.includes(searchTerm)
+  );
+
+  return (
+    <div className="p-6 flex flex-col gap-6 dark:bg-gray-900 min-h-screen">
+      {/* HEADER */}
+      <div className="flex flex-col md:flex-row justify-between items-center p-6 rounded-3xl bg-white border dark:bg-slate-900/70 dark:border-white/10 shadow-sm">
+        <div>
+          <h1 className="text-2xl font-black dark:text-white">Complainer Directory</h1>
+          <p className="text-sm text-gray-400">Manage citizen profiles</p>
+        </div>
+        <div className="flex gap-3 mt-4 md:mt-0">
+          <div className="relative">
+            <input
+              type="text"
+              placeholder="Search..."
+              className="h-12 pl-10 pr-4 rounded-2xl border bg-gray-50 outline-none focus:border-orange-500 dark:bg-blue-900/20 dark:text-white"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <Search className="absolute left-3 top-3 text-gray-400" size={18} />
+          </div>
+          <Button
+            onClick={() => {
+              setEditingId(null);
+              setForm({ name: "", phone: "", taluka: "", village: "" });
+              setVillages([]);
+              setShowModal(true);
+            }}
+            className="rounded-2xl h-12 bg-orange-500 hover:bg-orange-600 font-bold"
+          >
+            <Plus size={20} className="mr-1" /> Add New
+          </Button>
+        </div>
+      </div>
+
+      {/* TABLE */}
+      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl">
+        <Table>
+          <TableHeader className="bg-orange-400 dark:bg-gray-800">
+            <TableRow>
+              <TableHead className="text-white font-bold px-6">ID</TableHead>
+              <TableHead className="text-white font-bold px-6">Name</TableHead>
+              <TableHead className="text-white font-bold px-6">Phone</TableHead>
+              <TableHead className="text-white font-bold px-6">Location</TableHead>
+              <TableHead className="text-white font-bold text-right px-6">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {loading && !showDetailModal ? (
+              <TableRow><TableCell colSpan={5} className="text-center py-10">Loading...</TableCell></TableRow>
+            ) : (
+              filteredData.map((item) => (
+                <TableRow key={item._id} className="dark:border-white/5 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+                  <TableCell className="text-xs font-mono text-gray-400 px-6">{item.complainerId}</TableCell>
+                  <TableCell className="font-bold px-6 dark:text-gray-200">{item.name}</TableCell>
+                  <TableCell className="px-6">{item.phone}</TableCell>
+                  <TableCell className="px-6">
+                    <div className="flex items-center gap-2">
+                      <MapPin size={14} className="text-orange-400" />
+                      <div className="flex flex-col text-xs">
+                        <span className="font-bold">{item.taluka?.name?.en}</span>
+                        <span className="text-orange-500 uppercase">{item.village?.name?.en}</span>
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right px-6">
+                    <div className="flex justify-end gap-2">
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        onClick={() => loadComplaintDetails(item._id)} 
+                        className="rounded-xl border-orange-500 text-orange-600 hover:bg-orange-50"
+                      >
+                        <Eye size={16} className="mr-1" /> View
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => openEditModal(item)} className="text-blue-500">
+                        <Edit2 size={16} />
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => deleteItem(item._id)} className="text-red-500">
+                        <Trash2 size={16} />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* DETAIL CARD MODAL */}
+      {showDetailModal && selectedComplaint && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex justify-center items-center z-[60] p-4">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[32px] overflow-hidden shadow-2xl border dark:border-white/10 flex flex-col max-h-[90vh]">
+            
+            {/* Header Profile Section */}
+            <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-8 text-white relative shrink-0">
+              <button 
+                onClick={() => setShowDetailModal(false)}
+                className="absolute top-6 right-6 p-2 hover:bg-white/20 rounded-full transition-colors"
+              >
+                <X size={24} />
+              </button>
+              <div className="flex items-start gap-6">
+                 <div className="h-20 w-20 rounded-3xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
+                    <User size={40} className="text-white" />
+                 </div>
+                 <div className="flex flex-col gap-1">
+                    <span className="text-orange-100 font-mono text-sm tracking-wider">{selectedComplaint.profile.complainerId}</span>
+                    <h2 className="text-3xl font-black capitalize leading-none mb-1">{selectedComplaint.profile.name}</h2>
+                    <div className="flex flex-wrap gap-x-4 gap-y-2 mt-2 text-sm text-orange-50">
+                      <span className="flex items-center gap-1.5"><MapPin size={14} className="opacity-70"/> {selectedComplaint.profile.village.name.en}, {selectedComplaint.profile.taluka.name.en}</span>
+                      <span className="flex items-center gap-1.5"><Phone size={14} className="opacity-70"/> {selectedComplaint.profile.phone}</span>
+                    </div>
+                 </div>
+              </div>
+            </div>
+
+            {/* Complaints List Section */}
+            <div className="p-8 overflow-y-auto bg-gray-50 dark:bg-slate-800/50 flex-1 custom-scrollbar">
+              <div className="flex justify-between items-center mb-6">
+                <h3 className="text-xl font-black dark:text-white">History</h3>
+                <div className="px-4 py-1.5 bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 rounded-2xl text-xs font-black uppercase tracking-widest">
+                  {selectedComplaint.complaints.length} Records
+                </div>
+              </div>
+
+              {selectedComplaint.complaints.length > 0 ? (
+                <div className="grid gap-4">
+                  {selectedComplaint.complaints.map((cmp: any) => (
+                    <div key={cmp._id} className="bg-white dark:bg-slate-900 p-6 rounded-[24px] border dark:border-white/5 shadow-sm hover:shadow-md transition-shadow">
+                      <div className="flex justify-between items-start mb-4">
+                        <div className="flex flex-col">
+                          <span className="font-mono text-[10px] text-orange-500 font-bold uppercase tracking-tighter">{cmp.complaintId}</span>
+                          <div className="flex items-center gap-2 mt-1">
+                             <Calendar size={12} className="text-gray-400" />
+                             <span className="text-[11px] text-gray-400 font-medium">
+                               {new Date(cmp.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                             </span>
+                          </div>
+                        </div>
+                        <span className={`text-[10px] uppercase px-3 py-1 rounded-full font-black ${
+                          cmp.status === 'open' 
+                          ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400' 
+                          : 'bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400'
+                        }`}>
+                          {cmp.status}
+                        </span>
+                      </div>
+                      
+                      <h4 className="font-black text-gray-800 dark:text-gray-100 text-lg mb-2 leading-snug">{cmp.subject}</h4>
+                      
+                      <div className="flex items-center gap-2 pt-4 border-t dark:border-white/5">
+                        <div className="h-6 w-6 rounded-lg bg-gray-100 dark:bg-white/10 flex items-center justify-center">
+                           <div className="h-2 w-2 rounded-full bg-orange-500" />
+                        </div>
+                        <p className="text-xs font-bold text-gray-500 dark:text-gray-400 truncate">
+                          {cmp.department.name.en}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="text-center py-20 bg-white dark:bg-slate-900/40 rounded-[32px] border-2 border-dashed dark:border-white/5">
+                  <p className="text-gray-400 font-bold">No registered complaints found.</p>
+                </div>
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="p-6 border-t dark:border-white/5 flex justify-end bg-white dark:bg-slate-900 shrink-0">
+              <Button 
+                onClick={() => setShowDetailModal(false)}
+                className="rounded-2xl px-10 h-12 bg-gray-900 dark:bg-white dark:text-black font-black hover:opacity-90 transition-opacity"
+              >
+                Close Profile
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CREATE/EDIT MODAL - [Unchanged Code for your existing Modal] */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50">
+          <div className="bg-white dark:bg-slate-900 p-8 rounded-[32px] w-full max-w-md border dark:border-white/10">
+            <div className="flex justify-between mb-6">
+              <h2 className="text-2xl font-black dark:text-white">{editingId ? "Edit" : "New"} Complainer</h2>
+              <button onClick={() => setShowModal(false)}><X className="text-gray-400" /></button>
+            </div>
+            <div className="space-y-4">
+              <input
+                className="w-full bg-gray-100 dark:bg-white/5 rounded-2xl h-14 px-5 outline-none focus:ring-2 ring-orange-500 dark:text-white"
+                placeholder="Full Name"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+              <input
+                className="w-full bg-gray-100 dark:bg-white/5 rounded-2xl h-14 px-5 outline-none focus:ring-2 ring-orange-500 dark:text-white"
+                placeholder="Phone Number"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              />
+              <div className="grid grid-cols-2 gap-4">
+                <select
+                  className="w-full bg-gray-100 dark:bg-white/10 rounded-2xl h-14 px-4 text-sm font-bold dark:text-white"
+                  value={form.taluka}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    setForm({ ...form, taluka: id, village: "" });
+                    fetchVillages(id);
+                  }}
+                >
+                  <option value="">Taluka</option>
+                  {talukas.map((t) => (
+                    <option key={t._id} value={t._id}>{t.name.en}</option>
+                  ))}
+                </select>
+                <select
+                  className="w-full bg-gray-100 dark:bg-white/10 rounded-2xl h-14 px-4 text-sm font-bold dark:text-white disabled:opacity-50"
+                  value={form.village}
+                  disabled={!form.taluka}
+                  onChange={(e) => setForm({ ...form, village: e.target.value })}
+                >
+                  <option value="">Village</option>
+                  {villages.map((v) => (
+                    <option key={v._id} value={v._id}>{v.name.en}</option>
+                  ))}
+                </select>
+              </div>
+              <Button
+                className="w-full bg-orange-500 h-14 rounded-2xl font-black text-white"
+                onClick={handleSubmit}
+              >
+                {editingId ? "Update" : "Create"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

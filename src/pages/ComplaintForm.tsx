@@ -1,244 +1,331 @@
+//complaint card
+
+
 "use client";
 
 import React, { useEffect, useState } from "react";
-import API from "@/lib/api";
+import axios from "axios";
 import { Button } from "@/components/ui/button";
-import { Plus, Trash2, Edit2, Search, X } from "lucide-react";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 
 /* ================= TYPES ================= */
 
-interface Complainer {
+type Status = "open" | "in-progress" | "resolved" | "closed";
+
+interface NameMultiLang {
+  en: string;
+  mr?: string;
+}
+
+interface User {
   _id: string;
+  appUserId: string;
   name: string;
   phone: string;
-  taluka: string;
-  village: string;
-  createdAt?: string;
+  taluka?: NameMultiLang;
+}
+
+interface Taluka {
+  _id: string;
+  name: NameMultiLang;
+}
+
+interface Department {
+  _id?: string;
+  name: NameMultiLang;
+}
+
+interface Media {
+  type: "image" | "video" | "pdf" | "audio";
+  url: string;
+}
+
+interface Complaint {
+  _id: string;
+  complaintId: string;
+  subject: string;
+  description: string;
+  status: Status;
+  createdAt: string;
+  complainer?: { // Matches your JSON structure
+    _id: string;
+    name: string;
+    taluka?: {
+        name: NameMultiLang;
+    }
+  } | null;
+  filedBy?: User; 
+  taluka?: Taluka | null;
+  department?: Department | null;
+  media?: Media[];
+  history?: {
+    message: string;
+    timestamp: string;
+    byRole: "user" | "admin" | "superadmin";
+  }[];
 }
 
 /* ================= COMPONENT ================= */
 
-export default function ComplainerPage() {
-  const [complainers, setComplainers] = useState<Complainer[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [search, setSearch] = useState("");
+const AdminComplaintPanel: React.FC = () => {
+  const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [talukas, setTalukas] = useState<Taluka[]>([]);
+  const [selectedTaluka, setSelectedTaluka] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
+  const [chatMessage, setChatMessage] = useState("");
+  const [loadingHistory, setLoadingHistory] = useState(false);
 
-  // modal
-  const [showModal, setShowModal] = useState(false);
-  const [editing, setEditing] = useState<Complainer | null>(null);
+  const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
+  const config = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
 
-  const [form, setForm] = useState({
-    name: "",
-    phone: "",
-    taluka: "",
-    village: "",
-  });
-
-  /* ================= FETCH ================= */
-
-  const fetchComplainers = async () => {
-    setLoading(true);
+  /* ========= API CALLS ========= */
+  const fetchTalukas = async () => {
     try {
-      const res = await API.get("/complainers");
-      const list = res.data?.complainers || [];
-      setComplainers(Array.isArray(list) ? list : []);
-    } catch (err) {
-      console.error("Fetch Complainer Error", err);
-      setComplainers([]);
-    } finally {
-      setLoading(false);
-    }
+      const res = await axios.get("http://localhost:4000/api/talukas/get-all", config);
+      const list = Array.isArray(res.data?.data) ? res.data.data : Array.isArray(res.data) ? res.data : [];
+      setTalukas(list);
+    } catch { setTalukas([]); }
+  };
+
+  const fetchComplaints = async (talukaId?: string, status?: string) => {
+    try {
+      const params: Record<string, string> = {};
+      // Logic: Sending talukaId to backend for filtering
+      if (talukaId) params.talukaId = talukaId;
+      if (status) params.status = status;
+      const res = await axios.get("http://localhost:4000/api/complaints", { ...config, params });
+      const list = Array.isArray(res.data?.data) ? res.data.data : Array.isArray(res.data) ? res.data : [];
+      setComplaints(list);
+    } catch { setComplaints([]); }
+  };
+
+  const loadComplaintDetails = async (id: string) => {
+    try {
+      const res = await axios.get(`http://localhost:4000/api/complaints/${id}`, config);
+      const full = res?.data?.data ?? res?.data;
+      setSelectedComplaint(full);
+      fetchComplaintHistory(id);
+    } catch (err) { console.log(err); }
+  };
+
+  const fetchComplaintHistory = async (id: string) => {
+    try {
+      setLoadingHistory(true);
+      const res = await axios.get(`http://localhost:4000/api/complaints/${id}/history`, config);
+      const history = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.data) ? res.data.data : [];
+      if (selectedComplaint) setSelectedComplaint({ ...selectedComplaint, history });
+    } catch {
+      if (selectedComplaint) setSelectedComplaint({ ...selectedComplaint, history: [] });
+    } finally { setLoadingHistory(false); }
+  };
+
+  const sendChatMessage = async () => {
+    if (!chatMessage.trim() || !selectedComplaint) return;
+    try {
+      await axios.post(`http://localhost:4000/api/complaints/${selectedComplaint._id}/chat`, { message: chatMessage }, config);
+      setChatMessage("");
+      fetchComplaintHistory(selectedComplaint._id);
+    } catch { console.log("Message send failed"); }
+  };
+
+  const updateStatus = async (newStatus: Status) => {
+    if (!selectedComplaint) return;
+    try {
+      await axios.put(`http://localhost:4000/api/complaints/${selectedComplaint._id}/status`, { status: newStatus }, config);
+      setSelectedComplaint({ ...selectedComplaint, status: newStatus });
+      fetchComplaints(selectedTaluka, statusFilter);
+    } catch { console.log("Status update failed"); }
   };
 
   useEffect(() => {
-    fetchComplainers();
+    fetchTalukas();
+    fetchComplaints();
   }, []);
 
-  /* ================= FILTER ================= */
+  useEffect(() => {
+    fetchComplaints(selectedTaluka, statusFilter);
+  }, [selectedTaluka, statusFilter]);
 
-  const filtered = complainers.filter((c) =>
-    [c.name, c.phone, c.village, c.taluka]
-      .join(" ")
-      .toLowerCase()
-      .includes(search.toLowerCase())
-  );
-
-  /* ================= SUBMIT ================= */
-
-  const submitForm = async () => {
-    if (!form.name || !form.phone) return alert("Name & Phone required");
-
-    try {
-      if (editing) {
-        await API.put(`/complainers/${editing._id}`, form);
-      } else {
-        await API.post("/complainers", form);
-      }
-      setShowModal(false);
-      setEditing(null);
-      setForm({ name: "", phone: "", taluka: "", village: "" });
-      fetchComplainers();
-    } catch (err) {
-      console.error("Save Error", err);
-      alert("Error saving complainer");
-    }
+  /* ========= HELPERS ========= */
+  const handleDownload = (url: string) => {
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "complaint_image.jpg");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
-  /* ================= DELETE ================= */
-
-  const deleteComplainer = async (id: string) => {
-    if (!confirm("Delete this complainer?")) return;
-    try {
-      await API.delete(`/complainers/${id}`);
-      setComplainers((prev) => prev.filter((c) => c._id !== id));
-    } catch (err) {
-      console.error("Delete Error", err);
-      alert("Delete failed");
-    }
+  const statusColors: Record<Status, string> = {
+    open: "bg-amber-100 text-amber-800 border-amber-300",
+    "in-progress": "bg-blue-100 text-blue-800 border-blue-300",
+    resolved: "bg-emerald-100 text-emerald-800 border-emerald-300",
+    closed: "bg-rose-100 text-rose-700 border-rose-300",
   };
-
-  /* ================= UI ================= */
 
   return (
-    <div className="p-6 flex flex-col gap-6">
+    <div className="min-h-screen p-6 flex flex-col gap-6 dark:bg-gray-900 dark:text-gray-100">
 
-      {/* HEADER */}
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900/70 p-6 rounded-3xl shadow">
-        <div>
-          <h1 className="text-2xl font-black">Complainer Management</h1>
-          <p className="text-sm text-gray-400">Manage registered complainers</p>
-        </div>
-
-        <div className="flex gap-3">
-          <div className="relative w-64">
-            <Search className="absolute left-3 top-3 text-gray-400" size={18} />
-            <input
-              className="h-12 w-full pl-10 pr-4 rounded-2xl border"
-              placeholder="Search..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-
-          <Button
-            variant="defaultOrange"
-            className="h-12 px-6 rounded-2xl font-bold"
-            onClick={() => setShowModal(true)}
+      {/* FILTER CARD */}
+      <div className="p-5 rounded-2xl border shadow bg-white dark:bg-gray-800">
+        <h2 className="text-2xl font-bold mb-3">Admin Complaint Management</h2>
+        <div className="flex flex-wrap gap-3">
+          <select
+            value={selectedTaluka}
+            onChange={(e) => setSelectedTaluka(e.target.value)}
+            className="border p-2 rounded bg-white dark:bg-gray-700"
           >
-            <Plus size={18} /> Add
+            <option value="">Select Taluka</option>
+            {talukas.map((t) => (
+              <option key={t._id} value={t._id}>{t.name.en} {t.name.mr && `/ ${t.name.mr}`}</option>
+            ))}
+          </select>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="border p-2 rounded bg-white dark:bg-gray-700"
+          >
+            <option value="">All Status</option>
+            <option value="open">Open</option>
+            <option value="in-progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select>
+
+          <Button 
+            variant={"defaultOrange"}
+            className="ml-auto bg-orange-500 hover:bg-orange-600 text-white dark:bg-blue-900/60 dark:text-white"
+            onClick={() => {
+              setSelectedTaluka("");
+              setStatusFilter("");
+              fetchComplaints("", "");
+            }}
+          >
+            Show All Complaints
           </Button>
         </div>
       </div>
 
-      {/* TABLE */}
-      <div className="bg-white dark:bg-slate-900/60 rounded-xl border overflow-auto">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Sr</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Phone</TableHead>
-              <TableHead>Village</TableHead>
-              <TableHead>Taluka</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-
-          <TableBody>
-            {loading ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center py-16">
-                  Loading...
-                </TableCell>
-              </TableRow>
-            ) : filtered.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center py-16">
-                  No data found
-                </TableCell>
-              </TableRow>
-            ) : (
-              filtered.map((c, i) => (
-                <TableRow key={c._id}>
-                  <TableCell>{i + 1}</TableCell>
-                  <TableCell className="font-semibold">{c.name}</TableCell>
-                  <TableCell>{c.phone}</TableCell>
-                  <TableCell>{c.village}</TableCell>
-                  <TableCell>{c.taluka}</TableCell>
-                  <TableCell className="text-right flex gap-2 justify-end">
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => {
-                        setEditing(c);
-                        setForm(c);
-                        setShowModal(true);
-                      }}
-                    >
-                      <Edit2 size={16} />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => deleteComplainer(c._id)}
-                    >
-                      <Trash2 size={16} className="text-red-500" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
+      {/* COMPLAINT CARDS - Exactly as requested */}
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
+        {complaints.map((c) => (
+          <div
+            key={c._id}
+            className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow hover:shadow-lg cursor-pointer transition"
+            onClick={() => loadComplaintDetails(c._id)}
+          >
+            <h3 className="font-semibold text-lg">{c.subject}</h3>
+            {/* The display logic below looks into 'complainer' for the name and location.
+               If the backend doesn't populate taluka inside complainer, it falls back to empty.
+            */}
+            <p className="text-xs opacity-60">
+                {c.complainer?.name || "Anonymous"} 
+                {c.complainer?.taluka?.name?.en ? ` | ${c.complainer.taluka.name.en}` : ""}
+            </p>
+            <span className={`px-2 py-1 rounded-full text-xs border mt-1 inline-block ${statusColors[c.status]}`}>
+              {c.status}
+            </span>
+          </div>
+        ))}
       </div>
 
       {/* MODAL */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur flex items-center justify-center z-50">
-          <div className="bg-white dark:bg-gray-800 p-8 rounded-xl w-full max-w-md relative">
-            <button
-              className="absolute top-4 right-4"
-              onClick={() => {
-                setShowModal(false);
-                setEditing(null);
-              }}
-            >
-              <X />
-            </button>
+      {selectedComplaint && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 overflow-auto">
+          <div className="bg-white dark:bg-gray-900 w-full max-w-3xl rounded-xl shadow-xl overflow-hidden">
+            
+            <div className="flex justify-between items-center p-4 bg-gradient-to-r from-orange-500 to-yellow-400 text-white dark:from-blue-950">
+              <h2 className="text-lg font-bold">{selectedComplaint.subject}</h2>
+              <button className="text-white text-xl font-bold hover:text-gray-200" onClick={() => setSelectedComplaint(null)}>✕</button>
+            </div>
 
-            <h2 className="text-xl font-black mb-6">
-              {editing ? "Edit Complainer" : "Add Complainer"}
-            </h2>
+            <div className="p-6 flex flex-col gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
+                <div className="flex items-center gap-2">
+                  <b>Status:</b>
+                  <select
+                    value={selectedComplaint.status}
+                    onChange={(e) => updateStatus(e.target.value as Status)}
+                    className={`px-2 py-1 rounded-full text-xs font-semibold border ${statusColors[selectedComplaint.status]}`}
+                  >
+                    <option value="open">Pending</option>
+                    <option value="in-progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Rejected</option>
+                  </select>
+                </div>
+                <div><b>Department:</b> {selectedComplaint.department?.name.en ?? "-"}({selectedComplaint.department?.name.mr ?? ""})</div>
+                <div><b>Complainer:</b>{selectedComplaint.complainer?.name ?? "-"}</div>
+                <div><b>Filed By:</b> {selectedComplaint.filedBy?.name ?? "-"}</div>
+                <div><b>Phone:</b> {selectedComplaint.filedBy?.phone ?? "-"}</div>
+                <div className="col-span-2"><b>Created At:</b> {new Date(selectedComplaint.createdAt).toLocaleString()}</div>
+              </div>
 
-            {["name", "phone", "village", "taluka"].map((f) => (
-              <input
-                key={f}
-                placeholder={f.toUpperCase()}
-                className="w-full mb-3 h-12 px-4 rounded-lg border"
-                value={(form as any)[f]}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, [f]: e.target.value }))
-                }
-              />
-            ))}
+              <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg shadow-sm text-sm">
+                <b>Description:</b>
+                <p className="mt-1">{selectedComplaint.description}</p>
+              </div>
 
-            <Button
-              className="w-full mt-4 h-12 rounded-xl font-bold"
-              onClick={submitForm}
-            >
-              Save
-            </Button>
+              {/* MEDIA WITH DOWNLOAD OPTION */}
+              <div className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg shadow-sm text-sm flex flex-wrap gap-2">
+                {selectedComplaint.media?.length ? (
+                  selectedComplaint.media.map((m, i) => (
+                    <div key={i} className="flex flex-col gap-1 items-center bg-white dark:bg-gray-700 p-2 rounded border">
+                      <a href={m.url} target="_blank" className="px-2 py-1 bg-blue-100 text-blue-800 rounded text-xs">
+                        View {m.type}
+                      </a>
+                      {m.type === "image" && (
+                        <button 
+                          onClick={() => handleDownload(m.url)}
+                          className="text-[10px] text-orange-600 font-bold hover:underline"
+                        >
+                          Download Image
+                        </button>
+                      )}
+                    </div>
+                  ))
+                ) : <p className="text-xs opacity-50">No attachments</p>}
+              </div>
+              {/* CHAT HISTORY WITH ROLE LABELS */}
+              <div className="flex flex-col gap-2">
+                <h3 className="font-semibold text-sm">Communication Log</h3>
+                <div className="max-h-60 overflow-auto p-3 border rounded flex flex-col gap-4 bg-gray-50 dark:bg-gray-800">
+                  {loadingHistory && <p className="text-sm opacity-60">Loading chat…</p>}
+                  {selectedComplaint.history?.map((m, i) => (
+                    <div key={i} className={`flex flex-col ${m.byRole === "user" ? "items-start" : "items-end"}`}>
+                      <span className="text-[10px] font-bold uppercase opacity-60 mb-1">
+                        {m.byRole === "user" ? "👤 Complainer" : "🛠 Admin"}
+                      </span>
+                      <div className={`p-2 rounded-lg max-w-xs break-words shadow-sm ${
+                        m.byRole === "user" 
+                          ? "bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100" 
+                          : "bg-blue-500 text-white"
+                      }`}>
+                        <div className="text-[9px] opacity-70 mb-1">{new Date(m.timestamp).toLocaleString()}</div>
+                        <div className="text-sm">{m.message}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex gap-2 mt-2">
+                  <input
+                    value={chatMessage}
+                    onChange={e => setChatMessage(e.target.value)}
+                    placeholder="Type a message..."
+                    className="flex-1 p-2 border rounded dark:bg-gray-800"
+                  />
+                  <Button variant={"defaultOrange"} className="text-white dark:bg-blue-950" onClick={sendChatMessage}>Send</Button>
+                </div>
+              </div>
+
+            </div>
           </div>
         </div>
       )}
     </div>
   );
-}
+};
+
+export default AdminComplaintPanel;
