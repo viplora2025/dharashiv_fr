@@ -12,33 +12,7 @@ import ShivSenaSidebar from "./shivsidebar";
 export default function AppLayout() {
   const [sidebarHidden, setSidebarHidden] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
-
-  // Apply theme to <html>
-  const applyTheme = (enabled: boolean) => {
-    setDarkMode(enabled);
-    document.documentElement.classList.toggle("dark", enabled);
-  };
-
-  // Load theme on mount (or system default)
-  useEffect(() => {
-    const saved = localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-    const enabled = saved === "dark" || (!saved && prefersDark);
-    applyTheme(enabled);
-  }, []);
-
-  // 🔁 Listen for theme changes triggered from Navbar toggle
-  useEffect(() => {
-    const handleStorage = () => {
-      const saved = localStorage.getItem("theme");
-      applyTheme(saved === "dark");
-    };
-
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, []);
+  /* Theme handled by ThemeContext and globals */
 
   const toggleSidebarVisible = () => setSidebarHidden(prev => !prev);
 
@@ -50,8 +24,8 @@ export default function AppLayout() {
     <div
       className="
         h-screen w-screen overflow-hidden flex flex-col p-4 gap-4
-        bg-[#DCDCDC]
-        dark:bg-[#0f0f11]
+        bg-slate-100
+        dark:bg-gray-950
         transition-colors duration-300
       "
     >
@@ -71,8 +45,8 @@ export default function AppLayout() {
         <main
           className="
             flex-1 rounded-[20px]
-            bg-[#DCDCDC] dark:bg-[#1b1b1f]
-            text-black dark:text-white
+            bg-slate-50 dark:bg-gray-900
+            text-gray-900 dark:text-gray-100
             transition-colors duration-300
           "
         >

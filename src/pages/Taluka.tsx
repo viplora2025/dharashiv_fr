@@ -46,7 +46,7 @@ export default function TalukaPage() {
   const [villageForm, setVillageForm] = useState({ nameEn: "", nameMr: "" });
 
   // Marathi input
-    const [showPopup, setShowPopup] = useState(false);
+  const [showPopup, setShowPopup] = useState(false);
 
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [cursorPos, setCursorPos] = useState(0);
@@ -233,10 +233,10 @@ export default function TalukaPage() {
   };
 
   return (
-    <div className="p-6 flex flex-col gap-6 animate-in fade-in duration-500 dark:bg-gray-900 dark:text-gray-100">
+    <div className="p-6 flex flex-col gap-6 animate-in fade-in duration-500 ">
 
       {/* HEADER */}
-<div className="flex justify-between items-center p-6 rounded-3xl
+      <div className="flex justify-between items-center p-6 rounded-3xl
   bg-white border border-orange-50 shadow-sm
 
   /* DARK GLASS */
@@ -276,7 +276,7 @@ export default function TalukaPage() {
             <input
               type="text"
               placeholder={`Search ${view === "taluka" ? "Taluka" : "Village"}...`}
-className="h-12 w-full pl-10 pr-4 rounded-2xl 
+              className="h-12 w-full pl-10 pr-4 text-black rounded-2xl 
   border border-gray-300 
   bg-white
 
@@ -293,7 +293,7 @@ dark:bg-blue-900/60 dark:text-white
 
           <Button
             variant="defaultOrange"
-className="rounded-[18px] px-6 h-12 flex gap-2 font-bold
+            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold
 
   bg-orange-400 hover:bg-orange-400 text-white
     active:scale-95
@@ -392,163 +392,163 @@ className="rounded-[18px] px-6 h-12 flex gap-2 font-bold
           </TableBody>
         </Table>
       </div> */}
-{/* TABLE */}
-<div className="border rounded-lg max-h-[60vh] overflow-auto bg-white dark:bg-gray-800 border-orange-50 dark:bg-slate-900/60
+      {/* TABLE */}
+      <div className="border rounded-lg max-h-[60vh] overflow-auto bg-white dark:bg-gray-800 border-orange-50 dark:bg-slate-900/60
   dark:border-white/10
   dark:backdrop-blur-2xl
   dark:shadow-[0_0_25px_rgba(0,0,0,.6)]">
-  <Table>
-    <TableHeader className="bg-orange-400 sticky top-0 z-10 dark:bg-gray-800">
-      <TableRow className="hover:bg-orange-400 border-none dark:bg-blue-900/60
+        <Table>
+          <TableHeader className="bg-orange-400 sticky top-0 z-10 dark:bg-gray-800">
+            <TableRow className="hover:bg-orange-400 border-none dark:bg-blue-900/60
     dark:border-white/10
     dark:backdrop-blur-xl">
 
-        {/* SR NO COLUMN */}
-        <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
+              {/* SR NO COLUMN */}
+              <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
   dark:text-blue-200">
-          Sr No
-        </TableHead>
+                Sr No
+              </TableHead>
 
-        <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
+              <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
   dark:text-blue-200">
-          English Name
-        </TableHead>
+                English Name
+              </TableHead>
 
-        <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
+              <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
   dark:text-blue-200">
-          Marathi Name
-        </TableHead>
-
-        {view === "taluka" && (
-          <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
-  dark:text-blue-200">
-            Created Date
-          </TableHead>
-        )}
-
-        <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
-  dark:text-blue-200">
-          Actions
-        </TableHead>
-      </TableRow>
-    </TableHeader>
-
-    <TableBody>
-      {loading ? (
-        <TableRow>
-          <TableCell
-            colSpan={5}
-            className="text-center py-20 text-orange-500 font-bold animate-pulse dark:text-white"
-          >
-            Loading data...
-          </TableCell>
-        </TableRow>
-      ) : (
-        (view === "taluka" ? filteredTalukas : filteredVillages).map(
-          (item, index) => (
-            <TableRow
-              key={view === "taluka" ? (item as Taluka).talukaId : (item as Village).villageId}
-              className="hover:bg-orange-50/40 dark:hover:bg-gray-700 border-orange-50 dark:border-gray-700 transition-colors group "
-            >
-
-              {/* SR NO VALUE */}
-              <TableCell className="font-bold text-gray-600 dark:text-gray-300 pl-6">
-                {index + 1}
-              </TableCell>
-
-              <TableCell className="font-bold text-gray-700 dark:text-gray-200 py-4 pl-8">
-                {item.name.en}
-              </TableCell>
-
-              <TableCell className="font-medium text-gray-500 dark:text-gray-400">
-                {item.name.mr}
-              </TableCell>
+                Marathi Name
+              </TableHead>
 
               {view === "taluka" && (
-                <TableCell className="text-gray-400 text-xs font-medium dark:text-gray-500">
-                  {(item as Taluka).createdAt
-                    ? new Date((item as Taluka).createdAt!).toLocaleDateString()
-                    : "-"}
-                </TableCell>
+                <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
+  dark:text-blue-200">
+                  Created Date
+                </TableHead>
               )}
 
-              <TableCell className="text-right pr-8">
-                <div className="flex justify-end gap-2 items-center">
+              <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
+  dark:text-blue-200">
+                Actions
+              </TableHead>
+            </TableRow>
+          </TableHeader>
 
-                  {view === "taluka" && (
-                    <Button
-                      variant="ghost"
-                      className="w-full bg-orange-50 text-orange-600 hover:bg-orange-400 hover:text-white rounded-xl border border-orange-100 dark:bg-blue-700/60
+          <TableBody>
+            {loading ? (
+              <TableRow>
+                <TableCell
+                  colSpan={5}
+                  className="text-center py-20 text-orange-500 font-bold animate-pulse dark:text-white"
+                >
+                  Loading data...
+                </TableCell>
+              </TableRow>
+            ) : (
+              (view === "taluka" ? filteredTalukas : filteredVillages).map(
+                (item, index) => (
+                  <TableRow
+                    key={view === "taluka" ? (item as Taluka).talukaId : (item as Village).villageId}
+                    className="hover:bg-orange-50/40 dark:hover:bg-gray-700 border-orange-50 dark:border-gray-700 transition-colors group "
+                  >
+
+                    {/* SR NO VALUE */}
+                    <TableCell className="font-bold text-gray-600 dark:text-gray-300 pl-6">
+                      {index + 1}
+                    </TableCell>
+
+                    <TableCell className="font-bold text-gray-700 dark:text-gray-200 py-4 pl-8">
+                      {item.name.en}
+                    </TableCell>
+
+                    <TableCell className="font-medium text-black dark:text-gray-100">
+                      {item.name.mr}
+                    </TableCell>
+
+                    {view === "taluka" && (
+                      <TableCell className="text-black text-xs font-medium dark:text-gray-100">
+                        {(item as Taluka).createdAt
+                          ? new Date((item as Taluka).createdAt!).toLocaleDateString()
+                          : "-"}
+                      </TableCell>
+                    )}
+
+                    <TableCell className="text-right pr-8">
+                      <div className="flex justify-end gap-2 items-center">
+
+                        {view === "taluka" && (
+                          <Button
+                            variant="ghost"
+                            className="w-full bg-orange-50 text-orange-600 hover:bg-orange-400 hover:text-white rounded-xl border border-orange-100 dark:bg-blue-700/60
   dark:text-white
   dark:border-white/20
   dark:hover:bg-blue-600
   dark:shadow-[0_0_12px_rgba(37,99,235,.6)]"
-                      onClick={() => {
-                        setSelectedTaluka(item as Taluka);
-                        fetchVillagesByTaluka((item as Taluka).talukaId);
-                        setView("village");
-                        setSearchTerm("");
-                      }}
-                    >
-                      View Villages
-                    </Button>
-                  )}
+                            onClick={() => {
+                              setSelectedTaluka(item as Taluka);
+                              fetchVillagesByTaluka((item as Taluka).talukaId);
+                              setView("village");
+                              setSearchTerm("");
+                            }}
+                          >
+                            View Villages
+                          </Button>
+                        )}
 
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-9 w-9 text-blue-500 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-gray-700 rounded-full"
-                    onClick={() =>
-                      view === "taluka"
-                        ? openTalukaModal(item as Taluka)
-                        : openVillageModal(item as Village)
-                    }
-                  >
-                    <Edit2 size={16} />
-                  </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-9 w-9 text-orange-500 hover:bg-blue-50  rounded-full"
+                          onClick={() =>
+                            view === "taluka"
+                              ? openTalukaModal(item as Taluka)
+                              : openVillageModal(item as Village)
+                          }
+                        >
+                          <Edit2 size={16} />
+                        </Button>
 
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="h-9 w-9 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-gray-700 rounded-full"
-                    onClick={() =>
-                      deleteItem(
-                        view === "taluka"
-                          ? (item as Taluka).talukaId
-                          : (item as Village).villageId
-                      )
-                    }
-                  >
-                    <Trash2 size={16} />
-                  </Button>
-                </div>
-              </TableCell>
-            </TableRow>
-          )
-        )
-      )}
-    </TableBody>
-  </Table>
-</div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-9 w-9 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-gray-700 rounded-full"
+                          onClick={() =>
+                            deleteItem(
+                              view === "taluka"
+                                ? (item as Taluka).talukaId
+                                : (item as Village).villageId
+                            )
+                          }
+                        >
+                          <Trash2 size={16} />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )
+              )
+            )}
+          </TableBody>
+        </Table>
+      </div>
 
       {/* MODALS */}
       {(showTalukaModal || showVillageModal) && (
-        <div className="fixed inset-0 bg-black/60 dark:bg-black/50 backdrop-blur-md flex justify-center items-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 p-10 rounded-[10px] w-full max-w-md relative shadow-2xl dark:shadow-none">
+        <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md flex justify-center items-center z-50 p-4 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-slate-900 p-10 rounded-[35px] w-full max-w-lg relative shadow-2xl border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200">
             <button
-              className="absolute top-8 right-8 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full"
+              className="absolute top-6 right-6 p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"
               onClick={() => {
                 setShowTalukaModal(false);
                 setShowVillageModal(false);
               }}
             >
-              <X size={24} className="text-gray-400 dark:text-gray-300" />
+              <X size={20} className="text-gray-400 dark:text-gray-300" />
             </button>
 
-            <h2 className="text-3xl font-black text-gray-800 dark:text-gray-100 mb-2">
+            <h2 className="text-3xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">
               {editingTaluka || editingVillage ? "Update" : "Create"}
             </h2>
-            <p className="text-gray-400 font-medium mb-8 text-sm uppercase tracking-widest dark:text-gray-300">
+            <p className="text-gray-500 font-bold mb-8 text-xs uppercase tracking-widest dark:text-gray-400">
               {showTalukaModal
                 ? "Taluka Details"
                 : `New Village for ${selectedTaluka?.name.en}`}
@@ -557,11 +557,11 @@ className="rounded-[18px] px-6 h-12 flex gap-2 font-bold
             {/* English Input */}
             <div className="space-y-6">
               <div className="space-y-2">
-                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-300">
+                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">
                   English Name
                 </label>
                 <input
-                  className="w-full bg-gray-50 dark:bg-gray-700 border-2 border-transparent dark:border-gray-600 focus:border-orange-500 dark:focus:border-orange-500 focus:bg-white dark:focus:bg-gray-600 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none dark:text-gray-100"
+                  className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none text-gray-900 dark:text-white dark:placeholder-gray-600"
                   placeholder="Type in English..."
                   value={showTalukaModal ? talukaForm.nameEn : villageForm.nameEn}
                   onChange={async (e) => {
@@ -582,7 +582,7 @@ className="rounded-[18px] px-6 h-12 flex gap-2 font-bold
               <div className="mt-4 relative">
                 <input
                   ref={mrInputRef}
-                  className="w-full bg-orange-50 dark:bg-gray-700 border rounded-xl h-12 px-4 dark:text-gray-100"
+                  className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none text-gray-900 dark:text-white dark:placeholder-gray-600"
                   placeholder="मराठी नाव लिहा…"
                   value={showTalukaModal ? talukaForm.nameMr : villageForm.nameMr}
                   onFocus={() => setShowPopup(true)}
@@ -610,13 +610,13 @@ className="rounded-[18px] px-6 h-12 flex gap-2 font-bold
                 )}
 
                 {showPopup && (
-                  <div className="grid grid-cols-8 gap-1 mt-2 p-2 border rounded-xl bg-white dark:bg-gray-700 shadow-lg dark:shadow-none">
+                  <div className="grid grid-cols-8 gap-1 mt-2 p-3 border dark:border-white/10 rounded-2xl bg-white dark:bg-slate-800 shadow-xl z-10 absolute left-0 right-0">
                     {/* vowels */}
-                    {["अ","आ","इ","ई","उ","ऊ","ए","ऐ","ओ","औ","अं","अः"].map(v => <Key key={v} ch={v} />)}
+                    {["अ", "आ", "इ", "ई", "उ", "ऊ", "ए", "ऐ", "ओ", "औ", "अं", "अः"].map(v => <Key key={v} ch={v} />)}
                     {/* consonants */}
-                    {["क","ख","ग","घ","च","छ","ज","झ","ट","ठ","ड","ढ","ण","त","थ","द","ध","न","प","फ","ब","भ","म","य","र","ल","व","श","ष","स","ह"].map(c => <Key key={c} ch={c} />)}
+                    {["क", "ख", "ग", "घ", "च", "छ", "ज", "झ", "ट", "ठ", "ड", "ढ", "ण", "त", "थ", "द", "ध", "न", "प", "फ", "ब", "भ", "म", "य", "र", "ल", "व", "श", "ष", "स", "ह"].map(c => <Key key={c} ch={c} />)}
                     {/* matras */}
-                    {["ा","ि","ी","ु","ू","े","ै","ो","ौ","ृ"].map(m => <Key key={m} ch={m} isMatra />)}
+                    {["ा", "ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ", "ृ"].map(m => <Key key={m} ch={m} isMatra />)}
                     <Key ch="्" />
                   </div>
                 )}
@@ -624,8 +624,7 @@ className="rounded-[18px] px-6 h-12 flex gap-2 font-bold
 
               <Button
                 variant="defaultOrange"
-                className="w-full bg-orange-600 hover:bg-orange-700   dark:bg-blue-900/60 dark:text-white 
-  text-white dark:text-black rounded-[20px] h-16 text-lg font-black shadow-xl dark:shadow-none mt-6 transition-all active:scale-95"
+                className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-8 transition-all active:scale-95"
                 onClick={showTalukaModal ? submitTaluka : submitVillage}
               >
                 Save Changes

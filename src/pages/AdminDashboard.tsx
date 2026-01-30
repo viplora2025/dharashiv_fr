@@ -131,31 +131,36 @@ const ComplaintsLineChartWithMap: React.FC = () => {
   });
 
   return (
-    <div className="p-6 min-h-screen space-y-6">
+    <div className="p-6 min-h-screen space-y-6 text-gray-900 dark:text-gray-100">
       <h2 className="text-2xl font-bold mb-3">Dharashiv</h2>
 
       <div className="flex flex-col lg:flex-row gap-6">
         {/* =========================
               LEFT: LINE CHART
         ========================== */}
-        <div className="flex-1 bg-white p-4 rounded-xl shadow">
-          <h3 className="text-lg font-semibold mb-2">Complainers Per Taluka</h3>
+        <div className="flex-1 bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl p-4 rounded-[25px] shadow-sm border border-gray-100 dark:border-white/10">
+          <h3 className="text-lg font-bold mb-2 dark:text-gray-100">Complainers Per Taluka</h3>
           <div className="h-[400px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={lineChartData}
                 margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
               >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis allowDecimals={false} />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="3 3" stroke="#374151" strokeOpacity={0.3} />
+                <XAxis dataKey="name" stroke="#9ca3af" tick={{ fill: '#9ca3af' }} />
+                <YAxis allowDecimals={false} stroke="#9ca3af" tick={{ fill: '#9ca3af' }} />
+                <Tooltip
+                  contentStyle={{ backgroundColor: '#0f172a', borderColor: '#1e293b', color: '#f3f4f6', borderRadius: '12px' }}
+                  itemStyle={{ color: '#f3f4f6' }}
+                  cursor={{ stroke: '#f97316', strokeWidth: 1 }}
+                />
                 <Line
                   type="monotone"
                   dataKey="complaints"
-                  stroke="#7c3aed"
-                  strokeWidth={3}
-                  dot={{ r: 6 }}
+                  stroke="#f97316"
+                  strokeWidth={4}
+                  dot={{ r: 6, fill: "#f97316", strokeWidth: 0 }}
+                  activeDot={{ r: 8, stroke: "#fff", strokeWidth: 2 }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -166,32 +171,37 @@ const ComplaintsLineChartWithMap: React.FC = () => {
               RIGHT: INTERACTIVE MAP
         ========================== */}
 
-        <div className="flex-1 h-[500px] rounded-xl overflow-hidden shadow">
+        <div className="flex-1 h-[500px] rounded-[25px] overflow-hidden shadow-sm border border-gray-100 dark:border-white/10 bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl relative z-0">
 
           <MapContainer
-  center={osmanabadCenter}
-  zoom={10}
-  scrollWheelZoom={true}
-  style={{ height: "100%", width: "100%" }}
->
-  <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+            center={osmanabadCenter}
+            zoom={10}
+            scrollWheelZoom={true}
+            style={{ height: "100%", width: "100%" }}
+            className="z-0 rounded-[25px]"
+          >
+            <TileLayer
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+              className="dark:filter dark:invert dark:hue-rotate-180 dark:brightness-90 dark:contrast-125"
+            />
 
-  {geoJsonData && (
-    <GeoJSON
-      data={geoJsonData}
-      style={() => ({
-        color: "",   // border color
-        weight: 2,           // border thickness
-        fillOpacity: 0,      // fully transparent fill
-      })}
-      onEachFeature={(feature, layer) => {
-        if (feature.properties?.name) {
-          layer.bindPopup(`<strong>${feature.properties.name}</strong>`);
-        }
-      }}
-    />
-  )}
-</MapContainer>
+            {geoJsonData && (
+              <GeoJSON
+                data={geoJsonData}
+                style={() => ({
+                  color: "#f97316",   // border color (orange)
+                  weight: 2,           // border thickness
+                  fillOpacity: 0.2,      // slight fill
+                  fillColor: "#f97316"
+                })}
+                onEachFeature={(feature, layer) => {
+                  if (feature.properties?.name) {
+                    layer.bindPopup(`<strong>${feature.properties.name}</strong>`);
+                  }
+                }}
+              />
+            )}
+          </MapContainer>
 
         </div>
       </div>

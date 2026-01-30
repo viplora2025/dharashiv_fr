@@ -64,7 +64,7 @@ export default function AdminPage() {
     phone: "",
     email: "",
     password: "",
-    role: "admin",
+    role: "admin" as "admin" | "superadmin",
     assignedTaluka: [] as string[],
   });
 
@@ -79,8 +79,8 @@ export default function AdminPage() {
       const list = Array.isArray(res.data?.data)
         ? res.data.data
         : Array.isArray(res.data)
-        ? res.data
-        : [];
+          ? res.data
+          : [];
 
       setAdmins(list);
     } catch (err: any) {
@@ -145,6 +145,10 @@ export default function AdminPage() {
       alert("Name, Phone & Email are required");
       return;
     }
+    if (!editing && !form.password) {
+      alert("Password is required for new admins");
+      return;
+    }
 
     try {
       setLoading(true);
@@ -188,10 +192,11 @@ export default function AdminPage() {
   /* ========================================================= */
 
   return (
-    <div className="p-6 h-screen overflow-y-auto no-scrollbar flex flex-col gap-6 text-gray-900 dark:bg-gray-900 dark:text-gray-100">
+    <div className="p-6 h-screen overflow-y-auto no-scrollbar flex flex-col gap-6 text-gray-900 dark:text-gray-100 ">
 
       {/* HEADER */}
-      <div className="flex justify-between items-center bg-white dark:bg-gray-800 p-6 rounded-[15px] shadow-sm border border-orange-50 dark:border-gray-700">
+      {/* HEADER */}
+      <div className="flex justify-between items-center bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl p-6 rounded-[25px] shadow-sm border border-orange-50 dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.3)]">
         <div>
           <h1 className="text-2xl font-black tracking-tight">Admin Management</h1>
           <p className="text-sm text-gray-400 dark:text-gray-300 font-medium">
@@ -216,20 +221,20 @@ export default function AdminPage() {
       )}
 
       {/* TABLE */}
-      <div className="border rounded-lg max-h-[60vh] overflow-auto bg-white dark:bg-gray-800 border-orange-50 dark:border-gray-700">
+      {/* TABLE */}
+      <div className="border rounded-[25px] max-h-[60vh] overflow-auto bg-white dark:bg-slate-900/60 dark:backdrop-blur-2xl border-orange-50 dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.3)]">
         <div className="overflow-auto no-scrollbar h-full">
           <Table>
-            <TableHeader className="bg-orange-400 sticky top-0 z-10 dark:bg-gray-800">
-                  <TableRow className="hover:bg-orange-400 border-none dark:bg-blue-900/60
-                dark:border-white/10
-                dark:backdrop-blur-xl">
-                 <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Sr No</TableHead>
-                 <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Name</TableHead>
-                 <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Phone</TableHead>
-                 <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Email</TableHead>
+            <TableHeader className="bg-orange-400 sticky top-0 z-10 dark:bg-blue-900/80 dark:backdrop-blur-md">
+              <TableRow className="hover:bg-orange-400 border-none dark:bg-transparent
+                dark:border-white/10">
+                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Sr No</TableHead>
+                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Name</TableHead>
+                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Phone</TableHead>
+                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Email</TableHead>
                 <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Role</TableHead>
-                 <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Talukas</TableHead>
-                 <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider text-right w-25">Actions</TableHead>
+                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Talukas</TableHead>
+                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider text-right w-25">Actions</TableHead>
               </TableRow>
             </TableHeader>
 
@@ -252,8 +257,8 @@ export default function AdminPage() {
               )}
 
               {!loading && admins.map((a, index) => (
-                <TableRow key={a._id}>
-                  <TableCell className="font-bold pl-6">{index + 1}</TableCell>
+                <TableRow key={a._id} className="hover:bg-orange-50/50 dark:hover:bg-gray-700/50 transition-colors border-orange-50 dark:border-white/5">
+                  <TableCell className="font-bold pl-6 text-gray-700 dark:text-gray-300">{index + 1}</TableCell>
                   <TableCell className="font-bold">{a.name}</TableCell>
                   <TableCell>{a.phone}</TableCell>
                   <TableCell className="break-words whitespace-normal max-w-[220px]">{a.email}</TableCell>
@@ -267,7 +272,7 @@ export default function AdminPage() {
 
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
-                      <Button size="icon" variant="ghost" className="text-blue-500" onClick={() => openEditModal(a)}>
+                      <Button size="icon" variant="ghost" className="h-9 w-9 text-orange-500 hover:bg-blue-50  rounded-full" onClick={() => openEditModal(a)}>
                         <Edit2 size={16} />
                       </Button>
 
@@ -286,101 +291,126 @@ export default function AdminPage() {
 
       {/* MODAL */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex justify-center items-center z-50 p-4">
-          <div className="bg-white dark:bg-gray-800 p-10 rounded-[10px] w-full max-w-md relative shadow-2xl">
-            <button className="absolute top-6 right-6 p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full" onClick={() => setShowModal(false)}>
-              <X />
+        <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md flex justify-center items-center z-50 p-4 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-slate-900 p-8 rounded-[35px] w-full max-w-md relative shadow-2xl border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200">
+            <button
+              className="absolute top-6 right-6 p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"
+              onClick={() => setShowModal(false)}
+            >
+              <X size={20} className="text-gray-400 dark:text-gray-300" />
             </button>
-            <h2 className="text-2xl font-black mb-1 text-gray-800 dark:text-gray-100">{editing ? "Update Admin" : "Create Admin"}</h2>
-            <p className="text-gray-400 dark:text-gray-300 mb-6 text-sm uppercase tracking-widest">Admin Details</p>
 
-            <div className="space-y-3 mt-4">
+            <h2 className="text-3xl font-black mb-1 text-gray-900 dark:text-white tracking-tight">
+              {editing ? "Update Admin" : "Create Admin"}
+            </h2>
+            <p className="text-gray-500 dark:text-gray-400 mb-8 text-xs font-bold uppercase tracking-widest">
+              {editing ? "Modify permissions" : "Add new administrator"}
+            </p>
+
+            <div className="space-y-5">
               <div>
-                <label className="text-xs font-bold text-black-400 dark:text-gray-400 uppercase ml-1">Full Name</label>
+                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                  Full Name
+                </label>
                 <input
-                  placeholder="Full Name"
+                  placeholder="e.g. Rahul Deshmukh"
                   value={form.name}
-                  onChange={(e) => setForm(s => ({ ...s, name: e.target.value }))}
-                  className="w-full bg-gray-50 dark:bg-gray-700 border dark:border-gray-600 dark:text-gray-100 rounded-xl h-12 px-4"
+                  onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))}
+                  className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-black-400 dark:text-gray-400 uppercase ml-1">Phone Number</label>
+                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                  Phone Number
+                </label>
                 <input
-                  placeholder="Phone"
+                  placeholder="e.g. 9876543210"
                   value={form.phone}
-                  onChange={(e) => setForm(s => ({ ...s, phone: e.target.value }))}
-                  className="w-full bg-gray-50 dark:bg-gray-700 border dark:border-gray-600 dark:text-gray-100 rounded-xl h-12 px-4"
+                  onChange={(e) => setForm((s) => ({ ...s, phone: e.target.value }))}
+                  className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
                 />
               </div>
 
               <div>
-                <label className="text-xs font-bold text-black-400 dark:text-gray-400 uppercase ml-1">Email</label>
+                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                  Email Address
+                </label>
                 <input
-                  placeholder="Email"
+                  placeholder="e.g. admin@dharashiv.gov.in"
                   value={form.email}
-                  onChange={(e) => setForm(s => ({ ...s, email: e.target.value }))}
-                  className="w-full bg-gray-50 dark:bg-gray-700 border dark:border-gray-600 dark:text-gray-100 rounded-xl h-12 px-4"
+                  onChange={(e) => setForm((s) => ({ ...s, email: e.target.value }))}
+                  className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
                 />
               </div>
 
               {!editing && (
-                <input
-                  placeholder="Password"
-                  type="password"
-                  value={form.password}
-                  onChange={(e) => setForm(s => ({ ...s, password: e.target.value }))}
-                  className="w-full bg-gray-50 dark:bg-gray-700 border dark:border-gray-600 dark:text-gray-100 rounded-xl h-12 px-4"
-                />
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                    Password
+                  </label>
+                  <input
+                    placeholder="••••••••"
+                    type="password"
+                    value={form.password}
+                    onChange={(e) => setForm((s) => ({ ...s, password: e.target.value }))}
+                    className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
+                  />
+                </div>
               )}
 
-              <div>
-                <label className="text-xs font-bold text-black-400 dark:text-gray-400 uppercase ml-1">Role</label>
-                <select
-                  value={form.role}
-                  onChange={(e) => setForm(s => ({ ...s, role: e.target.value }))}
-                  className="w-full h-11 px-3 rounded-xl border"
-                >
-                  <option value="admin">Admin</option>
-                  <option value="superadmin">Super Admin</option>
-                </select>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                    Role
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={form.role}
+                      onChange={(e) => setForm((s) => ({ ...s, role: e.target.value as "admin" | "superadmin" }))}
+                      className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-4 text-sm font-bold text-gray-900 dark:text-white outline-none appearance-none cursor-pointer"
+                    >
+                      <option value="admin">Admin</option>
+                      <option value="superadmin">Super Admin</option>
+                    </select>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">▼</div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                    Assign Taluka
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={form.assignedTaluka[0] ?? ""}
+                      onChange={(e) =>
+                        setForm((s) => ({
+                          ...s,
+                          assignedTaluka: [e.target.value],
+                        }))
+                      }
+                      className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-4 text-sm font-bold text-gray-900 dark:text-white outline-none appearance-none cursor-pointer"
+                    >
+                      <option value="">None</option>
+                      {talukas.map((t) => (
+                        <option key={t._id} value={t._id}>
+                          {t.name.en}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">▼</div>
+                  </div>
+                </div>
               </div>
-
-              <div>
-  <label className="text-xs font-bold text-black-400 dark:text-gray-400 uppercase ml-1">
-    Assign Taluka
-  </label>
-
-  <select
-  value={form.assignedTaluka[0] ?? ""}
-  onChange={(e) =>
-    setForm(s => ({
-      ...s,
-      assignedTaluka: [e.target.value]   // <-- keep as array
-    }))
-  }
-  className="w-full px-3 py-2 rounded-xl border"
->
-  <option value="">Select Taluka</option>
-
-  {talukas.map(t => (
-    <option key={t._id} value={t._id}>
-      {t.name.en}
-    </option>
-  ))}
-</select>
-
-</div>
-
 
               <Button
                 onClick={createOrUpdate}
+                disabled={loading}
                 variant="defaultOrange"
-                className="w-full bg-orange-600 hover:bg-orange-700 text-white rounded-xl py-6 text-lg font-bold mt-4   dark:bg-blue-900/60 dark:text-white 
-"
+                className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-4 active:scale-95 transition-all"
               >
-                {editing ? "Save Changes" : "Add Admin"}
+                {loading ? "Processing..." : editing ? "Save Changes" : "Create Admin"}
               </Button>
             </div>
           </div>

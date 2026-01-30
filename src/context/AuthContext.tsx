@@ -26,7 +26,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [showExpiryPopup, setShowExpiryPopup] = useState(false);
 
   const refreshLock = useRef(false);
-  const popupTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const popupTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   /* ================= INIT ================= */
   useEffect(() => {
@@ -67,47 +67,47 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [token]);
 
   /* ================= REFRESH SESSION ================= */
- const refreshSession = async () => {
-  if (refreshLock.current) return;
+  const refreshSession = async () => {
+    if (refreshLock.current) return;
 
-  const refreshToken = localStorage.getItem("refreshToken");
-  if (!refreshToken) {
-    logout();
-    return;
-  }
-
-  try {
-    refreshLock.current = true;
-
-    const res = await api.post("/auth/refresh-token", { refreshToken });
-    const newToken = res.data.accessToken;
-    if (!newToken) throw new Error("No access token");
-
-    // ✅ save token
-    localStorage.setItem("token", newToken);
-    setToken(newToken);
-    setIsAuthenticated(true);
-
-    // ✅ set auth header
-    api.defaults.headers.common.Authorization = `Bearer ${newToken}`;
-
-    // ✅ close popup
-    setShowExpiryPopup(false);
-
-    // ✅ clear old popup timer
-    if (popupTimeoutRef.current) {
-      clearTimeout(popupTimeoutRef.current);
-      popupTimeoutRef.current = null;
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (!refreshToken) {
+      logout();
+      return;
     }
 
-    console.log("✅ Session refreshed, staying on dashboard");
-  } catch (err) {
-    console.error("❌ Refresh failed", err);
-    logout();
-  } finally {
-    refreshLock.current = false;
-  }
-};
+    try {
+      refreshLock.current = true;
+
+      const res = await api.post("/auth/refresh-token", { refreshToken });
+      const newToken = res.data.accessToken;
+      if (!newToken) throw new Error("No access token");
+
+      // ✅ save token
+      localStorage.setItem("token", newToken);
+      setToken(newToken);
+      setIsAuthenticated(true);
+
+      // ✅ set auth header
+      api.defaults.headers.common.Authorization = `Bearer ${newToken}`;
+
+      // ✅ close popup
+      setShowExpiryPopup(false);
+
+      // ✅ clear old popup timer
+      if (popupTimeoutRef.current) {
+        clearTimeout(popupTimeoutRef.current);
+        popupTimeoutRef.current = null;
+      }
+
+      console.log("✅ Session refreshed, staying on dashboard");
+    } catch (err) {
+      console.error("❌ Refresh failed", err);
+      logout();
+    } finally {
+      refreshLock.current = false;
+    }
+  };
 
 
   /* ================= LOGIN ================= */

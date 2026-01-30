@@ -15,16 +15,15 @@ export function Toaster() {
 
   return (
     <ToastProvider>
-      {toasts.map(({ id, title, description, action, variant = "default", ...props }) => (
+      {toasts.map(({ id, title, description, action, variant = "default", ...props }: any) => (
         <Toast
           key={id}
           {...props}
           className={`group pointer-events-auto mb-2 w-full max-w-sm rounded-md border p-4 shadow-lg
-            ${
-              variant === "success" ? "bg-green-600 text-white" :
+            ${variant === "success" ? "bg-green-600 text-white" :
               variant === "error" ? "bg-red-600 text-white" :
-              variant === "warning" ? "bg-yellow-400 text-black" :
-              "bg-gray-800 text-white"
+                variant === "warning" ? "bg-yellow-400 text-black" :
+                  "bg-gray-800 text-white"
             }`}
         >
           <div className="flex justify-between items-start gap-4">

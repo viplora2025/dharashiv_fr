@@ -14,7 +14,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         // ---------------- SOLID BASE ----------------
-        default: "bg-purple-600 text-white hover:bg-purple-700 shadow-md hover:shadow-lg",
+        default: "bg-orange-500 text-white hover:bg-orange-600 shadow-md hover:shadow-lg",
 
         defaultBlue: "bg-blue-600 text-white hover:bg-blue-700 shadow-md",
         defaultGreen: "bg-green-600 text-white hover:bg-green-700 shadow-md",
@@ -53,7 +53,7 @@ export const buttonVariants = cva(
         destructive: "bg-red-600 text-white hover:bg-red-700 shadow-md",
 
         muted: "bg-gray-100 text-gray-700 hover:bg-gray-200",
-    iconRounded: "rounded-full px-4 py-2 shadow-sm hover:bg-gray-100",
+        iconRounded: "rounded-full px-4 py-2 shadow-sm hover:bg-gray-100",
         // ===========================================================
         // 🔥 SECONDARY BUTTONS (ADDED — FIXES YOUR ERROR)
         // ===========================================================
@@ -158,7 +158,7 @@ export const buttonVariants = cva(
 // ===========================================================================
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
+  VariantProps<typeof buttonVariants> {
   asChild?: boolean;
   loading?: boolean;
 }

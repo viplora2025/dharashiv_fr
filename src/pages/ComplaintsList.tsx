@@ -125,7 +125,7 @@
 //     // Note: If your backend has an endpoint like /complaints?complainer={id}, use that instead!
 //     const complaintsRes = await API.get("/complaints");
 //     const allComplaints = complaintsRes.data?.data || [];
-    
+
 //     // Filter complaints where complainer._id matches the current ID
 //     const userComplaints = allComplaints.filter(
 //       (c: any) => c.complainer?._id === id
@@ -135,7 +135,7 @@
 //       profile: profileData,
 //       complaints: userComplaints
 //     });
-    
+
 //     setShowDetailModal(true); // Open the new detail modal
 //   } catch (err) {
 //     console.error("Error loading details:", err);
@@ -144,7 +144,7 @@
 //     setLoading(false);
 //   }
 // };
-  
+
 
 //   const openEditModal = async (item: Complainer) => {
 //     setEditingId(item._id);
@@ -250,7 +250,7 @@
 //           </TableBody>
 //         </Table>
 //       </div>
-      
+
 
 //       {/* CREATE/EDIT MODAL */}
 //       {showModal && (
@@ -358,12 +358,12 @@ export default function ComplainerPage() {
   const [showModal, setShowModal] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false); // Added this
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [selectedComplaint, setSelectedComplaint] = useState<any>(null); 
+  const [selectedComplaint, setSelectedComplaint] = useState<any>(null);
   const [form, setForm] = useState({
     name: "",
     phone: "",
-    taluka: "", 
-    village: "", 
+    taluka: "",
+    village: "",
   });
 
   // --- FETCH DATA ---
@@ -440,7 +440,7 @@ export default function ComplainerPage() {
       // 2. Fetch all complaints
       const complaintsRes = await API.get("/complaints");
       const allComplaints = complaintsRes.data?.data || [];
-      
+
       // Filter complaints where complainer._id matches the current ID
       const userComplaints = allComplaints.filter(
         (c: any) => c.complainer?._id === id
@@ -450,15 +450,15 @@ export default function ComplainerPage() {
         profile: profileData,
         complaints: userComplaints
       });
-      
-      setShowDetailModal(true); 
+
+      setShowDetailModal(true);
     } catch (err) {
       console.error("Error loading details:", err);
     } finally {
       setLoading(false);
     }
   };
-  
+
   const openEditModal = async (item: Complainer) => {
     setEditingId(item._id);
     setForm({
@@ -477,11 +477,11 @@ export default function ComplainerPage() {
   );
 
   return (
-    <div className="p-6 flex flex-col gap-6 dark:bg-gray-900 min-h-screen">
+    <div className="p-6 flex flex-col gap-6 min-h-screen">
       {/* HEADER */}
       <div className="flex flex-col md:flex-row justify-between items-center p-6 rounded-3xl bg-white border dark:bg-slate-900/70 dark:border-white/10 shadow-sm">
         <div>
-          <h1 className="text-2xl font-black dark:text-white">Complainer Directory</h1>
+          <h1 className="text-2xl font-black text-black dark:text-white">Complainer Directory</h1>
           <p className="text-sm text-gray-400">Manage citizen profiles</p>
         </div>
         <div className="flex gap-3 mt-4 md:mt-0">
@@ -489,7 +489,7 @@ export default function ComplainerPage() {
             <input
               type="text"
               placeholder="Search..."
-              className="h-12 pl-10 pr-4 rounded-2xl border bg-gray-50 outline-none focus:border-orange-500 dark:bg-blue-900/20 dark:text-white"
+              className="h-12 pl-10 pr-4 rounded-2xl border bg-gray-50 outline-none text-black focus:border-orange-500 dark:bg-blue-900/20 dark:text-white"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -512,24 +512,24 @@ export default function ComplainerPage() {
       {/* TABLE */}
       <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl">
         <Table>
-          <TableHeader className="bg-orange-400 dark:bg-gray-800">
-            <TableRow>
+          <TableHeader className="bg-orange-400 sticky top-0 z-10 dark:bg-gray-800">
+            <TableRow className="hover:bg-orange-500 border-none dark:hover:bg-gray-800">
               <TableHead className="text-white font-bold px-6">ID</TableHead>
               <TableHead className="text-white font-bold px-6">Name</TableHead>
               <TableHead className="text-white font-bold px-6">Phone</TableHead>
-              <TableHead className="text-white font-bold px-6">Location</TableHead>
+              <TableHead className="text-white font-bold px-6 text-nowrap">Location</TableHead>
               <TableHead className="text-white font-bold text-right px-6">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading && !showDetailModal ? (
-              <TableRow><TableCell colSpan={5} className="text-center py-10">Loading...</TableCell></TableRow>
+              <TableRow><TableCell colSpan={5} className="text-center py-10 font-bold text-orange-500">Loading...</TableCell></TableRow>
             ) : (
               filteredData.map((item) => (
-                <TableRow key={item._id} className="dark:border-white/5 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
-                  <TableCell className="text-xs font-mono text-gray-400 px-6">{item.complainerId}</TableCell>
-                  <TableCell className="font-bold px-6 dark:text-gray-200">{item.name}</TableCell>
-                  <TableCell className="px-6">{item.phone}</TableCell>
+                <TableRow key={item._id} className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100">
+                  <TableCell className="text-xs font-bold font-mono text-gray-700 dark:text-gray-400 px-6">{item.complainerId}</TableCell>
+                  <TableCell className="font-bold px-6 text-gray-900 dark:text-gray-100">{item.name}</TableCell>
+                  <TableCell className="px-6 text-gray-700 dark:text-gray-300 font-medium">{item.phone}</TableCell>
                   <TableCell className="px-6">
                     <div className="flex items-center gap-2">
                       <MapPin size={14} className="text-orange-400" />
@@ -541,18 +541,18 @@ export default function ComplainerPage() {
                   </TableCell>
                   <TableCell className="text-right px-6">
                     <div className="flex justify-end gap-2">
-                      <Button 
-                        variant="outline" 
-                        size="sm" 
-                        onClick={() => loadComplaintDetails(item._id)} 
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => loadComplaintDetails(item._id)}
                         className="rounded-xl border-orange-500 text-orange-600 hover:bg-orange-50"
                       >
                         <Eye size={16} className="mr-1" /> View
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => openEditModal(item)} className="text-blue-500">
+                      <Button variant="ghost" size="icon" onClick={() => openEditModal(item)} className="text-orange-500 hover:bg-orange-50 rounded-full">
                         <Edit2 size={16} />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => deleteItem(item._id)} className="text-red-500">
+                      <Button variant="ghost" size="icon" onClick={() => deleteItem(item._id)} className="text-red-500 hover:bg-red-50">
                         <Trash2 size={16} />
                       </Button>
                     </div>
@@ -566,29 +566,29 @@ export default function ComplainerPage() {
 
       {/* DETAIL CARD MODAL */}
       {showDetailModal && selectedComplaint && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-md flex justify-center items-center z-[60] p-4">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[32px] overflow-hidden shadow-2xl border dark:border-white/10 flex flex-col max-h-[90vh]">
-            
+        <div className="fixed inset-0 bg-black/60 dark:bg-black/90 backdrop-blur-md flex justify-center items-center z-[60] p-4 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[35px] overflow-hidden shadow-2xl border border-white/20 dark:border-white/10 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
+
             {/* Header Profile Section */}
-            <div className="bg-gradient-to-br from-orange-500 to-orange-600 p-8 text-white relative shrink-0">
-              <button 
+            <div className="bg-gradient-to-br from-orange-500 to-orange-600 dark:from-slate-800 dark:to-slate-900 p-8 text-white relative shrink-0">
+              <button
                 onClick={() => setShowDetailModal(false)}
-                className="absolute top-6 right-6 p-2 hover:bg-white/20 rounded-full transition-colors"
+                className="absolute top-6 right-6 p-2 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
               >
-                <X size={24} />
+                <X size={20} />
               </button>
               <div className="flex items-start gap-6">
-                 <div className="h-20 w-20 rounded-3xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
-                    <User size={40} className="text-white" />
-                 </div>
-                 <div className="flex flex-col gap-1">
-                    <span className="text-orange-100 font-mono text-sm tracking-wider">{selectedComplaint.profile.complainerId}</span>
-                    <h2 className="text-3xl font-black capitalize leading-none mb-1">{selectedComplaint.profile.name}</h2>
-                    <div className="flex flex-wrap gap-x-4 gap-y-2 mt-2 text-sm text-orange-50">
-                      <span className="flex items-center gap-1.5"><MapPin size={14} className="opacity-70"/> {selectedComplaint.profile.village.name.en}, {selectedComplaint.profile.taluka.name.en}</span>
-                      <span className="flex items-center gap-1.5"><Phone size={14} className="opacity-70"/> {selectedComplaint.profile.phone}</span>
-                    </div>
-                 </div>
+                <div className="h-20 w-20 rounded-3xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
+                  <User size={40} className="text-white" />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <span className="text-orange-100 font-mono text-sm tracking-wider">{selectedComplaint.profile.complainerId}</span>
+                  <h2 className="text-3xl font-black capitalize leading-none mb-1">{selectedComplaint.profile.name}</h2>
+                  <div className="flex flex-wrap gap-x-4 gap-y-2 mt-2 text-sm text-orange-50">
+                    <span className="flex items-center gap-1.5"><MapPin size={14} className="opacity-70" /> {selectedComplaint.profile.village.name.en}, {selectedComplaint.profile.taluka.name.en}</span>
+                    <span className="flex items-center gap-1.5"><Phone size={14} className="opacity-70" /> {selectedComplaint.profile.phone}</span>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -609,26 +609,25 @@ export default function ComplainerPage() {
                         <div className="flex flex-col">
                           <span className="font-mono text-[10px] text-orange-500 font-bold uppercase tracking-tighter">{cmp.complaintId}</span>
                           <div className="flex items-center gap-2 mt-1">
-                             <Calendar size={12} className="text-gray-400" />
-                             <span className="text-[11px] text-gray-400 font-medium">
-                               {new Date(cmp.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                             </span>
+                            <Calendar size={12} className="text-gray-400" />
+                            <span className="text-[11px] text-gray-400 font-medium">
+                              {new Date(cmp.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                            </span>
                           </div>
                         </div>
-                        <span className={`text-[10px] uppercase px-3 py-1 rounded-full font-black ${
-                          cmp.status === 'open' 
-                          ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400' 
+                        <span className={`text-[10px] uppercase px-3 py-1 rounded-full font-black ${cmp.status === 'open'
+                          ? 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400'
                           : 'bg-blue-100 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400'
-                        }`}>
+                          }`}>
                           {cmp.status}
                         </span>
                       </div>
-                      
+
                       <h4 className="font-black text-gray-800 dark:text-gray-100 text-lg mb-2 leading-snug">{cmp.subject}</h4>
-                      
+
                       <div className="flex items-center gap-2 pt-4 border-t dark:border-white/5">
                         <div className="h-6 w-6 rounded-lg bg-gray-100 dark:bg-white/10 flex items-center justify-center">
-                           <div className="h-2 w-2 rounded-full bg-orange-500" />
+                          <div className="h-2 w-2 rounded-full bg-orange-500" />
                         </div>
                         <p className="text-xs font-bold text-gray-500 dark:text-gray-400 truncate">
                           {cmp.department.name.en}
@@ -646,7 +645,7 @@ export default function ComplainerPage() {
 
             {/* Footer */}
             <div className="p-6 border-t dark:border-white/5 flex justify-end bg-white dark:bg-slate-900 shrink-0">
-              <Button 
+              <Button
                 onClick={() => setShowDetailModal(false)}
                 className="rounded-2xl px-10 h-12 bg-gray-900 dark:bg-white dark:text-black font-black hover:opacity-90 transition-opacity"
               >
@@ -659,28 +658,28 @@ export default function ComplainerPage() {
 
       {/* CREATE/EDIT MODAL - [Unchanged Code for your existing Modal] */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50">
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-[32px] w-full max-w-md border dark:border-white/10">
-            <div className="flex justify-between mb-6">
-              <h2 className="text-2xl font-black dark:text-white">{editingId ? "Edit" : "New"} Complainer</h2>
-              <button onClick={() => setShowModal(false)}><X className="text-gray-400" /></button>
+        <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md flex justify-center items-center z-50 p-4 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-slate-900 p-8 rounded-[35px] w-full max-w-md relative shadow-2xl border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">{editingId ? "Edit" : "New"} Complainer</h2>
+              <button onClick={() => setShowModal(false)} className="p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"><X size={20} className="text-gray-400 dark:text-gray-300" /></button>
             </div>
             <div className="space-y-4">
               <input
-                className="w-full bg-gray-100 dark:bg-white/5 rounded-2xl h-14 px-5 outline-none focus:ring-2 ring-orange-500 dark:text-white"
+                className="w-full bg-gray-50 dark:bg-slate-800/50 rounded-2xl h-14 px-5 outline-none focus:ring-2 ring-orange-500 text-gray-900 dark:text-white dark:placeholder-gray-500 font-bold placeholder:font-normal"
                 placeholder="Full Name"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
               />
               <input
-                className="w-full bg-gray-100 dark:bg-white/5 rounded-2xl h-14 px-5 outline-none focus:ring-2 ring-orange-500 dark:text-white"
+                className="w-full bg-gray-50 dark:bg-slate-800/50 rounded-2xl h-14 px-5 outline-none focus:ring-2 ring-orange-500 text-gray-900 dark:text-white dark:placeholder-gray-500 font-bold placeholder:font-normal"
                 placeholder="Phone Number"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value })}
               />
               <div className="grid grid-cols-2 gap-4">
                 <select
-                  className="w-full bg-gray-100 dark:bg-white/10 rounded-2xl h-14 px-4 text-sm font-bold dark:text-white"
+                  className="w-full bg-gray-50 dark:bg-slate-800/50 rounded-2xl h-14 px-4 text-sm font-bold text-gray-700 dark:text-white outline-none focus:ring-2 ring-orange-500 cursor-pointer"
                   value={form.taluka}
                   onChange={(e) => {
                     const id = e.target.value;
@@ -688,25 +687,26 @@ export default function ComplainerPage() {
                     fetchVillages(id);
                   }}
                 >
-                  <option value="">Taluka</option>
+                  <option value="" className="bg-white dark:bg-slate-800">Select Taluka</option>
                   {talukas.map((t) => (
-                    <option key={t._id} value={t._id}>{t.name.en}</option>
+                    <option key={t._id} value={t._id} className="dark:bg-slate-800">{t.name.en}</option>
                   ))}
                 </select>
                 <select
-                  className="w-full bg-gray-100 dark:bg-white/10 rounded-2xl h-14 px-4 text-sm font-bold dark:text-white disabled:opacity-50"
+                  className="w-full bg-white dark:bg-slate-800/50 rounded-2xl h-14 px-4 text-sm font-bold text-gray-700 dark:text-white outline-none focus:ring-2 ring-orange-500 disabled:opacity-50 cursor-pointer"
                   value={form.village}
                   disabled={!form.taluka}
                   onChange={(e) => setForm({ ...form, village: e.target.value })}
                 >
-                  <option value="">Village</option>
+                  <option value="" className="bg-white dark:bg-slate-800">Select Village</option>
                   {villages.map((v) => (
                     <option key={v._id} value={v._id}>{v.name.en}</option>
                   ))}
                 </select>
               </div>
               <Button
-                className="w-full bg-orange-500 h-14 rounded-2xl font-black text-white"
+                variant="defaultOrange"
+                className="w-full bg-orange-500 hover:bg-orange-600 h-14 rounded-[20px] font-black text-white shadow-lg shadow-orange-500/20"
                 onClick={handleSubmit}
               >
                 {editingId ? "Update" : "Create"}

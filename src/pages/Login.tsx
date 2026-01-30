@@ -123,19 +123,19 @@ const AdminLogin: React.FC = () => {
   return (
     <>
       {/* ================= LOGIN FORM ================= */}
-      <div className="min-h-screen w-full flex overflow-hidden">
-        <div className="w-full flex items-center justify-center bg-orange-500">
-          <div className="w-3/4 max-w-sm h-[400px] bg-white rounded-xl shadow-xl p-6 flex flex-col justify-center">
-            <form onSubmit={handleLogin}>
+      <div className="min-h-screen w-full flex overflow-hidden bg-gray-50 dark:bg-gray-900 transition-colors">
+        <div className="w-full flex items-center justify-center bg-orange-500 dark:bg-gray-800">
+          <div className="w-3/4 max-w-sm h-[400px] bg-white dark:bg-gray-900 rounded-xl shadow-xl p-6 flex flex-col justify-center border border-gray-100 dark:border-gray-700">
+            <form onSubmit={handleLogin} className="dark:text-white">
               <h2 className="text-2xl font-bold text-center mb-2">Admin Panel Login</h2>
-              <p className="text-sm text-center text-gray-500 mb-4">Only Admin & Super Admin allowed</p>
+              <p className="text-sm text-center text-gray-500 dark:text-gray-400 mb-4">Only Admin & Super Admin allowed</p>
 
-              {errorMsg && <p className="text-red-600 text-sm text-center mb-3">{errorMsg}</p>}
+              {errorMsg && <p className="text-red-600 dark:text-red-400 text-sm text-center mb-3">{errorMsg}</p>}
 
               <input
                 type="email"
                 placeholder="Email"
-                className="w-full border p-2 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-orange-400"
+                className="w-full border dark:border-gray-700 p-2 rounded mb-3 focus:outline-none focus:ring-2 focus:ring-orange-400 bg-white dark:bg-gray-800 dark:text-white"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
@@ -145,12 +145,12 @@ const AdminLogin: React.FC = () => {
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="Password"
-                  className="w-full border p-2 rounded focus:outline-none focus:ring-2 focus:ring-orange-400 pr-10"
+                  className="w-full border dark:border-gray-700 p-2 rounded focus:outline-none focus:ring-2 focus:ring-orange-400 pr-10 bg-white dark:bg-gray-800 dark:text-white"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
                 <span
-                  className="absolute right-3 top-2.5 cursor-pointer text-gray-600"
+                  className="absolute right-3 top-2.5 cursor-pointer text-gray-600 dark:text-gray-400"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -160,14 +160,14 @@ const AdminLogin: React.FC = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 transition disabled:opacity-50"
+                className="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 transition disabled:opacity-50 dark:bg-orange-600 dark:hover:bg-orange-700"
               >
                 {loading ? "Signing in..." : "Login"}
               </button>
 
               <p
                 onClick={() => setShowForgot(true)}
-                className="text-sm text-orange-600 text-center mt-3 cursor-pointer underline"
+                className="text-sm text-orange-600 dark:text-orange-400 text-center mt-3 cursor-pointer underline"
               >
                 Forgot Password?
               </p>
