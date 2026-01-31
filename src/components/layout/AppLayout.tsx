@@ -48,6 +48,7 @@ export default function AppLayout() {
             bg-slate-50 dark:bg-gray-900
             text-gray-900 dark:text-gray-100
             transition-colors duration-300
+            overflow-y-auto overflow-x-hidden relative
           "
         >
           <Outlet />

@@ -512,13 +512,13 @@ export default function ComplainerPage() {
       {/* TABLE */}
       <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl">
         <Table>
-          <TableHeader className="bg-orange-400 sticky top-0 z-10 dark:bg-gray-800">
-            <TableRow className="hover:bg-orange-500 border-none dark:hover:bg-gray-800">
-              <TableHead className="text-white font-bold px-6">ID</TableHead>
-              <TableHead className="text-white font-bold px-6">Name</TableHead>
-              <TableHead className="text-white font-bold px-6">Phone</TableHead>
-              <TableHead className="text-white font-bold px-6 text-nowrap">Location</TableHead>
-              <TableHead className="text-white font-bold text-right px-6">Actions</TableHead>
+          <TableHeader className="bg-orange-400 sticky top-0 z-10 bg-orange-500 dark:bg-gray-800">
+            <TableRow className="border-none">
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6">ID</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6">Name</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6">Phone</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 text-nowrap">Location</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 text-right px-6">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

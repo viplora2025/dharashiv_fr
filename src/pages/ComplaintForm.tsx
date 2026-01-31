@@ -44,12 +44,15 @@ interface Complaint {
   _id: string;
   complaintId: string;
   subject: string;
+  specification: string;
   description: string;
   status: Status;
   createdAt: string;
   complainer?: { // Matches your JSON structure
     _id: string;
+    complainerId?: string;
     name: string;
+    phone?: string;
     taluka?: {
       name: NameMultiLang;
     }
@@ -181,6 +184,13 @@ const AdminComplaintPanel: React.FC = () => {
     closed: "bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-700",
   };
 
+  const statusIconColors: Record<Status, string> = {
+    open: "text-amber-800 dark:text-amber-300",
+    "in-progress": "text-blue-800 dark:text-blue-300",
+    resolved: "text-emerald-800 dark:text-emerald-300",
+    closed: "text-rose-700 dark:text-rose-300",
+  };
+
   return (
     <div className="min-h-screen p-6 flex flex-col gap-6 animate-in fade-in duration-500">
 
@@ -260,43 +270,63 @@ const AdminComplaintPanel: React.FC = () => {
         <div className="fixed inset-0 bg-black/60 dark:bg-black/90 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
           <div className="bg-white dark:bg-slate-900 w-full max-w-4xl rounded-[35px] shadow-2xl overflow-hidden border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
 
-            <div className="flex justify-between items-center p-6 bg-orange-500 dark:bg-slate-800 border-b dark:border-white/5">
+            <div className="flex justify-between items-center p-6 pb-2 bg-orange-500 dark:bg-slate-800 border-b dark:border-white/5">
               <div>
-                <h2 className="text-xl font-black text-white">{selectedComplaint.subject}</h2>
-                <p className="text-orange-100 text-xs font-mono mt-1 opacity-80">ID: {selectedComplaint.complaintId}</p>
+                <div className="flex items-center gap-4">
+                  <h3 className="text-xl font-bold text-white">{selectedComplaint.complainer?.name}</h3>
+                  <p className="font-semibold text-white text-s font-mono mt-1 opacity-80">Phone: {selectedComplaint.complainer?.phone ?? "-"}</p>
+                </div>
+                <div className="flex items-center gap-4">
+                  <p className="text-orange-100 text-xs font-mono mt-1 opacity-80">ID: {selectedComplaint.complaintId}</p>
+                  <p className="text-orange-100 text-xs font-mono mt-1 opacity-80">Date: {new Date(selectedComplaint.createdAt).toLocaleDateString()}</p>
+                </div>
               </div>
-              <button
-                className="w-10 h-10 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 text-white transition-colors"
-                onClick={() => setSelectedComplaint(null)}
-              >
-                ✕
-              </button>
+
+              <div className="flex items-center gap-3">
+                <div>
+                  <div className="mt-1 relative">
+                    <select
+                      value={selectedComplaint.status}
+                      onChange={(e) => updateStatus(e.target.value as Status)}
+                      className={`pl-3 pr-8 py-1.5 rounded-full text-xs font-bold border outline-none cursor-pointer appearance-none ${statusColors[selectedComplaint.status]}`}
+                    >
+                      <option value="open">Pending</option>
+                      <option value="in-progress">In Progress</option>
+                      <option value="resolved">Resolved</option>
+                      <option value="closed">Closed</option>
+                    </select>
+                    {/* down arrow button for select the option */}
+                    <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
+                      <svg className={`w-4 h-4 ${statusIconColors[selectedComplaint.status]}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+
+                  </div>
+                </div>
+                <button
+                  className="w-10 h-10 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 text-white transition-colors"
+                  onClick={() => setSelectedComplaint(null)}
+                >
+                  ✕
+                </button>
+              </div>
             </div>
 
             <div className="p-8 overflow-y-auto custom-scrollbar bg-gray-50 dark:bg-slate-900/50">
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
 
                 {/* LEFT COL: DATA */}
-                <div className="lg:col-span-2 space-y-6">
+                <div className="lg:col-span-3 space-y-6">
                   {/* INFO GRID */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="bg-white dark:bg-slate-800 p-4 rounded-[20px] shadow-sm border border-gray-100 dark:border-white/5">
-                      <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Status</label>
-                      <div className="mt-1">
-                        <select
-                          value={selectedComplaint.status}
-                          onChange={(e) => updateStatus(e.target.value as Status)}
-                          className={`px-3 py-1.5 rounded-full text-xs font-bold border outline-none cursor-pointer appearance-none ${statusColors[selectedComplaint.status]}`}
-                        >
-                          <option value="open">Pending</option>
-                          <option value="in-progress">In Progress</option>
-                          <option value="resolved">Resolved</option>
-                          <option value="closed">Closed</option>
-                        </select>
-                      </div>
+                    <div className="bg-white dark:bg-slate-800 p-4 rounded-[20px] shadow-sm border border-orange-200 dark:border-white/5">
+                      <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Filed By</label>
+                      <p className="font-bold text-gray-800 dark:text-gray-100 text-sm mt-1">
+                        {selectedComplaint.filedBy?.name ?? "-"}                      </p>
                     </div>
 
-                    <div className="bg-white dark:bg-slate-800 p-4 rounded-[20px] shadow-sm border border-gray-100 dark:border-white/5">
+                    <div className="bg-white dark:bg-slate-800 p-4 rounded-[20px] shadow-sm border border-orange-200 dark:border-white/5">
                       <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Department</label>
                       <p className="font-bold text-gray-800 dark:text-gray-100 text-sm mt-1">
                         {selectedComplaint.department?.name.en ?? "-"}
@@ -304,36 +334,36 @@ const AdminComplaintPanel: React.FC = () => {
                       </p>
                     </div>
 
-                    {/* More Details... can be grouped */}
-                    <div className="sm:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-4 bg-white dark:bg-slate-800 p-4 rounded-[20px] shadow-sm border border-gray-100 dark:border-white/5">
-                      <div>
-                        <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Complainer</label>
-                        <p className="font-bold text-gray-800 dark:text-gray-100 text-sm">{selectedComplaint.complainer?.name ?? "-"}</p>
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Phone</label>
-                        <p className="font-bold text-gray-800 dark:text-gray-100 text-sm">{selectedComplaint.filedBy?.phone ?? "-"}</p>
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Filed By</label>
-                        <p className="font-bold text-gray-800 dark:text-gray-100 text-sm truncate">{selectedComplaint.filedBy?.name ?? "-"}</p>
-                      </div>
-                      <div>
-                        <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Date</label>
-                        <p className="font-bold text-gray-800 dark:text-gray-100 text-sm whitespace-nowrap">{new Date(selectedComplaint.createdAt).toLocaleDateString()}</p>
-                      </div>
+
+                  </div>
+
+                  <div className="flex gap-4">
+                    {/* Subject */}
+
+                    <div className="bg-white dark:bg-slate-800 w-1/2 p-4 rounded-[20px] shadow-sm border border-orange-200 dark:border-white/5">
+                      <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Subject</label>
+                      <p className="font-bold text-gray-800 dark:text-gray-100 text-sm mt-1">
+                        {selectedComplaint.subject ?? "-"}                      </p>
+                    </div>
+
+                    {/* specification */}
+
+                    <div className="bg-white dark:bg-slate-800 w-1/2 p-4 rounded-[20px] shadow-sm border border-orange-200 dark:border-white/5">
+                      <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Specification</label>
+                      <p className="font-bold text-gray-800 dark:text-gray-100 text-sm mt-1">
+                        {selectedComplaint.specification ?? "-"}</p>
                     </div>
                   </div>
 
                   {/* DESCRIPTION */}
-                  <div className="bg-white dark:bg-slate-800 p-6 rounded-[25px] shadow-sm border border-gray-100 dark:border-white/5">
+                  <div className="bg-white dark:bg-slate-800 p-6 rounded-[25px] shadow-sm border border-orange-200 dark:border-white/5">
                     <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider mb-2 block">Description</label>
                     <p className="text-gray-700 dark:text-gray-200 text-sm leading-relaxed">{selectedComplaint.description}</p>
                   </div>
 
                   {/* MEDIA */}
                   {selectedComplaint.media && selectedComplaint.media.length > 0 && (
-                    <div className="bg-white dark:bg-slate-800 p-6 rounded-[25px] shadow-sm border border-gray-100 dark:border-white/5">
+                    <div className="bg-white dark:bg-slate-800 p-6 rounded-[25px] shadow-sm border border-orange-200 dark:border-white/5">
                       <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider mb-3 block">Attachments</label>
                       <div className="flex flex-wrap gap-4">
                         {selectedComplaint.media.map((m, i) => (
@@ -360,7 +390,7 @@ const AdminComplaintPanel: React.FC = () => {
                 </div>
 
                 {/* RIGHT COL: CHAT */}
-                <div className="flex flex-col h-[500px] bg-white dark:bg-slate-800 rounded-[25px] shadow-sm border border-gray-100 dark:border-white/5 overflow-hidden">
+                <div className="lg:col-span-2 flex flex-col h-[500px] bg-white dark:bg-slate-800 rounded-[25px] shadow-sm border border-orange-200 dark:border-white/5 overflow-hidden">
                   <div className="p-4 border-b dark:border-white/5 bg-gray-50/50 dark:bg-white/5">
                     <h3 className="font-bold text-gray-800 dark:text-white">Communication Log</h3>
                   </div>

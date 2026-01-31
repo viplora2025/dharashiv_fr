@@ -407,8 +407,8 @@ export default function VisitorManagement() {
                 fetchVisitors(ev._id);
               }}
               className={`flex-none w-[300px] snap-start relative overflow-hidden p-5 rounded-[1.5rem] border-4 transition-all cursor-pointer group ${selectedEvent?._id === ev._id
-                  ? "border-orange-500 bg-white dark:bg-gray-800 shadow-xl"
-                  : "border-white dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm hover:border-slate-200 dark:hover:border-gray-600"
+                ? "border-orange-500 bg-white dark:bg-gray-800 shadow-xl"
+                : "border-white dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm hover:border-slate-200 dark:hover:border-gray-600"
                 }`}
             >
               <div className="flex justify-between items-start mb-4">
@@ -466,12 +466,12 @@ export default function VisitorManagement() {
 
         <div className="overflow-x-auto">
           <Table>
-            <TableHeader className="bg-slate-50/50 dark:bg-gray-900/50">
+            <TableHeader className="bg-orange-100">
               <TableRow className="hover:bg-transparent border-none">
-                <TableHead className="px-6 py-4 text-[10px] font-black uppercase text-slate-400">Token</TableHead>
-                <TableHead className="text-[10px] font-black uppercase text-slate-400">Visitor Info</TableHead>
-                <TableHead className="text-[10px] font-black uppercase text-slate-400">Location</TableHead>
-                <TableHead className="text-[10px] font-black uppercase text-slate-400">Reason</TableHead>
+                <TableHead className="px-6 bg-orange-500 dark:bg-slate-800 py-4 text-[12px]  uppercase">Token</TableHead>
+                <TableHead className="text-[12px] bg-orange-500 dark:bg-slate-800 uppercase">Visitor Info</TableHead>
+                <TableHead className="text-[12px] bg-orange-500 dark:bg-slate-800 uppercase">Location</TableHead>
+                <TableHead className="text-[12px] bg-orange-500 dark:bg-slate-800 uppercase">Reason</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
