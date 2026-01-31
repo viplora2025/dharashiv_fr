@@ -127,7 +127,7 @@ const AdminLogin: React.FC = () => {
         <div className="w-full flex items-center justify-center bg-orange-500">
           <div className="w-3/4 max-w-sm h-[400px] bg-white rounded-xl shadow-xl p-6 flex flex-col justify-center">
             <form onSubmit={handleLogin}>
-              <h2 className="text-2xl font-bold text-center mb-2">Admin Panel Login</h2>
+              <h2 className="text-2xl font-bold text-black text-center mb-2">Admin Panel Login</h2>
               <p className="text-sm text-center text-gray-500 mb-4">Only Admin & Super Admin allowed</p>
 
               {errorMsg && <p className="text-red-600 text-sm text-center mb-3">{errorMsg}</p>}

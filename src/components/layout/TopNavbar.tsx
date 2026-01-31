@@ -18,9 +18,13 @@ type Props = {
   onToggleSidebar: () => void;
 };
 
+import { useTheme } from "@/context/ThemeContext";
+
+// ... existing imports ...
+
 export default function TopNavbar({ onToggleSidebar }: Props) {
   const navigate = useNavigate();
-  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const { theme, toggleTheme } = useTheme(); // Use context
   const [showProfile, setShowProfile] = useState(false);
   const profileRef = useRef<HTMLDivElement | null>(null);
   const [admin, setAdmin] = useState<StoredAdmin>({
@@ -54,12 +58,6 @@ export default function TopNavbar({ onToggleSidebar }: Props) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const toggleTheme = () => {
-    const newTheme = theme === "light" ? "dark" : "light";
-    setTheme(newTheme);
-    localStorage.setItem("theme", newTheme);
-    document.documentElement.classList.toggle("dark", newTheme === "dark");
-  };
 
   const logout = () => {
     localStorage.removeItem("token");
