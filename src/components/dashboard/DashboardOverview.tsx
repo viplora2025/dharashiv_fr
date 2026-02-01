@@ -5,50 +5,40 @@ import { StatusDonut } from './StatusDonut';
 import { ComplaintTable } from './ComplaintTable';
 import { Inbox, CheckCircle, Clock, AlertCircle } from 'lucide-react';
 
-interface Props {
-    complaints: any[];
+interface DashboardStats {
+    total: number;
+    open: number;
+    "in-progress": number;
+    resolved: number;
+    closed: number;
 }
 
-export const DashboardOverview: React.FC<Props> = ({ complaints }) => {
-    // 1. Calculate KPIs
-    const total = complaints.length;
-    const resolved = complaints.filter(c => c.status === 'resolved' || c.status === 'closed').length;
-    const pending = complaints.filter(c => c.status === 'open' || c.status === 'in-progress').length;
-    const resolutionRate = total > 0 ? Math.round((resolved / total) * 100) : 0;
+interface Props {
+    complaints: any[];
+    stats?: DashboardStats;
+    currentPage?: number;
+    totalPages?: number;
+    onPageChange?: (page: number) => void;
+}
 
-    // 2. Prepare Donut Data
-    const statusCounts = {
-        open: complaints.filter(c => c.status === 'open').length,
-        progress: complaints.filter(c => c.status === 'in-progress').length,
-        resolved: complaints.filter(c => c.status === 'resolved').length,
-        closed: complaints.filter(c => c.status === 'closed').length,
+export const DashboardOverview: React.FC<Props> = ({ complaints, stats, currentPage = 1, totalPages = 1, onPageChange }) => {
+
+    // 1. Map stats to cards (Default to 0 if undefined)
+    const { total, open, "in-progress": inProgress, resolved, closed } = stats || {
+        total: 0,
+        open: 0,
+        "in-progress": 0,
+        resolved: 0,
+        closed: 0
     };
 
+    // 2. Prepare Donut Data from Stats
     const donutData = [
-        { name: 'Pending', value: statusCounts.open, color: '#f59e0b' },      // Amber
-        { name: 'In Progress', value: statusCounts.progress, color: '#3b82f6' }, // Blue
-        { name: 'Resolved', value: statusCounts.resolved, color: '#10b981' }, // Emerald
-        { name: 'Closed', value: statusCounts.closed, color: '#be123c' },     // Rose
+        { name: 'Pending', value: open, color: '#f59e0b' },      // Amber
+        { name: 'In Progress', value: inProgress, color: '#3b82f6' }, // Blue
+        { name: 'Resolved', value: resolved, color: '#10b981' }, // Emerald
+        { name: 'Closed', value: closed, color: '#be123c' },     // Rose
     ].filter(d => d.value > 0);
-
-    // 3. Prepare Treemap Data (By Department)
-    const deptCounts: Record<string, number> = {};
-    complaints.forEach(c => {
-        const deptName = c.department?.name?.en || "Unassigned";
-        deptCounts[deptName] = (deptCounts[deptName] || 0) + 1;
-    });
-
-    // Color palette for departments
-    const colors = ['#8884d8', '#83a6ed', '#8dd1e1', '#82ca9d', '#a4de6c', '#d0ed57', '#ffc658'];
-
-    const treemapData = Object.keys(deptCounts).map((name, i) => ({
-        name,
-        size: deptCounts[name],
-        fill: colors[i % colors.length]
-    }));
-
-    // 4. Heatmap Dates
-    const dates = complaints.map(c => c.createdAt);
 
     return (
         <div className="space-y-6 mb-8 animate-in slide-in-from-top-4 duration-700">
@@ -58,33 +48,34 @@ export const DashboardOverview: React.FC<Props> = ({ complaints }) => {
                 <KPICard
                     title="Total Complaints"
                     value={total}
-                    trend="up"
-                    change="+12%"
+                    trend="neutral"
+                    change=""
                     icon={<Inbox />}
                     color="text-purple-600 dark:text-purple-400"
                 />
                 <KPICard
-                    title="Pending Attention"
-                    value={pending}
-                    trend="down"
-                    change="-5%"
+                    title="Pending"
+                    value={open}
+                    trend="neutral"
+                    change=""
                     icon={<AlertCircle />}
                     color="text-amber-500 dark:text-amber-400"
                 />
                 <KPICard
-                    title="Resolved Cases"
-                    value={resolved}
-                    trend="up"
-                    change="+8%"
-                    icon={<CheckCircle />}
-                    color="text-emerald-500 dark:text-emerald-400"
-                />
-                <KPICard
-                    title="Resolution Rate"
-                    value={`${resolutionRate}%`}
+                    title="In-Progress"
+                    value={inProgress}
                     trend="neutral"
+                    change=""
                     icon={<Clock />}
                     color="text-blue-500 dark:text-blue-400"
+                />
+                <KPICard
+                    title="Resolved"
+                    value={resolved}
+                    trend="neutral"
+                    change=""
+                    icon={<CheckCircle />}
+                    color="text-emerald-500 dark:text-emerald-400"
                 />
             </div>
 
@@ -101,7 +92,12 @@ export const DashboardOverview: React.FC<Props> = ({ complaints }) => {
 
             {/* 3. Recent Complaints Table */}
             <div className="mt-8">
-                <ComplaintTable complaints={complaints} />
+                <ComplaintTable
+                    complaints={complaints}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={onPageChange}
+                />
             </div>
 
         </div>

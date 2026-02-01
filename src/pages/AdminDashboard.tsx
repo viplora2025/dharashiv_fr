@@ -18,13 +18,22 @@ interface Complaint {
 
 const AdminDashboard: React.FC = () => {
   const [complaints, setComplaints] = useState<Complaint[]>([]);
+  const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
-  const fetchComplaints = async () => {
+  const fetchComplaints = async (page: number) => {
     try {
-      const res = await api.get("/complaints");
-      const list = Array.isArray(res.data?.data) ? res.data.data : Array.isArray(res.data) ? res.data : [];
-      setComplaints(list);
+      setLoading(true);
+      const res = await api.get(`/complaints/recent/list/?page=${page}&limit=10`);
+      if (res.data?.success) {
+        setComplaints(res.data.data || []);
+        setStats(res.data.stats || null);
+        setTotalPages(res.data.totalPages || 1);
+      } else {
+        console.error("API returned unsuccessful response");
+      }
     } catch (err) {
       console.error("Failed to fetch complaints", err);
     } finally {
@@ -33,8 +42,14 @@ const AdminDashboard: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchComplaints();
-  }, []);
+    fetchComplaints(currentPage);
+  }, [currentPage]);
+
+  const handlePageChange = (newPage: number) => {
+    if (newPage > 0 && newPage <= totalPages) {
+      setCurrentPage(newPage);
+    }
+  };
 
   if (loading) {
     return (
@@ -48,7 +63,13 @@ const AdminDashboard: React.FC = () => {
     <div className="p-6 min-h-screen space-y-6 bg-gray-50/50 dark:bg-black/5">
       <h2 className="text-3xl font-black mb-6 text-gray-900 dark:text-white tracking-tight">Dashboard</h2>
 
-      <DashboardOverview complaints={complaints} />
+      <DashboardOverview
+        complaints={complaints}
+        stats={stats}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+      />
     </div>
   );
 };
