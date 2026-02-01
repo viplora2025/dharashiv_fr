@@ -253,7 +253,7 @@ export default function DepartmentPage() {
                 <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">{d.name.en}</h2>
                 <p className="text-gray-600 font-medium mb-2 dark:text-gray-300">{d.name.mr}</p>
                 <p className="text-xs text-gray-400 line-clamp-3 dark:text-gray-400">{d.description || "No description provided."}</p>
-                <Button variant="ghost"
+                {/* <Button variant="ghost"
                   className="w-full bg-orange-50 text-orange-600 hover:bg-orange-600 hover:text-white rounded-xl border border-orange-100 dark:border-gray-600 dark:bg-blue-900/60 dark:text-white mt-4"
                   onClick={() => {
                     setSelectedDept(d);
@@ -262,7 +262,7 @@ export default function DepartmentPage() {
                   }}
                 >
                   Sub Departments
-                </Button>
+                </Button> */}
               </div>
             ))}
           </div>
