@@ -149,7 +149,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
 
     return (
         <div className="fixed inset-0 bg-black/60 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-            <div className="bg-white/95 dark:bg-slate-900/50 backdrop-blur-2xl w-full max-w-4xl rounded-[35px] shadow-2xl overflow-hidden border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
+            <div className="bg-white/95 dark:bg-slate-900/50 backdrop-blur-2xl w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
 
                 {/* HEADER */}
                 <div className="flex justify-between items-center p-6 pb-2 bg-orange-500 dark:bg-slate-800 border-b dark:border-white/5">
