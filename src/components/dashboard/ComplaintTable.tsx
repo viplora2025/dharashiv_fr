@@ -37,6 +37,7 @@ interface Props {
     currentPage?: number;
     totalPages?: number;
     onPageChange?: (page: number) => void;
+    onViewComplaint?: (id: string) => void;
 }
 
 const statusColors: Record<string, string> = {
@@ -46,7 +47,7 @@ const statusColors: Record<string, string> = {
     closed: "bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-700",
 };
 
-export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, totalPages = 1, onPageChange }) => {
+export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, totalPages = 1, onPageChange, onViewComplaint }) => {
     // Sort by date desc (if needed, or rely on API)
     const sortedComplaints = [...complaints].sort((a, b) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -116,7 +117,9 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                                         {new Date(c.createdAt).toLocaleDateString()}
                                     </TableCell>
                                     <TableCell className="py-4 pr-6 ">
-                                        <button className="text-blue-600 hover:text-blue-800 text-xs font-bold uppercase">
+                                        <button
+                                            onClick={() => onViewComplaint?.(c._id)}
+                                            className="text-blue-600 hover:text-blue-800 text-xs font-bold uppercase">
                                             View
                                         </button>
                                     </TableCell>

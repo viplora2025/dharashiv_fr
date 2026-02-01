@@ -331,6 +331,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ComplaintDetailModal, type Complaint as ComplaintType, type Status } from "@/components/complaints/ComplaintDetailModal";
 
 // --- TYPES ---
 interface NameLoc {
@@ -358,7 +359,12 @@ export default function ComplainerPage() {
   const [showModal, setShowModal] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false); // Added this
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [selectedComplaint, setSelectedComplaint] = useState<any>(null);
+  const [selectedComplaint, setSelectedComplaint] = useState<any>(null); // This holds complainer profile + list of complaints
+
+  // Active Complaint Detail Modal State
+  const [activeComplaintDetail, setActiveComplaintDetail] = useState<ComplaintType | null>(null);
+  const [loadingComplaintHistory, setLoadingComplaintHistory] = useState(false);
+
   const [form, setForm] = useState({
     name: "",
     phone: "",
@@ -471,6 +477,62 @@ export default function ComplainerPage() {
     setShowModal(true);
   };
 
+  // --- ACTIVE COMPLAINT HANDLERS ---
+  const openActiveComplaint = async (id: string) => {
+    try {
+      const res = await API.get(`/complaints/${id}`);
+      const full = res?.data?.data ?? res?.data;
+      setShowDetailModal(false); // Close the profile modal
+      setActiveComplaintDetail(full);
+      fetchActiveComplaintHistory(id);
+    } catch (err) {
+      console.error("Error loading complaint details:", err);
+    }
+  };
+
+  const fetchActiveComplaintHistory = async (id: string) => {
+    try {
+      setLoadingComplaintHistory(true);
+      const res = await API.get(`/complaints/${id}/chat`);
+      const history = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.data) ? res.data.data : [];
+
+      setActiveComplaintDetail((prev) => {
+        if (prev) {
+          return { ...prev, history };
+        }
+        return prev;
+      });
+    } catch {
+      setActiveComplaintDetail((prev) => (prev ? { ...prev, history: [] } : prev));
+    } finally {
+      setLoadingComplaintHistory(false);
+    }
+  };
+
+  const handleSendMessage = async (message: string) => {
+    if (!message.trim() || !activeComplaintDetail) return;
+    try {
+      await API.post(`/complaints/${activeComplaintDetail._id}/chat`, { message });
+      fetchActiveComplaintHistory(activeComplaintDetail._id);
+    } catch { console.error("Message send failed"); }
+  };
+
+  const handleStatusChange = async (newStatus: Status) => {
+    if (!activeComplaintDetail) return;
+    try {
+      await API.put(`/complaints/${activeComplaintDetail._id}/status`, { status: newStatus });
+      setActiveComplaintDetail({ ...activeComplaintDetail, status: newStatus });
+
+      // Also update the list in the background if possible (optional but good UI)
+      if (selectedComplaint && selectedComplaint.complaints) {
+        const updatedComplaints = selectedComplaint.complaints.map((c: any) =>
+          c._id === activeComplaintDetail._id ? { ...c, status: newStatus } : c
+        );
+        setSelectedComplaint({ ...selectedComplaint, complaints: updatedComplaints });
+      }
+    } catch { console.error("Status update failed"); }
+  };
+
   const filteredData = complainers.filter((c) =>
     c.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     c.phone?.includes(searchTerm)
@@ -478,6 +540,7 @@ export default function ComplainerPage() {
 
   return (
     <div className="p-6 flex flex-col gap-6 min-h-screen">
+      {/* ... (existing header and table code remains unchanged) ... */}
       {/* HEADER */}
       <div className="flex flex-col md:flex-row justify-between items-center p-6 rounded-3xl bg-white border dark:bg-slate-900/70 dark:border-white/10 shadow-sm">
         <div>
@@ -566,8 +629,8 @@ export default function ComplainerPage() {
 
       {/* DETAIL CARD MODAL */}
       {showDetailModal && selectedComplaint && (
-        <div className="fixed inset-0 bg-black/60 dark:bg-black/90 backdrop-blur-md flex justify-center items-center z-[60] p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-[35px] overflow-hidden shadow-2xl border border-white/20 dark:border-white/10 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm flex justify-center items-center z-[60] p-4 animate-in fade-in duration-200">
+          <div className="bg-white/95 dark:bg-slate-900/60 backdrop-blur-2xl w-full max-w-2xl rounded-[35px] overflow-hidden shadow-2xl border border-white/20 dark:border-white/10 flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
 
             {/* Header Profile Section */}
             <div className="bg-gradient-to-br from-orange-500 to-orange-600 dark:from-slate-800 dark:to-slate-900 p-8 text-white relative shrink-0">
@@ -593,9 +656,9 @@ export default function ComplainerPage() {
             </div>
 
             {/* Complaints List Section */}
-            <div className="p-8 overflow-y-auto bg-gray-50 dark:bg-slate-800/50 flex-1 custom-scrollbar">
+            <div className="p-8 overflow-y-auto bg-gray-50/50 dark:bg-slate-800/30 flex-1 custom-scrollbar">
               <div className="flex justify-between items-center mb-6">
-                <h3 className="text-xl font-black dark:text-white">History</h3>
+                <h3 className="text-xl text-black font-black dark:text-white">History</h3>
                 <div className="px-4 py-1.5 bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 rounded-2xl text-xs font-black uppercase tracking-widest">
                   {selectedComplaint.complaints.length} Records
                 </div>
@@ -604,7 +667,11 @@ export default function ComplainerPage() {
               {selectedComplaint.complaints.length > 0 ? (
                 <div className="grid gap-4">
                   {selectedComplaint.complaints.map((cmp: any) => (
-                    <div key={cmp._id} className="bg-white dark:bg-slate-900 p-6 rounded-[24px] border dark:border-white/5 shadow-sm hover:shadow-md transition-shadow">
+                    <div
+                      key={cmp._id}
+                      onClick={() => openActiveComplaint(cmp._id)}
+                      className="bg-white dark:bg-slate-900/60 p-6 rounded-[24px] border dark:border-white/5 shadow-sm hover:shadow-md transition-all cursor-pointer hover:border-orange-500/50 group"
+                    >
                       <div className="flex justify-between items-start mb-4">
                         <div className="flex flex-col">
                           <span className="font-mono text-[10px] text-orange-500 font-bold uppercase tracking-tighter">{cmp.complaintId}</span>
@@ -623,7 +690,7 @@ export default function ComplainerPage() {
                         </span>
                       </div>
 
-                      <h4 className="font-black text-gray-800 dark:text-gray-100 text-lg mb-2 leading-snug">{cmp.subject}</h4>
+                      <h4 className="font-black text-gray-800 dark:text-gray-100 text-lg mb-2 leading-snug group-hover:text-orange-500 transition-colors">{cmp.subject}</h4>
 
                       <div className="flex items-center gap-2 pt-4 border-t dark:border-white/5">
                         <div className="h-6 w-6 rounded-lg bg-gray-100 dark:bg-white/10 flex items-center justify-center">
@@ -644,7 +711,7 @@ export default function ComplainerPage() {
             </div>
 
             {/* Footer */}
-            <div className="p-6 border-t dark:border-white/5 flex justify-end bg-white dark:bg-slate-900 shrink-0">
+            <div className="p-6 border-t dark:border-white/5 flex justify-end bg-white/50 dark:bg-slate-900/20 shrink-0">
               <Button
                 onClick={() => setShowDetailModal(false)}
                 className="rounded-2xl px-10 h-12 bg-gray-900 dark:bg-white dark:text-black font-black hover:opacity-90 transition-opacity"
@@ -656,10 +723,21 @@ export default function ComplainerPage() {
         </div>
       )}
 
+      {/* ACTIVE COMPLAINT DETAIL MODAL */}
+      {activeComplaintDetail && (
+        <ComplaintDetailModal
+          complaint={activeComplaintDetail}
+          onClose={() => setActiveComplaintDetail(null)}
+          onStatusChange={handleStatusChange}
+          onSendMessage={handleSendMessage}
+          loadingHistory={loadingComplaintHistory}
+        />
+      )}
+
       {/* CREATE/EDIT MODAL - [Unchanged Code for your existing Modal] */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md flex justify-center items-center z-50 p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-[35px] w-full max-w-md relative shadow-2xl border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm flex justify-center items-center z-50 p-4 animate-in fade-in duration-200">
+          <div className="bg-white/95 dark:bg-slate-900/60 backdrop-blur-2xl p-8 rounded-[35px] w-full max-w-md relative shadow-2xl border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">{editingId ? "Edit" : "New"} Complainer</h2>
               <button onClick={() => setShowModal(false)} className="p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"><X size={20} className="text-gray-400 dark:text-gray-300" /></button>

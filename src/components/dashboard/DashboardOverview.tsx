@@ -19,9 +19,10 @@ interface Props {
     currentPage?: number;
     totalPages?: number;
     onPageChange?: (page: number) => void;
+    onViewComplaint?: (id: string) => void;
 }
 
-export const DashboardOverview: React.FC<Props> = ({ complaints, stats, currentPage = 1, totalPages = 1, onPageChange }) => {
+export const DashboardOverview: React.FC<Props> = ({ complaints, stats, currentPage = 1, totalPages = 1, onPageChange, onViewComplaint }) => {
 
     // 1. Map stats to cards (Default to 0 if undefined)
     const { total, open, "in-progress": inProgress, resolved, closed } = stats || {
@@ -97,6 +98,7 @@ export const DashboardOverview: React.FC<Props> = ({ complaints, stats, currentP
                     currentPage={currentPage}
                     totalPages={totalPages}
                     onPageChange={onPageChange}
+                    onViewComplaint={onViewComplaint}
                 />
             </div>
 
