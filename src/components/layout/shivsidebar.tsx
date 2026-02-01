@@ -3,7 +3,7 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
 import {
-  LayoutDashboard, MapPin, MessageCircle, 
+  LayoutDashboard, MapPin, MessageCircle,
   Building, ListChecks, Users, LogOut,
   ChevronLeft, ChevronRight
 } from "lucide-react";
@@ -26,14 +26,13 @@ export default function ShivSenaSidebar({
 
   const menuItems = [
     { id: "dashboard", title: "Dashboard", url: "/dashboard", Icon: LayoutDashboard },
-    { id: "taluka", title: "Taluka", url: "/dashboard/taluka", Icon: MapPin },
     { id: "complaints", title: "Complaints", url: "/dashboard/complaints", Icon: MessageCircle },
-    { id: "department", title: "Department", url: "/dashboard/Department", Icon: Building },
-    {id:"events", title:"Events", url:"/dashboard/events", Icon: MapPin},
     { id: "complainerlist", title: "Complainer List", url: "/dashboard/ComplaintList", Icon: ListChecks },
+    { id: "taluka", title: "Taluka", url: "/dashboard/taluka", Icon: MapPin },
+    { id: "department", title: "Department", url: "/dashboard/Department", Icon: Building },
     { id: "Adminlist", title: "Admin List", url: "/dashboard/Adminlist", Icon: Users },
+    { id: "events", title: "Events", url: "/dashboard/events", Icon: MapPin },
     { id: "visitor", title: "Visitor", url: "/dashboard/visitor", Icon: Users },
-  //  { id: "loginout", title: "Login/Logout", url: "/login", Icon: LogOut },
   ];
 
   return (
@@ -56,9 +55,9 @@ export default function ShivSenaSidebar({
             className={({ isActive }) =>
               `group relative flex items-center gap-4 py-3 px-6 transition-all duration-300
                ${isActive
-                  ? "bg-white text-orange-600 dark:bg-gray-700 dark:text-white rounded-r-full shadow-md translate-x-1"
-                  : "text-white/80 dark:text-gray-300 hover:text-white hover:dark:text-gray-100 hover:bg-white/10 dark:hover:bg-gray-700 rounded-r-full"
-               }`
+                ? "bg-white text-orange-600 dark:bg-gray-700 dark:text-white rounded-r-full shadow-md translate-x-1"
+                : "text-white/80 dark:text-gray-300 hover:text-white hover:dark:text-gray-100 hover:bg-white/10 dark:hover:bg-gray-700 rounded-r-full"
+              }`
             }
           >
             {({ isActive }) => (
@@ -78,32 +77,32 @@ export default function ShivSenaSidebar({
         ))}
       </nav>
 
-     {/* ===== LOGOUT BUTTON ===== */}
-<div className="px-4 pb-4">
- <button
-  onClick={logout} // <- this will call the function from utils/auth.ts
-  className="w-full flex items-center gap-3 py-3 px-4 
+      {/* ===== LOGOUT BUTTON ===== */}
+      <div className="px-4 pb-4">
+        <button
+          onClick={logout} // <- this will call the function from utils/auth.ts
+          className="w-full flex items-center gap-3 py-3 px-4 
              bg-white/15 hover:bg-white/25
              dark:bg-gray-700/30 dark:hover:bg-gray-700/50
              rounded-xl transition-all"
->
-  <LogOut className="w-5 h-5" />
-  {!collapsed && (
-    <span className="font-semibold text-sm">Logout</span>
-  )}
-</button>
+        >
+          <LogOut className="w-5 h-5" />
+          {!collapsed && (
+            <span className="font-semibold text-sm">Logout</span>
+          )}
+        </button>
 
-</div>
+      </div>
 
-{/* ===== COLLAPSE TOGGLE ===== */}
-<div className="pb-8 flex justify-center">
-  <button
-    onClick={() => onCollapseToggle?.(!collapsed)}
-    className="p-2 rounded-full bg-white/20 dark:bg-gray-700/30 hover:bg-white/30 dark:hover:bg-gray-700 transition-colors"
-  >
-    {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
-  </button>
-</div>
+      {/* ===== COLLAPSE TOGGLE ===== */}
+      <div className="pb-8 flex justify-center">
+        <button
+          onClick={() => onCollapseToggle?.(!collapsed)}
+          className="p-2 rounded-full bg-white/20 dark:bg-gray-700/30 hover:bg-white/30 dark:hover:bg-gray-700 transition-colors"
+        >
+          {collapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
+        </button>
+      </div>
 
     </aside>
   );
