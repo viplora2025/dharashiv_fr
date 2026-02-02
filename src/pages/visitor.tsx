@@ -439,8 +439,8 @@ export default function VisitorManagement() {
       </section>
 
       {/* 2. VISITOR TABLE SECTION (Fills remaining space) */}
-      <section className="flex-1 bg-white dark:bg-gray-800 rounded-[2rem] shadow-sm border-4 border-white dark:border-gray-700 overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <div className="p-6 border-b dark:border-gray-700 flex flex-col sm:flex-row justify-between items-center gap-4 bg-slate-50/30 dark:bg-gray-900/50">
+      <section className="flex-1 bg-white dark:bg-slate-900/60 rounded-2xl shadow-xl border overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <div className="p-6 flex flex-col sm:flex-row justify-between items-center gap-4 bg-slate-50/30 dark:bg-gray-900/50">
           <div className="flex items-center gap-3">
             <div className="bg-slate-900 text-white p-3 rounded-xl shadow-lg">
               <Users size={24} />
@@ -464,14 +464,14 @@ export default function VisitorManagement() {
           )}
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-2xl m-2">
           <Table>
-            <TableHeader className="bg-orange-100">
-              <TableRow className="hover:bg-transparent border-none">
-                <TableHead className="px-6 bg-orange-500 dark:bg-slate-800 py-4 text-[12px]  uppercase">Token</TableHead>
-                <TableHead className="text-[12px] bg-orange-500 dark:bg-slate-800 uppercase">Visitor Info</TableHead>
-                <TableHead className="text-[12px] bg-orange-500 dark:bg-slate-800 uppercase">Location</TableHead>
-                <TableHead className="text-[12px] bg-orange-500 dark:bg-slate-800 uppercase">Reason</TableHead>
+            <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
+              <TableRow className="border-none">
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Token</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Visitor Info</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Location</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6">Reason</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -483,17 +483,17 @@ export default function VisitorManagement() {
                 <TableRow><TableCell colSpan={4} className="py-20 text-center text-slate-400 font-bold uppercase tracking-widest">No visitors registered yet</TableCell></TableRow>
               ) : (
                 visitors.map((v) => (
-                  <TableRow key={v._id} className="group hover:bg-slate-50 dark:hover:bg-gray-700 transition-colors border-slate-50 dark:border-gray-700">
+                  <TableRow key={v._id} className="group dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100">
                     <TableCell className="px-6 py-4">
                       <span className="bg-orange-50 text-orange-600 px-3 py-1 rounded-lg font-black text-sm">#{v.tokenNo}</span>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="px-6">
                       <div className="font-black text-slate-800 dark:text-gray-100 uppercase text-sm tracking-tight">{v.visitorName}</div>
                       <div className="flex items-center gap-1 text-[10px] font-bold text-slate-400 mt-0.5">
                         <Phone size={10} /> {v.phone}
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="px-6">
                       <div className="flex flex-col">
                         <span className="font-bold text-slate-700 dark:text-gray-300 uppercase text-xs">
                           {formatName(v.village?.name)}
@@ -503,7 +503,7 @@ export default function VisitorManagement() {
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className="max-w-[200px]">
+                    <TableCell className="max-w-[200px] px-6">
                       <p className="text-xs text-slate-500 dark:text-gray-400 italic leading-relaxed truncate">"{v.issue}"</p>
                     </TableCell>
                   </TableRow>

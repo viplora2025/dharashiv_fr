@@ -222,19 +222,18 @@ export default function AdminPage() {
 
       {/* TABLE */}
       {/* TABLE */}
-      <div className="border rounded-[25px] max-h-[60vh] overflow-auto bg-white dark:bg-slate-900/60 dark:backdrop-blur-2xl border-orange-50 dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.3)]">
+      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl">
         <div className="overflow-auto no-scrollbar h-full">
           <Table>
-            <TableHeader className="bg-orange-400 sticky top-0 z-10 dark:bg-blue-900/80 dark:backdrop-blur-md">
-              <TableRow className="hover:bg-orange-400 border-none dark:bg-transparent
-                dark:border-white/10">
-                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Sr No</TableHead>
-                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Name</TableHead>
-                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Phone</TableHead>
-                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Email</TableHead>
-                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Role</TableHead>
-                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider">Talukas</TableHead>
-                <TableHead className="px-6 py-3 text-white bg-orange-400 dark:bg-transparent dark:text-white uppercase text-[10px] tracking-wider text-right w-25">Actions</TableHead>
+            <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
+              <TableRow className="border-none">
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Sr No</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Name</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Phone</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Email</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Role</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Talukas</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
 
@@ -257,20 +256,20 @@ export default function AdminPage() {
               )}
 
               {!loading && admins.map((a, index) => (
-                <TableRow key={a._id} className="hover:bg-orange-50/50 dark:hover:bg-gray-700/50 transition-colors border-orange-50 dark:border-white/5">
-                  <TableCell className="font-bold pl-6 text-gray-700 dark:text-gray-300">{index + 1}</TableCell>
-                  <TableCell className="font-bold">{a.name}</TableCell>
-                  <TableCell>{a.phone}</TableCell>
-                  <TableCell className="break-words whitespace-normal max-w-[220px]">{a.email}</TableCell>
-                  <TableCell className="font-semibold uppercase">{a.role}</TableCell>
+                <TableRow key={a._id} className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100">
+                  <TableCell className="font-bold px-6 text-gray-700 dark:text-gray-300">{index + 1}</TableCell>
+                  <TableCell className="font-bold px-6">{a.name}</TableCell>
+                  <TableCell className="px-6">{a.phone}</TableCell>
+                  <TableCell className="break-words whitespace-normal max-w-[220px] px-6">{a.email}</TableCell>
+                  <TableCell className="font-semibold uppercase px-6">{a.role}</TableCell>
 
-                  <TableCell>
+                  <TableCell className="px-6">
                     {a.assignedTaluka?.length
                       ? a.assignedTaluka.map(t => t.name.en).join(", ")
                       : "-"}
                   </TableCell>
 
-                  <TableCell className="text-right">
+                  <TableCell className="text-right px-6">
                     <div className="flex justify-end gap-2">
                       <Button size="icon" variant="ghost" className="h-9 w-9 text-orange-500 hover:bg-blue-50  rounded-full" onClick={() => openEditModal(a)}>
                         <Edit2 size={16} />

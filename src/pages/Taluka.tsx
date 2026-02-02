@@ -393,41 +393,21 @@ dark:bg-blue-900/60 dark:text-white
         </Table>
       </div> */}
       {/* TABLE */}
-      <div className="border rounded-lg max-h-[60vh] overflow-auto bg-white dark:bg-gray-800 border-orange-50 dark:bg-slate-900/60
-  dark:border-white/10
-  dark:backdrop-blur-2xl
-  dark:shadow-[0_0_25px_rgba(0,0,0,.6)]">
+      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl">
         <Table>
-          <TableHeader className="bg-orange-400 sticky top-0 z-10 dark:bg-gray-800">
-            <TableRow className="hover:bg-orange-400 border-none dark:bg-blue-900/60
-    dark:border-white/10
-    dark:backdrop-blur-xl">
-
-              {/* SR NO COLUMN */}
-              <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
-  dark:text-blue-200">
-                Sr No
-              </TableHead>
-
-              <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
-  dark:text-blue-200">
-                English Name
-              </TableHead>
-
-              <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
-  dark:text-blue-200">
-                Marathi Name
-              </TableHead>
+          <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
+            <TableRow className="border-none">
+              <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Sr No</TableHead>
+              <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">English Name</TableHead>
+              <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Marathi Name</TableHead>
 
               {view === "taluka" && (
-                <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
-  dark:text-blue-200">
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
                   Created Date
                 </TableHead>
               )}
 
-              <TableHead className="px-6 py-3 text-white bg-orange-400 uppercase text-[10px] tracking-wider dark:bg-transparent
-  dark:text-blue-200">
+              <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 text-right">
                 Actions
               </TableHead>
             </TableRow>
@@ -448,41 +428,40 @@ dark:bg-blue-900/60 dark:text-white
                 (item, index) => (
                   <TableRow
                     key={view === "taluka" ? (item as Taluka).talukaId : (item as Village).villageId}
-                    className="hover:bg-orange-50/40 dark:hover:bg-gray-700 border-orange-50 dark:border-gray-700 transition-colors group "
+                    className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100 group"
                   >
 
                     {/* SR NO VALUE */}
-                    <TableCell className="font-bold text-gray-600 dark:text-gray-300 pl-6">
+                    <TableCell className="font-bold text-gray-600 dark:text-gray-300 px-6">
                       {index + 1}
                     </TableCell>
 
-                    <TableCell className="font-bold text-gray-700 dark:text-gray-200 py-4 pl-8">
+                    <TableCell className="font-bold text-gray-700 dark:text-gray-200 py-4 px-6">
                       {item.name.en}
                     </TableCell>
 
-                    <TableCell className="font-medium text-black dark:text-gray-100">
+                    <TableCell className="font-medium text-black dark:text-gray-100 px-6">
                       {item.name.mr}
                     </TableCell>
 
                     {view === "taluka" && (
-                      <TableCell className="text-black text-xs font-medium dark:text-gray-100">
+                      <TableCell className="text-black text-xs font-medium dark:text-gray-100 px-6">
                         {(item as Taluka).createdAt
                           ? new Date((item as Taluka).createdAt!).toLocaleDateString()
                           : "-"}
                       </TableCell>
                     )}
 
-                    <TableCell className="text-right pr-8">
+                    <TableCell className="text-right px-6">
                       <div className="flex justify-end gap-2 items-center">
 
                         {view === "taluka" && (
                           <Button
                             variant="ghost"
-                            className="w-full bg-orange-50 text-orange-600 hover:bg-orange-400 hover:text-white rounded-xl border border-orange-100 dark:bg-blue-700/60
+                            className="w-full bg-orange-500 text-white hover:bg-orange-700 hover:text-white rounded-xl border border-orange-100 dark:bg-blue-700/60
   dark:text-white
   dark:border-white/20
-  dark:hover:bg-blue-600
-  dark:shadow-[0_0_12px_rgba(37,99,235,.6)]"
+  dark:hover:bg-blue-600"
                             onClick={() => {
                               setSelectedTaluka(item as Taluka);
                               fetchVillagesByTaluka((item as Taluka).talukaId);
