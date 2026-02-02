@@ -179,13 +179,13 @@ export default function EventPage() {
       </div>
 
       {/* ================= TABLE ================= */}
-      <div className="border rounded-[25px] overflow-hidden bg-white dark:bg-slate-900/60 dark:backdrop-blur-xl dark:border-white/10 shadow-sm relative z-0">
+      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl relative z-0">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-orange-500 dark:bg-slate-800/80">
-              <tr>
-                {["Event Name", "Date", "Time", "Address", "Tokens", "Status", "Actions"].map((h) => (
-                  <th key={h} className="px-6 py-4 text-left text-white font-bold uppercase text-[11px] tracking-wider first:pl-8 last:pr-8">
+            <thead className="bg-orange-500 sticky top-0 z-10 dark:bg-slate-800/80">
+              <tr className="border-none">
+                {["Event Name", "Date", "Time", "Address", "Tokens", "Status", "Actions"].map((h, i, arr) => (
+                  <th key={h} className={`px-6 py-4 text-left text-white font-bold bg-orange-500 dark:bg-slate-800 border-r border-white/20 ${i === arr.length - 1 ? "border-r-0 pr-8" : ""} ${i === 0 ? "pl-8" : ""}`}>
                     {h}
                   </th>
                 ))}
@@ -196,9 +196,9 @@ export default function EventPage() {
               {filteredEvents.map((e) => (
                 <tr
                   key={e._id}
-                  className="hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors group"
+                  className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100 group"
                 >
-                  <td className="px-6 py-4 font-bold text-gray-800 dark:text-gray-100 pl-8">{e.title}</td>
+                  <td className="px-6 py-4 font-bold text-gray-800 dark:text-gray-100">{e.title}</td>
                   <td className="px-6 py-4 font-medium text-gray-600 dark:text-gray-300">
                     {new Date(e.eventDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                   </td>
@@ -243,7 +243,7 @@ export default function EventPage() {
                   </td>
 
                   {/* ACTIONS */}
-                  <td className="px-6 py-4 pr-8">
+                  <td className="px-6 py-4">
                     <div className="flex gap-2 justify-end">
                       <Button
                         variant="ghost"
