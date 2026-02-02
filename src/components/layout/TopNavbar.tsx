@@ -1,4 +1,3 @@
-
 // "use client";
 
 // import React, { useState, useEffect, useRef } from "react";
@@ -177,13 +176,17 @@ export default function TopNavbar({ onToggleSidebar }: Props) {
     return { _id: "", name: "Admin", email: "", phone: " ", role: "admin" };
   });
 
+
   // ❌ REMOVED: The useEffect that was calling setAdmin is gone.
   // This satisfies ESLint and prevents double-rendering.
 
   // Handle clicking outside to close dropdown
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(e.target as Node)
+      ) {
         setShowProfile(false);
       }
     };
@@ -206,14 +209,20 @@ export default function TopNavbar({ onToggleSidebar }: Props) {
   return (
     <nav className="w-full h-16 bg-orange-400 dark:bg-blue-950 dark:text-white text-white rounded-[15px] shadow-lg flex items-center px-6 justify-between">
       <div className="flex items-center gap-4">
-        <button onClick={onToggleSidebar} className="p-2 rounded-lg hover:bg-orange-500/20">
+        <button
+          onClick={onToggleSidebar}
+          className="p-2 rounded-lg hover:bg-orange-500/20"
+        >
           <LayoutDashboard className="w-6 h-6" />
         </button>
         <span className="text-xl font-bold">DHARASHIV</span>
       </div>
 
       <div className="flex items-center gap-6">
-        <button onClick={toggleTheme} className="p-2 rounded-full hover:bg-white/20 transition">
+        <button
+          onClick={toggleTheme}
+          className="p-2 rounded-full hover:bg-white/20 transition"
+        >
           {theme === "light" ? <Moon /> : <Sun />}
         </button>
         <Bell className="w-6 h-6 cursor-pointer hover:text-gray-200 transition" />
@@ -237,16 +246,25 @@ export default function TopNavbar({ onToggleSidebar }: Props) {
               <p className="text-sm font-semibold mb-2">Login Profile</p>
               <hr className="my-2 dark:border-gray-700" />
               <div className="space-y-2 text-sm">
-                <p><span className="font-semibold text-gray-500">Name:</span> {admin.name}</p>
-                <p><span className="font-semibold text-gray-500">Email:</span> {admin.email}</p>
                 <p>
-                 {/* <span className="font-semibold text-gray-500">Phone:</span>{" "}
+                  <span className="font-semibold text-gray-500">Name:</span>{" "}
+                  {admin.name}
+                </p>
+                <p>
+                  <span className="font-semibold text-gray-500">Email:</span>{" "}
+                  {admin.email}
+                </p>
+                <p>
+                  {/* <span className="font-semibold text-gray-500">Phone:</span>{" "}
                   <span className="text-blue-600 dark:text-blue-400 font-medium">
                     {/* Display phone if it exists, otherwise show N/A }
                     {admin.phone && admin.phone !== "N/A" ? admin.phone : "N/A"}
                   </span> */}
                 </p>
-                <p><span className="font-semibold text-gray-500">Role:</span> {admin.role}</p>
+                <p>
+                  <span className="font-semibold text-gray-500">Role:</span>{" "}
+                  {admin.role}
+                </p>
               </div>
               <hr className="my-3 dark:border-gray-700" />
               <button

@@ -15,6 +15,9 @@ interface LoginResponse {
   accessToken: string;
   refreshToken: string;
   role: string;
+  name?: string;
+  email?: string;
+  id?: string;
 }
 
 interface NormalizedAdmin {
@@ -23,6 +26,7 @@ interface NormalizedAdmin {
   email: string;
   phone: string;
   role: string;
+  id?: string;
 }
 
 const AdminLogin: React.FC = () => {
@@ -72,12 +76,13 @@ const AdminLogin: React.FC = () => {
       }
 
       // Normalize admin object
+      // Prioritize response data, fallback to decoded token
       const normalizedAdmin: NormalizedAdmin = {
-        _id: decoded._id || decoded.id || "", // fallback if no _id
-        name: decoded.name ?? "Admin",
-        email: decoded.email ?? email,
-        phone: decoded.phone ?? "N/A",
-        role: decoded.role ?? role ?? "admin",
+        _id: res.data.id || decoded._id || decoded.id || "",
+        name: res.data.name || decoded.name || "Admin",
+        email: res.data.email || decoded.email || email,
+        phone: decoded.phone ?? "N/A", // Phone might still only be in token or DB lookup needed (omitted for now)
+        role: res.data.role || decoded.role || role || "admin",
       };
 
       localStorage.setItem("admin", JSON.stringify(normalizedAdmin));
