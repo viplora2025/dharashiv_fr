@@ -176,7 +176,6 @@ export default function TopNavbar({ onToggleSidebar }: Props) {
     return { _id: "", name: "Admin", email: "", phone: " ", role: "admin" };
   });
 
-  console.log(admin);
 
   // ❌ REMOVED: The useEffect that was calling setAdmin is gone.
   // This satisfies ESLint and prevents double-rendering.
