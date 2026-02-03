@@ -4,7 +4,7 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, X, Edit2, Trash2, Plus } from "lucide-react";
+import { ArrowLeft, X, Edit2, Trash2, Plus, Search } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { translateToMarathi } from "@/utils/translateToMarathi";
 import API from "@/lib/api";
@@ -54,6 +54,7 @@ export default function DepartmentPage() {
   const [editingMapping, setEditingMapping] = useState<Mapping | null>(null);
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [activeSearchTerm, setActiveSearchTerm] = useState("");
   const [filteredDepartments, setFilteredDepartments] = useState<Department[]>([]);
 
   const [deptForm, setDeptForm] = useState({ nameEn: "", nameMr: "", level: "district", description: "" });
@@ -69,14 +70,14 @@ export default function DepartmentPage() {
   }, []);
 
   useEffect(() => {
-    if (!searchTerm.trim()) setFilteredDepartments(departments);
+    if (!activeSearchTerm.trim()) setFilteredDepartments(departments);
     else {
-      const term = searchTerm.toLowerCase();
+      const term = activeSearchTerm.toLowerCase();
       setFilteredDepartments(
         departments.filter(d => d.name.en.toLowerCase().includes(term) || d.name.mr.toLowerCase().includes(term))
       );
     }
-  }, [searchTerm, departments]);
+  }, [activeSearchTerm, departments]);
 
   const fetchDepartments = async () => {
     try {
@@ -199,22 +200,66 @@ export default function DepartmentPage() {
             <div>
               <h1 className="text-2xl font-bold text-gray-800 dark:text-gray-100">Departments</h1>
               <p className="text-sm text-gray-500 dark:text-gray-300">Manage your organization hierarchy</p>
+
             </div>
 
-            <Button variant="defaultOrange"
-              className="bg-orange-400 hover:bg-orange-400 text-white rounded-xl px-6 flex gap-2 dark:bg-blue-900/60 dark:text-white"
-              onClick={() => {
-                setShowDeptModal(true);
-                setEditingDept(null);
-                setDeptForm({ nameEn: "", nameMr: "", level: "district", description: "" });
-              }}
-            >
-              <Plus size={18} /> Add Department
-            </Button>
+
+            <div className="flex gap-2">
+              {/* Search Bar */}
+              <div className="relative w-64">
+                <input
+                  type="text"
+                  placeholder="Search departments..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="h-12 w-full pl-10 pr-4 text-black rounded-2xl 
+  border border-gray-300 
+  bg-white
+
+  focus:border-orange-500 focus:outline-none
+
+  /* DARK GLASS */
+dark:bg-blue-900/60 dark:text-white 
+"
+                />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-300" size={18} />
+                {searchTerm && (
+                  <button
+                    onClick={() => {
+                      setSearchTerm("");
+                      setActiveSearchTerm("");
+                    }}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-300"
+                  >
+                    <X size={18} />
+                  </button>
+                )}
+
+              </div>
+
+              {/* search button */}
+              <button
+                onClick={() => setActiveSearchTerm(searchTerm)}
+                className="rounded-xl px-6 text-white h-12 bg-orange-500 hover:bg-orange-600 font-bold"
+              >
+                Search
+              </button>
+
+              <Button variant="defaultOrange"
+                className="bg-orange-400 hover:bg-orange-400 h-12 text-white rounded-xl px-6 flex gap-2 dark:bg-blue-900/60 dark:text-white"
+                onClick={() => {
+                  setShowDeptModal(true);
+                  setEditingDept(null);
+                  setDeptForm({ nameEn: "", nameMr: "", level: "district", description: "" });
+                }}
+              >
+                <Plus size={18} /> Add Department
+              </Button>
+            </div>
           </div>
 
           {/* Search Bar */}
-          <div className="mb-6 px-1">
+          {/* <div className="mb-6 px-1">
             <input
               type="text"
               placeholder="Search departments..."
@@ -222,7 +267,7 @@ export default function DepartmentPage() {
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full bg-white dark:bg-gray-800 border-none shadow-sm rounded-xl px-4 py-3 text-sm focus:ring-2 focus:ring-orange-500 dark:text-gray-100"
             />
-          </div>
+          </div> */}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 overflow-y-auto max-h-[calc(100vh-320px)] p-1">
             {filteredDepartments.map((d) => (

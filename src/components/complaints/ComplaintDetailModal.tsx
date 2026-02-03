@@ -37,6 +37,11 @@ export interface Department {
     name: NameMultiLang;
 }
 
+export interface Village {
+    _id: string;
+    name: NameMultiLang;
+}
+
 export interface Media {
     type: "image" | "video" | "pdf" | "audio";
     url: string;
@@ -57,10 +62,14 @@ export interface Complaint {
         phone?: string;
         taluka?: {
             name: NameMultiLang;
-        }
+        };
+        village?: {
+            name: NameMultiLang;
+        };
     } | null;
     filedBy?: User;
     taluka?: Taluka | null;
+    village?: Village | null;
     department?: Department | null;
     media?: Media[];
     history?: {

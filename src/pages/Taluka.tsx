@@ -34,6 +34,7 @@ export default function TalukaPage() {
   const [selectedTaluka, setSelectedTaluka] = useState<Taluka | null>(null);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [activeSearchTerm, setActiveSearchTerm] = useState("");
 
   // Taluka Modal
   const [showTalukaModal, setShowTalukaModal] = useState(false);
@@ -199,14 +200,14 @@ export default function TalukaPage() {
 
   const filteredTalukas = talukas.filter(
     (t) =>
-      t.name.en.toLowerCase().includes(searchTerm.trim().toLowerCase()) ||
-      t.name.mr.includes(searchTerm.trim())
+      t.name.en.toLowerCase().includes(activeSearchTerm.trim().toLowerCase()) ||
+      t.name.mr.includes(activeSearchTerm.trim())
   );
 
   const filteredVillages = villages.filter(
     (v) =>
-      v.name.en.toLowerCase().includes(searchTerm.trim().toLowerCase()) ||
-      v.name.mr.includes(searchTerm.trim())
+      v.name.en.toLowerCase().includes(activeSearchTerm.trim().toLowerCase()) ||
+      v.name.mr.includes(activeSearchTerm.trim())
   );
 
   // ---------------- MODAL HANDLERS ----------------
@@ -237,7 +238,7 @@ export default function TalukaPage() {
 
       {/* HEADER */}
       <div className="flex justify-between items-center p-6 rounded-3xl
-  bg-white border border-orange-50 shadow-sm
+  bg-white border border-orange-50 shadow-sm border-gray-100 dark:border-gray-100/10
 
   /* DARK GLASS */
   dark:bg-slate-900/70
@@ -252,7 +253,9 @@ export default function TalukaPage() {
               onClick={() => {
                 setView("taluka");
                 setSelectedTaluka(null);
+                setSelectedTaluka(null);
                 setSearchTerm("");
+                setActiveSearchTerm("");
               }}
             >
               <ArrowLeft className="mr-2" size={18} /> Back
@@ -289,7 +292,34 @@ dark:bg-blue-900/60 dark:text-white
               onChange={(e) => setSearchTerm(e.target.value)}
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-300" size={18} />
+            {searchTerm && (
+              <button
+                onClick={() => {
+                  setSearchTerm("");
+                  setActiveSearchTerm("");
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-300"
+              >
+                <X size={18} />
+              </button>
+            )}
+
           </div>
+
+          {/* search button */}
+
+
+          {/* search button */}
+
+          <Button
+            variant="defaultOrange"
+            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-900/60 dark:text-white"
+            onClick={() => setActiveSearchTerm(searchTerm)}
+          >
+            <span className="font-bold ">
+              Search
+            </span>
+          </Button>
 
           <Button
             variant="defaultOrange"
@@ -393,10 +423,10 @@ dark:bg-blue-900/60 dark:text-white
         </Table>
       </div> */}
       {/* TABLE */}
-      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl">
+      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
         <Table>
           <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
-            <TableRow className="border-none">
+            <TableRow className="border-none border-gray-100 dark:border-white/5">
               <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Sr No</TableHead>
               <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">English Name</TableHead>
               <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Marathi Name</TableHead>
@@ -413,12 +443,12 @@ dark:bg-blue-900/60 dark:text-white
             </TableRow>
           </TableHeader>
 
-          <TableBody>
+          <TableBody >
             {loading ? (
               <TableRow>
                 <TableCell
                   colSpan={5}
-                  className="text-center py-20 text-orange-500 font-bold animate-pulse dark:text-white"
+                  className="text-center py-20 text-orange-500 font-bold animate-pulse dark:text-white border-gray-100 dark:border-white/5"
                 >
                   Loading data...
                 </TableCell>
@@ -432,27 +462,27 @@ dark:bg-blue-900/60 dark:text-white
                   >
 
                     {/* SR NO VALUE */}
-                    <TableCell className="font-bold text-gray-600 dark:text-gray-300 px-6">
+                    <TableCell className="font-bold text-gray-600 dark:text-gray-300 px-6 border-gray-100 dark:border-white/5">
                       {index + 1}
                     </TableCell>
 
-                    <TableCell className="font-bold text-gray-700 dark:text-gray-200 py-4 px-6">
+                    <TableCell className="font-bold text-gray-700 dark:text-gray-200 py-4 px-6 border-gray-100 dark:border-white/5">
                       {item.name.en}
                     </TableCell>
 
-                    <TableCell className="font-medium text-black dark:text-gray-100 px-6">
+                    <TableCell className="font-medium text-black dark:text-gray-100 px-6 border-gray-100 dark:border-white/5">
                       {item.name.mr}
                     </TableCell>
 
                     {view === "taluka" && (
-                      <TableCell className="text-black text-xs font-medium dark:text-gray-100 px-6">
+                      <TableCell className="text-black text-xs font-medium dark:text-gray-100 px-6 border-gray-100 dark:border-white/5">
                         {(item as Taluka).createdAt
                           ? new Date((item as Taluka).createdAt!).toLocaleDateString()
                           : "-"}
                       </TableCell>
                     )}
 
-                    <TableCell className="text-right px-6">
+                    <TableCell className="text-right px-6 border-gray-100 dark:border-white/5">
                       <div className="flex justify-end gap-2 items-center">
 
                         {view === "taluka" && (
@@ -514,6 +544,7 @@ dark:bg-blue-900/60 dark:text-white
       {(showTalukaModal || showVillageModal) && (
         <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md flex justify-center items-center z-50 p-4 animate-in fade-in duration-200">
           <div className="bg-white dark:bg-slate-900 p-10 rounded-[35px] w-full max-w-lg relative shadow-2xl border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200">
+
             <button
               className="absolute top-6 right-6 p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"
               onClick={() => {
