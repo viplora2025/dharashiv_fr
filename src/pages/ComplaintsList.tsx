@@ -574,7 +574,7 @@ export default function ComplainerPage() {
 
       {/* TABLE */}
       <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl">
-        <Table>
+        <Table >
           <TableHeader className="bg-orange-400 sticky top-0 z-10 bg-orange-500 dark:bg-gray-800">
             <TableRow className="border-none">
               <TableHead className="bg-orange-500 dark:bg-slate-800 px-6">ID</TableHead>

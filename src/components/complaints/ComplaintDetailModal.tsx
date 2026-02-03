@@ -2,6 +2,13 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Send } from "lucide-react";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 
 /* ================= TYPES ================= */
 
@@ -134,10 +141,10 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
     };
 
     const statusColors: Record<Status, string> = {
-        open: "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-700",
-        "in-progress": "bg-blue-100 text-blue-800 border-blue-300 dark:bg-blue-900/40 dark:text-blue-300 dark:border-blue-700",
-        resolved: "bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-300 dark:border-emerald-700",
-        closed: "bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-700",
+        open: "bg-amber-100 text-black border-amber-300 dark:bg-amber-900/40 dark:text-white dark:border-amber-700",
+        "in-progress": "bg-blue-100 text-black border-blue-300 dark:bg-blue-900/40 dark:text-white dark:border-blue-700",
+        resolved: "bg-emerald-100 text-black border-emerald-300 dark:bg-emerald-900/40 dark:text-white dark:border-emerald-700",
+        closed: "bg-rose-100 text-black border-rose-300 dark:bg-rose-900/40 dark:text-white dark:border-rose-700",
     };
 
     const statusIconColors: Record<Status, string> = {
@@ -165,26 +172,23 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                     </div>
 
                     <div className="flex items-center gap-3">
-                        <div>
-                            <div className="mt-1 relative">
-                                <select
-                                    value={complaint.status}
-                                    onChange={(e) => onStatusChange(e.target.value as Status)}
-                                    className={`pl-3 pr-8 py-1.5 rounded-full text-xs font-bold border outline-none cursor-pointer appearance-none ${statusColors[complaint.status]}`}
+                        <div className="mt-1">
+                            <Select
+                                value={complaint.status}
+                                onValueChange={(value) => onStatusChange(value as Status)}
+                            >
+                                <SelectTrigger
+                                    className={`w-[140px] h-8 rounded-full border-0 text-xs font-bold focus:ring-0 ${statusColors[complaint.status]} [&>svg]:opacity-100 [&>svg]:text-${statusIconColors[complaint.status].split(' ')[0].split('-')[1]}-800 dark:[&>svg]:text-${statusIconColors[complaint.status].split(' ')[1].split('-')[1]}-300`}
                                 >
-                                    <option value="open">Pending</option>
-                                    <option value="in-progress">In Progress</option>
-                                    <option value="resolved">Resolved</option>
-                                    <option value="closed">Closed</option>
-                                </select>
-                                {/* down arrow button */}
-                                <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                                    <svg className={`w-4 h-4 ${statusIconColors[complaint.status]}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                                    </svg>
-                                </div>
-
-                            </div>
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent className="bg-white dark:bg-slate-800 w-[140px] mt-[2px] border-none shadow-xl rounded-2xl overflow-hidden">
+                                    <SelectItem value="open" className="font-bold text-black focus:bg-orange-50 focus:text-black dark:focus:bg-white/10 dark:text-white dark:focus:text-white cursor-pointer rounded-lg m-1">Pending</SelectItem>
+                                    <SelectItem value="in-progress" className="font-bold text-black focus:bg-orange-50 focus:text-black dark:focus:bg-white/10 dark:text-white dark:focus:text-white cursor-pointer rounded-lg m-1">In Progress</SelectItem>
+                                    <SelectItem value="resolved" className="font-bold text-black focus:bg-orange-50 focus:text-black dark:focus:bg-white/10 dark:text-white dark:focus:text-white cursor-pointer rounded-lg m-1">Resolved</SelectItem>
+                                    <SelectItem value="closed" className="font-bold text-black focus:bg-orange-50 focus:text-black dark:focus:bg-white/10 dark:text-white dark:focus:text-white cursor-pointer rounded-lg m-1">Closed</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
                         <button
                             className="w-10 h-10 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 text-white transition-colors"
@@ -325,6 +329,6 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                     </div>
                 </div>
             </div>
-        </div>
+        </div >
     );
 };
