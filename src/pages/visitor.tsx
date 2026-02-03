@@ -476,7 +476,7 @@ export default function VisitorManagement() {
             </TableHeader>
             <TableBody>
               {!selectedEvent ? (
-                <TableRow><TableCell colSpan={4} className="py-20 text-center text-slate-300 font-bold uppercase tracking-tighter">Please select an event from above</TableCell></TableRow>
+                <TableRow><TableCell colSpan={4} className="py-20 text-center text-slate-300 font-bold uppercase tracking-tighter border-r border-gray-100 dark:border-white/5">Please select an event from above</TableCell></TableRow>
               ) : loading ? (
                 <TableRow><TableCell colSpan={4} className="py-20 text-center"><Loader2 className="animate-spin mx-auto text-orange-500" size={32} /></TableCell></TableRow>
               ) : visitors.length === 0 ? (
