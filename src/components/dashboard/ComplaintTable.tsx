@@ -57,36 +57,36 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
     );
 
     return (
-        <Card className="col-span-1 shadow-sm bg-white dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-[#094C4C] flex flex-col h-full">
+        <Card className="col-span-1 shadow-sm bg-white dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-[#094C4C] flex flex-col h-full overflow-hidden">
             <CardHeader className="pb-3 border-b border-gray-100 dark:border-white/5 mb-2">
                 <CardTitle className="text-sm font-bold uppercase tracking-wider text-gray-500">
                     Recent Complaints
                 </CardTitle>
             </CardHeader>
-            <CardContent className="p-0 flex-1 flex flex-col">
-                <div className="overflow-auto max-h-[500px] rounded-2xl border border-gray-100 dark:border-gray-800">
+            <CardContent className="!p-0 flex-1 flex flex-col">
+                <div className="overflow-auto max-h-[500px] rounded-2xl">
                     <Table className="w-full">
                         <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
-                            <TableRow className="border-none text-white hover:bg-transparent">
-                                <TableHead className="w-[80px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
+                            <TableRow className="text-white hover:bg-transparent">
+                                <TableHead className="w-[80px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-l border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Sr No
                                 </TableHead>
-                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Name
                                 </TableHead>
-                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Address
                                 </TableHead>
-                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Phone
                                 </TableHead>
-                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Complaint
                                 </TableHead>
-                                <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Date
                                 </TableHead>
-                                <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Action
                                 </TableHead>
                             </TableRow>

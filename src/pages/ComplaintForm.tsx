@@ -113,7 +113,7 @@ const AdminComplaintPanel: React.FC = () => {
       <div className="p-6 rounded-[25px] border shadow-sm bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.2)]">
         <h2 className="text-2xl font-black mb-4 text-gray-900 dark:text-white tracking-tight">Admin Complaint Management</h2>
         <div className="flex flex-wrap gap-4">
-          <select
+          {/* <select
             value={selectedTaluka}
             onChange={(e) => setSelectedTaluka(e.target.value)}
             className="h-12 border-2 border-transparent bg-gray-50 dark:bg-slate-800/50 rounded-2xl px-4 text-sm font-bold text-gray-700 dark:text-white focus:border-orange-500 outline-none transition-all cursor-pointer"
@@ -122,7 +122,7 @@ const AdminComplaintPanel: React.FC = () => {
             {talukas.map((t) => (
               <option key={t._id} value={t._id} className="dark:bg-slate-800 bg-white">{t.name.en} {t.name.mr && `/ ${t.name.mr}`}</option>
             ))}
-          </select>
+          </select> */}
 
           <select
             value={statusFilter}
