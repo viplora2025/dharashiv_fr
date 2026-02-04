@@ -186,7 +186,17 @@ const AdminComplaintPanel: React.FC = () => {
             {/* Address */}
             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-3">
               <span className="opacity-70">Address:</span>
-              <span className="text-gray-900 dark:text-gray-200 font-bold">{c.address ? c.address : "Not Mentioned"}</span>
+              {/* map village + taluka */}
+              <span className="text-gray-900 dark:text-gray-200 font-bold">
+                {(() => {
+                  const village = c.complainer?.village?.name?.en || c.village?.name?.en;
+                  const taluka = c.complainer?.taluka?.name?.en || c.taluka?.name?.en;
+                  if (village && taluka) return `${village}, ${taluka}`;
+                  if (village) return village;
+                  if (taluka) return taluka;
+                  return "Not Mentioned";
+                })()}
+              </span>
             </p>
           </div>
         ))}

@@ -29,6 +29,7 @@ interface Event {
 export default function EventPage() {
   const [events, setEvents] = useState<Event[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [activeSearchTerm, setActiveSearchTerm] = useState("");
   const [showModal, setShowModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
 
@@ -58,8 +59,8 @@ export default function EventPage() {
   /* ================= FILTER ================= */
   const filteredEvents = events.filter(
     (e) =>
-      e.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (e.address || "").toLowerCase().includes(searchTerm.toLowerCase())
+      e.title.toLowerCase().includes(activeSearchTerm.toLowerCase()) ||
+      (e.address || "").toLowerCase().includes(activeSearchTerm.toLowerCase())
   );
 
   /* ================= MODAL ================= */
@@ -149,41 +150,68 @@ export default function EventPage() {
             Manage public events and ceremonies
           </p>
         </div>
-      </div>
 
-      {/* ================= SEARCH + ADD ================= */}
-      <div className="flex justify-between items-center gap-4">
-        <div className="relative w-80">
-          <Search
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-400"
-            size={20}
-          />
-          <input
-            className="h-12 w-full pl-12 pr-4 rounded-[20px] border border-gray-200
-            focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-100
-            bg-white dark:bg-slate-900/60 dark:text-white text-black
-            dark:border-white/10 dark:focus:ring-orange-500/20 transition-all font-medium"
-            placeholder="Search events..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
+        {/* ================= SEARCH + ADD ================= */}
+        <div className="flex items-center gap-2">
+          {/* Search Bar */}
+          <div className="relative w-64">
+            <input
+              type="text"
+              placeholder="Search events..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="h-12 w-full pl-10 pr-10 text-black rounded-2xl 
+              border border-gray-300 
+              bg-white
+              focus:border-orange-500 focus:outline-none
+              dark:bg-blue-900/60 dark:text-white dark:border-white/10"
+            />
+
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-300" size={18} />
+            {searchTerm && (
+              <button
+                onClick={() => {
+                  setSearchTerm("");
+                  setActiveSearchTerm("");
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-300"
+              >
+                <X size={18} />
+              </button>
+            )}
+          </div>
+
+          {/* search button */}
+          <Button
+            variant="defaultOrange"
+            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-900/60 dark:text-white"
+            onClick={() => setActiveSearchTerm(searchTerm)}
+          >
+            <span className="font-bold ">
+              Search
+            </span>
+          </Button>
+
+
+
+          <Button
+            variant="defaultOrange"
+            className="rounded-xl px-4 h-12 font-bold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:scale-[1.02] transition-all bg-orange-500 hover:bg-orange-600 text-white"
+            onClick={() => openModal()}
+          >
+            <Plus size={18} className="mr-2" /> Add Event
+          </Button>
         </div>
-
-        <Button
-          variant="defaultOrange"
-          className="rounded-[20px] px-8 h-12 font-bold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:scale-[1.02] transition-all bg-orange-500 hover:bg-orange-600 text-white"
-          onClick={() => openModal()}
-        >
-          <Plus size={20} className="mr-2" /> Add Event
-        </Button>
       </div>
+
+
 
       {/* ================= TABLE ================= */}
-      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl relative z-0">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="bg-orange-500 sticky top-0 z-10 dark:bg-slate-800/80">
-              <tr className="border-none">
+      <div className="border border-gray-100 dark:border-white/5 rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl relative z-0">
+        <div className="overflow-x-auto border-gray-100 dark:border-gray-100/10">
+          <table className="w-full text-sm ">
+            <thead className="bg-orange-500 sticky top-0 z-10 dark:bg-slate-800/80 ">
+              <tr className="border-none border-gray-100 dark:border-gray-100/10">
                 {["Event Name", "Date", "Time", "Address", "Tokens", "Status", "Actions"].map((h, i, arr) => (
                   <th key={h} className={`px-6 py-4 text-left text-white font-bold bg-orange-500 dark:bg-slate-800 border-r border-white/20 ${i === arr.length - 1 ? "border-r-0 pr-8" : ""} ${i === 0 ? "pl-8" : ""}`}>
                     {h}
@@ -198,22 +226,22 @@ export default function EventPage() {
                   key={e._id}
                   className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100 group"
                 >
-                  <td className="px-6 py-4 font-bold text-gray-800 dark:text-gray-100">{e.title}</td>
-                  <td className="px-6 py-4 font-medium text-gray-600 dark:text-gray-300">
+                  <td className="px-6 py-4 font-bold text-gray-800 dark:text-gray-100 border-r border-gray-100 dark:border-white/5">{e.title}</td>
+                  <td className="px-6 py-4 font-medium text-gray-600 dark:text-gray-300 border-r border-gray-100 dark:border-white/5">
                     {new Date(e.eventDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                   </td>
-                  <td className="px-6 py-4 text-gray-500 dark:text-gray-400 font-mono text-xs">
+                  <td className="px-6 py-4 text-gray-500 dark:text-gray-400 font-mono text-xs border-r border-gray-100 dark:border-white/5">
                     {e.startTime} – {e.endTime}
                   </td>
-                  <td className="px-6 py-4 text-gray-600 dark:text-gray-300 max-w-[200px] truncate">{e.address || "-"}</td>
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-4 text-gray-600 dark:text-gray-300 max-w-[200px] truncate border-r border-gray-100 dark:border-white/5">{e.address || "-"}</td>
+                  <td className="px-6 py-4 border-r border-gray-100 dark:border-white/5">
                     <span className="bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300 px-3 py-1 rounded-full text-xs font-bold">
                       {e.maxTokens}
                     </span>
                   </td>
 
                   {/* STATUS */}
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-4 border-r border-gray-100 dark:border-white/5">
                     <div className="relative w-fit">
                       <select
                         value={e.status}
@@ -243,7 +271,7 @@ export default function EventPage() {
                   </td>
 
                   {/* ACTIONS */}
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-4 border-r border-gray-100 dark:border-white/5 text-center">
                     <div className="flex gap-2 justify-end">
                       <Button
                         variant="ghost"

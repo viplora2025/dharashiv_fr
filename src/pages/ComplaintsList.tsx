@@ -354,6 +354,7 @@ export default function ComplainerPage() {
   const [villages, setVillages] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [activeSearchTerm, setActiveSearchTerm] = useState("");
 
   // Modal & Form State
   const [showModal, setShowModal] = useState(false);
@@ -534,8 +535,8 @@ export default function ComplainerPage() {
   };
 
   const filteredData = complainers.filter((c) =>
-    c.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.phone?.includes(searchTerm)
+    c.name?.toLowerCase().includes(activeSearchTerm.toLowerCase()) ||
+    c.phone?.includes(activeSearchTerm)
   );
 
   return (
@@ -552,12 +553,35 @@ export default function ComplainerPage() {
             <input
               type="text"
               placeholder="Search..."
-              className="h-12 pl-10 pr-4 rounded-2xl border bg-gray-50 outline-none text-black focus:border-orange-500 dark:bg-blue-900/20 dark:text-white"
+              className="h-12 pl-10 pr-4 rounded-2xl border bg-white outline-none text-black focus:border-orange-500 dark:bg-blue-900/20 dark:text-white"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
             <Search className="absolute left-3 top-3 text-gray-400" size={18} />
+            {searchTerm && (
+              <button
+                onClick={() => {
+                  setSearchTerm("");
+                  setActiveSearchTerm("");
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-300"
+              >
+                <X size={18} />
+              </button>
+            )}
           </div>
+          {/* search button */}
+
+          <Button
+            variant="defaultOrange"
+            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-900/60 dark:text-white"
+            onClick={() => setActiveSearchTerm(searchTerm)}
+          >
+            <span className="font-bold ">
+              Search
+            </span>
+          </Button>
+
           <Button
             onClick={() => {
               setEditingId(null);
@@ -573,15 +597,15 @@ export default function ComplainerPage() {
       </div>
 
       {/* TABLE */}
-      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl">
-        <Table>
+      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
+        <Table >
           <TableHeader className="bg-orange-400 sticky top-0 z-10 bg-orange-500 dark:bg-gray-800">
             <TableRow className="border-none">
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6">ID</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6">Name</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6">Phone</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 text-nowrap">Location</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 text-right px-6">Actions</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5">ID</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5">Name</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5">Phone</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 text-nowrap border-r border-gray-100 dark:border-white/5">Location</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 text-right px-6 border-r border-gray-100 dark:border-white/5">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -590,10 +614,10 @@ export default function ComplainerPage() {
             ) : (
               filteredData.map((item) => (
                 <TableRow key={item._id} className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100">
-                  <TableCell className="text-xs font-bold font-mono text-gray-700 dark:text-gray-400 px-6">{item.complainerId}</TableCell>
-                  <TableCell className="font-bold px-6 text-gray-900 dark:text-gray-100">{item.name}</TableCell>
-                  <TableCell className="px-6 text-gray-700 dark:text-gray-300 font-medium">{item.phone}</TableCell>
-                  <TableCell className="px-6">
+                  <TableCell className="text-xs font-bold font-mono text-gray-700 dark:text-gray-400 px-6 border-r border-gray-100 dark:border-white/5">{item.complainerId}</TableCell>
+                  <TableCell className="font-bold px-6 text-gray-900 dark:text-gray-100 border-r border-gray-100 dark:border-white/5">{item.name}</TableCell>
+                  <TableCell className="px-6 text-gray-700 dark:text-gray-300 font-medium border-r border-gray-100 dark:border-white/5">{item.phone}</TableCell>
+                  <TableCell className="px-6 border-r border-gray-100 dark:border-white/5">
                     <div className="flex items-center gap-2">
                       <MapPin size={14} className="text-orange-400" />
                       <div className="flex flex-col text-xs">
@@ -602,7 +626,7 @@ export default function ComplainerPage() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right px-6">
+                  <TableCell className="text-right px-6 border-r border-gray-100 dark:border-white/5">
                     <div className="flex justify-end gap-2">
                       <Button
                         variant="outline"

@@ -471,29 +471,29 @@ export default function VisitorManagement() {
                 <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Token</TableHead>
                 <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Visitor Info</TableHead>
                 <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Location</TableHead>
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6">Reason</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Reason</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {!selectedEvent ? (
-                <TableRow><TableCell colSpan={4} className="py-20 text-center text-slate-300 font-bold uppercase tracking-tighter">Please select an event from above</TableCell></TableRow>
+                <TableRow><TableCell colSpan={4} className="py-20 text-center text-slate-300 font-bold uppercase tracking-tighter border-r border-gray-100 dark:border-white/5">Please select an event from above</TableCell></TableRow>
               ) : loading ? (
                 <TableRow><TableCell colSpan={4} className="py-20 text-center"><Loader2 className="animate-spin mx-auto text-orange-500" size={32} /></TableCell></TableRow>
               ) : visitors.length === 0 ? (
-                <TableRow><TableCell colSpan={4} className="py-20 text-center text-slate-400 font-bold uppercase tracking-widest">No visitors registered yet</TableCell></TableRow>
+                <TableRow><TableCell colSpan={4} className="py-20 text-center text-slate-400 font-bold uppercase tracking-widest border-r border-gray-100 dark:border-white/5">No visitors registered yet</TableCell></TableRow>
               ) : (
                 visitors.map((v) => (
                   <TableRow key={v._id} className="group dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100">
-                    <TableCell className="px-6 py-4">
+                    <TableCell className="px-6 py-4 border-r border-gray-100 dark:border-white/5">
                       <span className="bg-orange-50 text-orange-600 px-3 py-1 rounded-lg font-black text-sm">#{v.tokenNo}</span>
                     </TableCell>
-                    <TableCell className="px-6">
+                    <TableCell className="px-6 border-r border-gray-100 dark:border-white/5">
                       <div className="font-black text-slate-800 dark:text-gray-100 uppercase text-sm tracking-tight">{v.visitorName}</div>
                       <div className="flex items-center gap-1 text-[10px] font-bold text-slate-400 mt-0.5">
                         <Phone size={10} /> {v.phone}
                       </div>
                     </TableCell>
-                    <TableCell className="px-6">
+                    <TableCell className="px-6 border-r border-gray-100 dark:border-white/5">
                       <div className="flex flex-col">
                         <span className="font-bold text-slate-700 dark:text-gray-300 uppercase text-xs">
                           {formatName(v.village?.name)}
@@ -503,7 +503,7 @@ export default function VisitorManagement() {
                         </span>
                       </div>
                     </TableCell>
-                    <TableCell className="max-w-[200px] px-6">
+                    <TableCell className="max-w-[200px] px-6 border-r border-gray-100 dark:border-white/5">
                       <p className="text-xs text-slate-500 dark:text-gray-400 italic leading-relaxed truncate">"{v.issue}"</p>
                     </TableCell>
                   </TableRow>
@@ -526,30 +526,25 @@ export default function VisitorManagement() {
               <p className="text-slate-400 text-[10px] font-bold tracking-widest mt-1 uppercase">Event: {selectedEvent?.title}</p>
             </div>
 
-            <form onSubmit={handleRegister} className="p-8 space-y-5">
-              <div className="space-y-1">
-                <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Full Name</label>
-                <input required className="w-full bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none font-bold text-sm"
-                  value={form.visitorName} onChange={e => setForm({ ...form, visitorName: e.target.value })} />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Phone</label>
-                  <input required className="w-full bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none font-bold text-sm"
-                    value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
+            <form onSubmit={handleRegister} className="p-8 space-y-5 ">
+              <div className="space-y-1 grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-[10px] text-black uppercase text-slate-400 ml-1">Full Name</label>
+                  <input required className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm"
+                    value={form.visitorName} onChange={e => setForm({ ...form, visitorName: e.target.value })} />
                 </div>
+
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Token No</label>
-                  <input required type="number" className="w-full bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none font-bold text-sm"
-                    value={form.tokenNo} onChange={e => setForm({ ...form, tokenNo: e.target.value })} />
+                  <label className="text-[10px] text-black  uppercase text-slate-400 ml-1">Phone</label>
+                  <input required className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm"
+                    value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Taluka</label>
-                  <select required className="w-full bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none font-bold text-xs"
+                  <select required className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none text-xs"
                     value={form.taluka} onChange={e => setForm({ ...form, taluka: e.target.value, village: "" })}>
                     <option value="">Select</option>
                     {talukas.map(t => <option key={t._id} value={t._id}>{formatName(t.name)}</option>)}
@@ -557,7 +552,7 @@ export default function VisitorManagement() {
                 </div>
                 <div className="space-y-1">
                   <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Village</label>
-                  <select required disabled={!form.taluka} className="w-full bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none font-bold text-xs disabled:opacity-40"
+                  <select required disabled={!form.taluka} className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none text-xs disabled:opacity-40"
                     value={form.village} onChange={e => setForm({ ...form, village: e.target.value })}>
                     <option value="">Select</option>
                     {villages.map(v => <option key={v._id} value={v._id}>{formatName(v.name)}</option>)}
@@ -567,7 +562,7 @@ export default function VisitorManagement() {
 
               <div className="space-y-1">
                 <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Reason</label>
-                <textarea required rows={2} className="w-full bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none focus:border-orange-500 font-medium text-sm italic"
+                <textarea required rows={2} className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none focus:border-orange-500 font-medium text-sm italic"
                   value={form.issue} onChange={e => setForm({ ...form, issue: e.target.value })} />
               </div>
 

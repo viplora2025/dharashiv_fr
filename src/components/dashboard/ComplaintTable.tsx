@@ -9,6 +9,9 @@ import {
 } from "@/components/ui/table";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { Eye } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
 
 // Update Interface
 interface Complainer {
@@ -61,78 +64,80 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                 </CardTitle>
             </CardHeader>
             <CardContent className="p-0 flex-1 flex flex-col">
-                <div className="overflow-auto max-h-[500px]">
+                <div className="overflow-auto max-h-[500px] rounded-2xl border border-gray-100 dark:border-gray-800">
                     <Table className="w-full">
-                        <TableHeader className="bg-orange-500 text-white dark:bg-slate-900 sticky top-0 z-10 shadow-sm">
-                            <TableRow className="hover:bg-transparent border-none">
-                                <TableHead className="w-[80px] pl-6 font-semibold text-[12px] text-white uppercase" bgColor="bg-transparent" >
+                        <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
+                            <TableRow className="border-none text-white hover:bg-transparent">
+                                <TableHead className="w-[80px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Sr No
                                 </TableHead>
-                                <TableHead className="font-semibold text-[12px] text-white uppercase" bgColor="bg-transparent" >
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Name
                                 </TableHead>
-                                <TableHead className="font-semibold text-[12px] text-white uppercase" bgColor="bg-transparent" >
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Address
                                 </TableHead>
-                                <TableHead className="font-semibold text-[12px] text-white uppercase" bgColor="bg-transparent" >
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Phone
                                 </TableHead>
-                                <TableHead className="font-semibold text-[12px] text-white uppercase" bgColor="bg-transparent" >
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Complaint
                                 </TableHead>
-                                <TableHead className="w-[120px] font-semibold text-[12px] text-white uppercase" bgColor="bg-transparent" >
+                                <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Date
                                 </TableHead>
-                                <TableHead className="w-[100px] font-semibold text-[12px] text-white uppercase text-center pr-6" bgColor="bg-transparent" >
+                                <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 font-semibold text-[12px] uppercase">
                                     Action
                                 </TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {sortedComplaints.map((c, index) => (
-                                <TableRow
-                                    key={c._id}
-                                    className="hover:bg-gray-50/50 dark:hover:bg-slate-800/50 transition-colors border-current"
-                                >
-                                    <TableCell className="font-mono text-xs text-gray-500 pl-6 py-4" >
-                                        {(currentPage - 1) * 10 + index + 1}
-                                    </TableCell>
-                                    <TableCell className="font-medium text-sm text-gray-700 dark:text-gray-200 py-4" >
-                                        {c.complainer?.name || "-"}
-                                    </TableCell>
-                                    <TableCell className="text-xs text-gray-500 py-4" >
-                                        {c.complainer
-                                            ? `${c.complainer.village?.name?.en || ""} ${c.complainer.taluka?.name?.en ? `, ${c.complainer.taluka?.name?.en}` : ""}`
-                                            : "-"}
-                                    </TableCell>
-                                    <TableCell className="text-xs text-gray-500 py-4" >
-                                        {c.complainer?.phone || "-"}
-                                    </TableCell>
-                                    <TableCell className="text-xs text-gray-500 py-4" >
-                                        <div className="line-clamp-1" title={c.subject}>
-                                            {c.subject}
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="text-xs text-gray-400 tabular-nums py-4" >
-                                        {new Date(c.createdAt).toLocaleDateString()}
-                                    </TableCell>
-                                    <TableCell className="py-4 pr-6 ">
-                                        <button
-                                            onClick={() => onViewComplaint?.(c._id)}
-                                            className="text-blue-600 hover:text-blue-800 text-xs font-bold uppercase">
-                                            View
-                                        </button>
-                                    </TableCell>
-                                </TableRow>
-                            ))}
+                            {sortedComplaints.map((c, index) => {
+                                return (
+                                    <TableRow
+                                        key={c._id}
+                                        className="hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100 dark:border-white/5 group"
+                                    >
+                                        <TableCell className="font-bold text-gray-600 dark:text-gray-300 px-6 py-4 border-r border-gray-100 dark:border-white/5">
+                                            {(currentPage - 1) * 10 + index + 1}
+                                        </TableCell>
+                                        <TableCell className="font-bold text-gray-700 dark:text-gray-200 px-6 py-4 border-r border-gray-100 dark:border-white/5">
+                                            {c.complainer?.name || "-"}
+                                        </TableCell>
+                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5">
+                                            {c.complainer
+                                                ? `${c.complainer.village?.name?.en || ""} ${c.complainer.taluka?.name?.en ? `, ${c.complainer.taluka?.name?.en}` : ""}`
+                                                : "-"}
+                                        </TableCell>
+                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5">
+                                            {c.complainer?.phone || "-"}
+                                        </TableCell>
+                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5">
+                                            <div className="line-clamp-1" title={c.subject}>
+                                                {c.subject}
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium tabular-nums border-r border-gray-100 dark:border-white/5">
+                                            {new Date(c.createdAt).toLocaleDateString()}
+                                        </TableCell>
+                                        <TableCell className="px-6 py-4 font-medium tabular-nums border-r border-gray-100 dark:border-white/5 text-center">
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                onClick={() => onViewComplaint?.(c._id)}
+                                                className="rounded-xl border dark:border-white/20 dark:bg-blue-700/60 bg-orange-500 text-white hover:bg-orange-700 font-bold"
+                                            >
+                                                <Eye size={16} className='mr-1' /> View
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                );
+                            })}
                             {sortedComplaints.length === 0 && (
                                 <TableRow>
                                     <TableCell
                                         colSpan={7}
                                         className="h-24 text-center text-xs text-muted-foreground"
-                                        borderHorizontal="none"
-                                        borderVertical="none"
-                                        align="center"
                                     >
                                         No complaints found.
                                     </TableCell>
