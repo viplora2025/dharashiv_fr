@@ -8,6 +8,8 @@ import axios from "axios";
 import { Button } from "@/components/ui/button";
 import { ComplaintDetailModal, type Complaint, type Status, type Taluka } from "@/components/complaints/ComplaintDetailModal";
 
+const API_BASE = import.meta.env.VITE_API_URL;
+
 /* ================= TYPES ================= */
 // Imported from ComplaintDetailModal
 
@@ -27,7 +29,7 @@ const AdminComplaintPanel: React.FC = () => {
   /* ========= API CALLS ========= */
   const fetchTalukas = async () => {
     try {
-      const res = await axios.get("http://localhost:4000/api/talukas/get-all", config);
+      const res = await axios.get(`${API_BASE}/talukas/get-all`, config);
       const list = Array.isArray(res.data?.data) ? res.data.data : Array.isArray(res.data) ? res.data : [];
       setTalukas(list);
     } catch { setTalukas([]); }
@@ -39,7 +41,7 @@ const AdminComplaintPanel: React.FC = () => {
       // Logic: Sending talukaId to backend for filtering
       if (talukaId) params.talukaId = talukaId;
       if (status) params.status = status;
-      const res = await axios.get("http://localhost:4000/api/complaints", { ...config, params });
+      const res = await axios.get(`${API_BASE}/complaints`, { ...config, params });
       const list = Array.isArray(res.data?.data) ? res.data.data : Array.isArray(res.data) ? res.data : [];
       setComplaints(list);
     } catch { setComplaints([]); }
@@ -47,7 +49,7 @@ const AdminComplaintPanel: React.FC = () => {
 
   const loadComplaintDetails = async (id: string) => {
     try {
-      const res = await axios.get(`http://localhost:4000/api/complaints/${id}`, config);
+      const res = await axios.get(`${API_BASE}/complaints/${id}`, config);
       const full = res?.data?.data ?? res?.data;
       setSelectedComplaint(full);
       fetchComplaintHistory(id);
@@ -57,7 +59,7 @@ const AdminComplaintPanel: React.FC = () => {
   const fetchComplaintHistory = async (id: string) => {
     try {
       setLoadingHistory(true);
-      const res = await axios.get(`http://localhost:4000/api/complaints/${id}/chat`, config);
+      const res = await axios.get(`${API_BASE}/complaints/${id}/chat`, config);
       const history = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.data) ? res.data.data : [];
 
       setSelectedComplaint((prev) => {
@@ -76,7 +78,7 @@ const AdminComplaintPanel: React.FC = () => {
   const sendChatMessage = async (message: string) => {
     if (!message.trim() || !selectedComplaint) return;
     try {
-      await axios.post(`http://localhost:4000/api/complaints/${selectedComplaint._id}/chat`, { message }, config);
+      await axios.post(`${API_BASE}/complaints/${selectedComplaint._id}/chat`, { message }, config);
       fetchComplaintHistory(selectedComplaint._id);
     } catch { console.log("Message send failed"); }
   };
@@ -84,7 +86,7 @@ const AdminComplaintPanel: React.FC = () => {
   const updateStatus = async (newStatus: Status) => {
     if (!selectedComplaint) return;
     try {
-      await axios.put(`http://localhost:4000/api/complaints/${selectedComplaint._id}/status`, { status: newStatus }, config);
+      await axios.put(`${API_BASE}/complaints/${selectedComplaint._id}/status`, { status: newStatus }, config);
       setSelectedComplaint({ ...selectedComplaint, status: newStatus });
       fetchComplaints(selectedTaluka, statusFilter);
     } catch { console.log("Status update failed"); }

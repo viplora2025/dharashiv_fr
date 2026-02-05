@@ -3,7 +3,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "http://localhost:4000/api",
+  baseURL: import.meta.env.VITE_API_URL,
 });
 
 // Attach token to each request
@@ -30,7 +30,7 @@ API.interceptors.response.use(
           return Promise.reject(error);
         }
 
-        const res = await axios.post("http://localhost:4000/api/auth/refresh-token", {
+        const res = await axios.post(`${import.meta.env.VITE_API_URL}/auth/refresh-token`, {
           refreshToken,
         });
 
