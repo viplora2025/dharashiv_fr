@@ -8,6 +8,8 @@ import axios from "axios";
 import { Button } from "@/components/ui/button";
 import { ComplaintDetailModal, type Complaint, type Status, type Taluka } from "@/components/complaints/ComplaintDetailModal";
 
+const API_BASE = import.meta.env.VITE_API_URL;
+
 /* ================= TYPES ================= */
 // Imported from ComplaintDetailModal
 
@@ -27,7 +29,7 @@ const AdminComplaintPanel: React.FC = () => {
   /* ========= API CALLS ========= */
   const fetchTalukas = async () => {
     try {
-      const res = await axios.get("http://localhost:4000/api/talukas/get-all", config);
+      const res = await axios.get(`${API_BASE}/talukas/get-all`, config);
       const list = Array.isArray(res.data?.data) ? res.data.data : Array.isArray(res.data) ? res.data : [];
       setTalukas(list);
     } catch { setTalukas([]); }
@@ -39,7 +41,7 @@ const AdminComplaintPanel: React.FC = () => {
       // Logic: Sending talukaId to backend for filtering
       if (talukaId) params.talukaId = talukaId;
       if (status) params.status = status;
-      const res = await axios.get("http://localhost:4000/api/complaints", { ...config, params });
+      const res = await axios.get(`${API_BASE}/complaints`, { ...config, params });
       const list = Array.isArray(res.data?.data) ? res.data.data : Array.isArray(res.data) ? res.data : [];
       setComplaints(list);
     } catch { setComplaints([]); }
@@ -47,7 +49,7 @@ const AdminComplaintPanel: React.FC = () => {
 
   const loadComplaintDetails = async (id: string) => {
     try {
-      const res = await axios.get(`http://localhost:4000/api/complaints/${id}`, config);
+      const res = await axios.get(`${API_BASE}/complaints/${id}`, config);
       const full = res?.data?.data ?? res?.data;
       setSelectedComplaint(full);
       fetchComplaintHistory(id);
@@ -57,7 +59,7 @@ const AdminComplaintPanel: React.FC = () => {
   const fetchComplaintHistory = async (id: string) => {
     try {
       setLoadingHistory(true);
-      const res = await axios.get(`http://localhost:4000/api/complaints/${id}/chat`, config);
+      const res = await axios.get(`${API_BASE}/complaints/${id}/chat`, config);
       const history = Array.isArray(res.data) ? res.data : Array.isArray(res.data?.data) ? res.data.data : [];
 
       setSelectedComplaint((prev) => {
@@ -76,7 +78,7 @@ const AdminComplaintPanel: React.FC = () => {
   const sendChatMessage = async (message: string) => {
     if (!message.trim() || !selectedComplaint) return;
     try {
-      await axios.post(`http://localhost:4000/api/complaints/${selectedComplaint._id}/chat`, { message }, config);
+      await axios.post(`${API_BASE}/complaints/${selectedComplaint._id}/chat`, { message }, config);
       fetchComplaintHistory(selectedComplaint._id);
     } catch { console.log("Message send failed"); }
   };
@@ -84,7 +86,7 @@ const AdminComplaintPanel: React.FC = () => {
   const updateStatus = async (newStatus: Status) => {
     if (!selectedComplaint) return;
     try {
-      await axios.put(`http://localhost:4000/api/complaints/${selectedComplaint._id}/status`, { status: newStatus }, config);
+      await axios.put(`${API_BASE}/complaints/${selectedComplaint._id}/status`, { status: newStatus }, config);
       setSelectedComplaint({ ...selectedComplaint, status: newStatus });
       fetchComplaints(selectedTaluka, statusFilter);
     } catch { console.log("Status update failed"); }
@@ -113,7 +115,7 @@ const AdminComplaintPanel: React.FC = () => {
       <div className="p-6 rounded-[25px] border shadow-sm bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.2)]">
         <h2 className="text-2xl font-black mb-4 text-gray-900 dark:text-white tracking-tight">Admin Complaint Management</h2>
         <div className="flex flex-wrap gap-4">
-          <select
+          {/* <select
             value={selectedTaluka}
             onChange={(e) => setSelectedTaluka(e.target.value)}
             className="h-12 border-2 border-transparent bg-gray-50 dark:bg-slate-800/50 rounded-2xl px-4 text-sm font-bold text-gray-700 dark:text-white focus:border-orange-500 outline-none transition-all cursor-pointer"
@@ -122,7 +124,7 @@ const AdminComplaintPanel: React.FC = () => {
             {talukas.map((t) => (
               <option key={t._id} value={t._id} className="dark:bg-slate-800 bg-white">{t.name.en} {t.name.mr && `/ ${t.name.mr}`}</option>
             ))}
-          </select>
+          </select> */}
 
           <select
             value={statusFilter}

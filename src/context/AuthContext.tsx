@@ -185,7 +185,8 @@ type DecodedToken = { exp: number };
 type AuthContextType = {
   token: string | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<boolean>;
+  isInitialized: boolean; // Add to type definition
+  login: (email: string, password: string) => Promise<string | null>;
   logout: () => void;
   refreshSession: () => Promise<void>;
 };
@@ -193,11 +194,13 @@ type AuthContextType = {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  /* ================= STATE ================= */
   const navigate = useNavigate(); // Standard React Router hook
   const [token, setToken] = useState<string | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isInitialized, setIsInitialized] = useState(false); // New flag
   const [showExpiryPopup, setShowExpiryPopup] = useState(false);
-  
+
   const refreshLock = useRef(false);
   const popupTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -209,16 +212,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setToken(savedToken);
       setIsAuthenticated(true);
     }
+    setIsInitialized(true); // Initialization complete
   }, []);
 
   /* ================= LOGOUT ================= */
   const logout = useCallback(() => {
     if (popupTimeoutRef.current) clearTimeout(popupTimeoutRef.current);
-    
+
     // Clear ALL browser storage to prevent state persistence
     localStorage.clear();
     sessionStorage.clear();
-    
+
     setToken(null);
     setIsAuthenticated(false);
     setShowExpiryPopup(false);
@@ -232,21 +236,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = async (email: string, password: string) => {
     try {
       const res = await api.post("/admins/login", { email, password });
-      const { accessToken, refreshToken } = res.data;
+      const { accessToken, refreshToken, role, name, id } = res.data;
 
       localStorage.setItem("token", accessToken);
       localStorage.setItem("refreshToken", refreshToken);
+      localStorage.setItem("role", role);
+
+      // Normalize and store admin object
+      const adminData = {
+        _id: id,
+        name: name,
+        email: email,
+        role: role,
+      };
+      localStorage.setItem("admin", JSON.stringify(adminData));
+
       api.defaults.headers.common.Authorization = `Bearer ${accessToken}`;
 
       setToken(accessToken);
       setIsAuthenticated(true);
-      
-      // Navigate to dashboard after successful state update
-      navigate("/dashboard"); 
-      return true;
+
+      // Return role so the caller can decide navigation
+      return role;
     } catch (err) {
       console.error("Login failed", err);
-      return false;
+      return null;
     }
   };
 
@@ -302,7 +316,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [token, logout]);
 
   return (
-    <AuthContext.Provider value={{ token, isAuthenticated, login, logout, refreshSession }}>
+    <AuthContext.Provider value={{ token, isAuthenticated, isInitialized, login, logout, refreshSession }}>
       {children}
       {showExpiryPopup && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[9999] backdrop-blur-sm">

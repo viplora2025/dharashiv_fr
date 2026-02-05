@@ -20,13 +20,13 @@ export default function ShivSenaSidebar({ hidden = false, collapsed = false, onC
     { id: "complaints", title: "Complaints", url: "/dashboard/complaints", Icon: MessageCircle, roles: ["superadmin", "admin"] },
 
     // Staff can only see these
-    { id: "visitor", title: "Visitor", url: "/dashboard/visitor", Icon: Users, roles: ["superadmin", "admin", "staff"] },
-    { id: "events", title: "Events", url: "/dashboard/events", Icon: Calendar, roles: ["superadmin", "admin", "staff"] },
+    { id: "visitor", title: "Visitor", url: "/dashboard/visitor", Icon: Users, roles: ["superadmin", "staff"] },
+    { id: "events", title: "Events", url: "/dashboard/events", Icon: Calendar, roles: ["superadmin", "staff"] },
 
     // Restricted
     { id: "complainerlist", title: "Complainer List", url: "/dashboard/ComplaintList", Icon: ListChecks, roles: ["superadmin", "admin"] },
-    { id: "taluka", title: "Taluka", url: "/dashboard/taluka", Icon: MapPin, roles: ["superadmin", "admin"] },
-    { id: "department", title: "Department", url: "/dashboard/Department", Icon: Building, roles: ["superadmin", "admin"] },
+    { id: "taluka", title: "Taluka", url: "/dashboard/taluka", Icon: MapPin, roles: ["superadmin"] },
+    { id: "department", title: "Department", url: "/dashboard/Department", Icon: Building, roles: ["superadmin"] },
     { id: "Adminlist", title: "Admin List", url: "/dashboard/Adminlist", Icon: Users, roles: ["superadmin"] },
   ];
 

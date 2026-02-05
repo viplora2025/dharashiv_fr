@@ -8,7 +8,7 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "@/api/axios";
 import { X, Eye, EyeOff } from "lucide-react";
-import { jwtDecode } from "jwt-decode";
+import { useAuth } from "@/context/AuthContext";
 
 /* ================= TYPES ================= */
 interface LoginResponse {
@@ -31,6 +31,7 @@ interface NormalizedAdmin {
 
 const AdminLogin: React.FC = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -57,41 +58,20 @@ const AdminLogin: React.FC = () => {
     setLoading(true);
 
     try {
-      const res = await api.post<LoginResponse>("/admins/login", { email, password });
-      console.log("Login response:", res.data);
+      const role = await login(email, password);
 
-      const { accessToken, refreshToken, role } = res.data;
-
-      // Store tokens
-      localStorage.setItem("token", accessToken);
-      localStorage.setItem("refreshToken", refreshToken);
-      localStorage.setItem("role", role);
-
-      // Decode JWT safely
-      let decoded: any = {};
-      try {
-        decoded = jwtDecode(accessToken);
-      } catch (err) {
-        console.warn("JWT decode failed:", err);
+      if (role) {
+        if (role === "staff") {
+          navigate("/dashboard/visitor", { replace: true });
+        } else {
+          navigate("/dashboard", { replace: true });
+        }
+      } else {
+        setErrorMsg("Invalid email or password");
       }
-
-      // Normalize admin object
-      // Prioritize response data, fallback to decoded token
-      const normalizedAdmin: NormalizedAdmin = {
-        _id: res.data.id || decoded._id || decoded.id || "",
-        name: res.data.name || decoded.name || "Admin",
-        email: res.data.email || decoded.email || email,
-        phone: decoded.phone ?? "N/A", // Phone might still only be in token or DB lookup needed (omitted for now)
-        role: res.data.role || decoded.role || role || "admin",
-      };
-
-      localStorage.setItem("admin", JSON.stringify(normalizedAdmin));
-      console.log("Admin stored successfully:", normalizedAdmin);
-
-      navigate("/dashboard", { replace: true });
     } catch (err: any) {
-      console.error("Login error:", err.response?.data || err.message);
-      setErrorMsg(err?.response?.data?.message || "Login failed");
+      console.error("Login component error:", err);
+      setErrorMsg("Login failed");
     } finally {
       setLoading(false);
     }

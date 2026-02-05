@@ -4,7 +4,8 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Button } from "@/components/ui/button";
-import { X,ArrowLeft } from "lucide-react";
+const API_BASE = import.meta.env.VITE_API_URL;
+import { X, ArrowLeft } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -54,7 +55,7 @@ export default function TalukaPage() {
 
   const fetchTalukas = async () => {
     setLoading(true);
-    const res = await axios.get("http://localhost:4000/api/talukas/get-all");
+    const res = await axios.get(`${API_BASE}/talukas/get-all`);
     setTalukas(res.data.data || []);
     setLoading(false);
   };
@@ -62,7 +63,7 @@ export default function TalukaPage() {
   const fetchVillagesByTaluka = async (talukaId: string) => {
     setLoading(true);
     const res = await axios.get(
-      `http://localhost:4000/api/villages/by-taluka/${talukaId}`
+      `${API_BASE}/villages/by-taluka/${talukaId}`
     );
     setVillages(res.data.data || []);
     setLoading(false);
@@ -90,11 +91,11 @@ export default function TalukaPage() {
 
     if (editingTaluka) {
       await axios.put(
-        `http://localhost:4000/api/talukas/update/${editingTaluka.talukaId}`,
+        `${API_BASE}/talukas/update/${editingTaluka.talukaId}`,
         { name: { en: talukaForm.nameEn, mr: talukaForm.nameMr } }
       );
     } else {
-      await axios.post("http://localhost:4000/api/talukas/create", {
+      await axios.post(`${API_BASE}/talukas/create`, {
         name: { en: talukaForm.nameEn, mr: talukaForm.nameMr },
       });
     }
@@ -105,7 +106,7 @@ export default function TalukaPage() {
 
   const deleteTaluka = async (talukaId: string) => {
     if (!confirm("Delete this taluka?")) return;
-    await axios.delete(`http://localhost:4000/api/talukas/delete/${talukaId}`);
+    await axios.delete(`${API_BASE}/talukas/delete/${talukaId}`);
     fetchTalukas();
   };
 
@@ -127,11 +128,11 @@ export default function TalukaPage() {
 
     if (editingVillage) {
       await axios.put(
-        `http://localhost:4000/api/villages/update/${editingVillage.villageId}`,
+        `${API_BASE}/villages/update/${editingVillage.villageId}`,
         { name: { en: villageForm.nameEn, mr: villageForm.nameMr } }
       );
     } else {
-      await axios.post("http://localhost:4000/api/villages/create", {
+      await axios.post(`${API_BASE}/villages/create`, {
         talukaId: selectedTaluka.talukaId,
         name: { en: villageForm.nameEn, mr: villageForm.nameMr },
       });
@@ -143,14 +144,14 @@ export default function TalukaPage() {
 
   const deleteVillage = async (villageId: string) => {
     if (!confirm("Delete this village?")) return;
-    await axios.delete(`http://localhost:4000/api/villages/delete/${villageId}`);
+    await axios.delete(`${API_BASE}/villages/delete/${villageId}`);
     fetchVillagesByTaluka(selectedTaluka!.talukaId);
   };
 
   /* ================= UI ================= */
 
   return (
-<div className="p-6 w-full flex flex-col gap-4 bg-transparent min-h-screen">
+    <div className="p-6 w-full flex flex-col gap-4 bg-transparent min-h-screen">
 
       {/* HEADER */}
       <div className="flex justify-between items-center">
@@ -171,7 +172,7 @@ export default function TalukaPage() {
 
       {/* TALUKA TABLE */}
       {view === "taluka" && (
-<div className="border rounded-lg bg-white dark:bg-gray-800 overflow-auto max-h-[70vh]
+        <div className="border rounded-lg bg-white dark:bg-gray-800 overflow-auto max-h-[70vh]
   scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600
   scrollbar-track-transparent">
           <Table>
@@ -207,7 +208,7 @@ export default function TalukaPage() {
                     <TableCell>
                       <div className="flex justify-end gap-2">
                         <Button
-                        className="dark:text-white"
+                          className="dark:text-white"
                           size="sm"
                           variant="outline"
                           onClick={() => {
@@ -256,49 +257,49 @@ export default function TalukaPage() {
               Villages of {selectedTaluka.name.en}
             </h2>
           </div>
-<div
-  className="overflow-auto max-h-[60vh]
+          <div
+            className="overflow-auto max-h-[60vh]
     scrollbar-thin scrollbar-thumb-gray-400 dark:scrollbar-thumb-gray-600
     scrollbar-track-transparent"
->
- 
+          >
 
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-gray-50 dark:bg-gray-700">
-                <TableHead className="text-black dark:text-white">English Name</TableHead>
-                <TableHead className="text-black dark:text-white">Marathi Name</TableHead>
-                <TableHead className="text-right text-black dark:text-white">
-                  Actions
-                </TableHead>
-              </TableRow>
-            </TableHeader>
 
-            <TableBody>
-              {!loading &&
-                villages.map((v) => (
-                  <TableRow
-                    key={v.villageId}
-                    className="hover:bg-gray-100 dark:hover:bg-gray-700"
-                  >
-                    <TableCell className="text-black dark:text-white">
-                      {v.name.en}
-                    </TableCell>
-                    <TableCell className="text-black dark:text-white">
-                      {v.name.mr}
-                    </TableCell>
-                    <TableCell>
-                      <TableActions
-                        align="end"
-                        onEdit={() => openVillageModal(v)}
-                        onDelete={() => deleteVillage(v.villageId)}
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-            </TableBody>
-          </Table>
-        </div>
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-gray-50 dark:bg-gray-700">
+                  <TableHead className="text-black dark:text-white">English Name</TableHead>
+                  <TableHead className="text-black dark:text-white">Marathi Name</TableHead>
+                  <TableHead className="text-right text-black dark:text-white">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+
+              <TableBody>
+                {!loading &&
+                  villages.map((v) => (
+                    <TableRow
+                      key={v.villageId}
+                      className="hover:bg-gray-100 dark:hover:bg-gray-700"
+                    >
+                      <TableCell className="text-black dark:text-white">
+                        {v.name.en}
+                      </TableCell>
+                      <TableCell className="text-black dark:text-white">
+                        {v.name.mr}
+                      </TableCell>
+                      <TableCell>
+                        <TableActions
+                          align="end"
+                          onEdit={() => openVillageModal(v)}
+                          onDelete={() => deleteVillage(v.villageId)}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       )}
 

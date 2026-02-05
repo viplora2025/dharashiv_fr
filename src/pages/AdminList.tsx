@@ -36,7 +36,7 @@ interface Admin {
 
 /* ================= AXIOS ================= */
 const api = axios.create({
-  baseURL: "http://localhost:4000/api",
+  baseURL: import.meta.env.VITE_API_URL,
 });
 
 api.interceptors.request.use((config) => {
@@ -140,6 +140,7 @@ export default function AdminPage() {
   };
 
   /* ================= CREATE / UPDATE ================= */
+  /* ================= CREATE / UPDATE ================= */
   const createOrUpdate = async () => {
     if (!form.name || !form.phone || !form.email) {
       alert("Name, Phone & Email are required");
@@ -150,17 +151,31 @@ export default function AdminPage() {
       return;
     }
 
+    // Filter out potential empty strings from assignedTaluka
+    const cleanAssignedTaluka = form.assignedTaluka.filter(t => t && t.trim() !== "");
+
     try {
       setLoading(true);
 
-      const payload = {
-        ...form,
-        assignedTaluka: form.assignedTaluka,
-      };
-
       if (editing) {
-        await api.put(`/admins/${editing._id}`, payload);
+        // Prepare payload for update: Exclude phone, and only include password if set
+        const { phone, password, ...rest } = form;
+        const updatePayload: any = {
+          ...rest,
+          assignedTaluka: cleanAssignedTaluka
+        };
+
+        if (password) {
+          updatePayload.password = password;
+        }
+
+        await api.put(`/admins/${editing._id}`, updatePayload);
       } else {
+        // Prepare payload for create: Include everything
+        const payload = {
+          ...form,
+          assignedTaluka: cleanAssignedTaluka,
+        };
         await api.post("/admins/register", payload);
       }
 
@@ -371,6 +386,7 @@ export default function AdminPage() {
                     >
                       <option value="admin">Admin</option>
                       <option value="superadmin">Super Admin</option>
+                      <option value="staff">Staff</option>
                     </select>
                     <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">▼</div>
                   </div>

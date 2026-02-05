@@ -92,7 +92,7 @@ export const DashboardOverview: React.FC<Props> = ({ complaints, stats, currentP
             </div>
 
             {/* 3. Recent Complaints Table */}
-            <div className="mt-8">
+            <div className="mt-2">
                 <ComplaintTable
                     complaints={complaints}
                     currentPage={currentPage}
