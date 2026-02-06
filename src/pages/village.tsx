@@ -151,10 +151,10 @@ export default function TalukaPage() {
   /* ================= UI ================= */
 
   return (
-    <div className="p-6 w-full flex flex-col gap-4 bg-transparent min-h-screen">
+    <div className="p-4 md:p-6 w-full flex flex-col gap-4 bg-transparent min-h-screen">
 
       {/* HEADER */}
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <h1 className="text-2xl font-bold text-black dark:text-white">
           {view === "taluka" ? "Taluka Manager" : "Village Manager"}
         </h1>
@@ -306,7 +306,7 @@ export default function TalukaPage() {
       {/* TALUKA MODAL */}
       {showTalukaModal && (
         <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-50">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg w-96 relative">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg w-full max-w-md mx-4 relative">
             <button className="absolute top-2 right-2" onClick={() => setShowTalukaModal(false)}>
               <X className="text-black dark:text-white" />
             </button>
@@ -339,7 +339,7 @@ export default function TalukaPage() {
       {/* VILLAGE MODAL */}
       {showVillageModal && (
         <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-50">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg w-96 relative">
+          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg w-full max-w-md mx-4 relative">
             <button className="absolute top-2 right-2" onClick={() => setShowVillageModal(false)}>
               <X className="text-black dark:text-white" />
             </button>

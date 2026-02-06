@@ -122,12 +122,12 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                                         </TableCell>
                                         <TableCell className="px-6 py-4 font-medium tabular-nums border-r border-gray-100 dark:border-white/5 text-center">
                                             <Button
-                                                variant="ghost"
+                                                variant="outline"
                                                 size="sm"
                                                 onClick={() => onViewComplaint?.(c._id)}
-                                                className="rounded-xl border dark:border-white/20 dark:bg-blue-700/60 bg-orange-500 text-white hover:bg-orange-700 font-bold"
+                                                className="rounded-full border-orange-500 text-orange-500 bg-white hover:bg-orange-50 hover:text-orange-600 h-8 px-4 font-bold text-xs"
                                             >
-                                                <Eye size={16} className='mr-1' /> View
+                                                <Eye size={14} className='mr-1' /> View
                                             </Button>
                                         </TableCell>
                                     </TableRow>

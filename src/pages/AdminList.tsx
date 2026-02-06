@@ -1,6 +1,3 @@
-
-
-
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -96,9 +93,7 @@ export default function AdminPage() {
       const res = await api.get("/talukas/get-all");
 
       // your backend returns -> { message, data: [...] }
-      const list = Array.isArray(res.data?.data)
-        ? res.data.data
-        : [];
+      const list = Array.isArray(res.data?.data) ? res.data.data : [];
 
       setTalukas(list);
     } catch (err) {
@@ -134,7 +129,7 @@ export default function AdminPage() {
       email: a.email,
       password: "",
       role: a.role,
-      assignedTaluka: a.assignedTaluka?.map(t => t._id) || [],
+      assignedTaluka: a.assignedTaluka?.map((t) => t._id) || [],
     });
     setShowModal(true);
   };
@@ -152,7 +147,9 @@ export default function AdminPage() {
     }
 
     // Filter out potential empty strings from assignedTaluka
-    const cleanAssignedTaluka = form.assignedTaluka.filter(t => t && t.trim() !== "");
+    const cleanAssignedTaluka = form.assignedTaluka.filter(
+      (t) => t && t.trim() !== "",
+    );
 
     try {
       setLoading(true);
@@ -162,7 +159,7 @@ export default function AdminPage() {
         const { phone, password, ...rest } = form;
         const updatePayload: any = {
           ...rest,
-          assignedTaluka: cleanAssignedTaluka
+          assignedTaluka: cleanAssignedTaluka,
         };
 
         if (password) {
@@ -207,13 +204,14 @@ export default function AdminPage() {
   /* ========================================================= */
 
   return (
-    <div className="p-6 h-screen overflow-y-auto no-scrollbar flex flex-col gap-6 text-gray-900 dark:text-gray-100 ">
-
+    <div className="p-4 md:p-6 h-screen overflow-y-auto no-scrollbar flex flex-col gap-6 text-gray-900 dark:text-gray-100 ">
       {/* HEADER */}
       {/* HEADER */}
-      <div className="flex justify-between items-center bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl p-6 rounded-[25px] shadow-sm border border-orange-50 dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.3)]">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl p-4 md:p-6 rounded-[25px] shadow-sm border border-orange-50 dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.3)]">
         <div>
-          <h1 className="text-2xl font-black tracking-tight">Admin Management</h1>
+          <h1 className="text-2xl font-black tracking-tight">
+            Admin Management
+          </h1>
           <p className="text-sm text-gray-400 dark:text-gray-300 font-medium">
             Manage SuperAdmins & Admin Users
           </p>
@@ -237,26 +235,42 @@ export default function AdminPage() {
 
       {/* TABLE */}
       {/* TABLE */}
-      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl">
-        <div className="overflow-auto no-scrollbar h-full">
+      <div className="border rounded-2xl m-1 overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl border-r border-white/20 last:border-r-0">
+        <div className="overflow-auto no-scrollbar h-full bg-white dark:bg-slate-900/60">
           <Table>
             <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
               <TableRow className="border-none">
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Sr No</TableHead>
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Name</TableHead>
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Phone</TableHead>
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Email</TableHead>
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Role</TableHead>
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Talukas</TableHead>
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 text-right">Actions</TableHead>
+                <TableHead className="bg-orange-500 w-20 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  Sr No
+                </TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  Name
+                </TableHead>
+                <TableHead className="bg-orange-500 w-40 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  Phone
+                </TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  Email
+                </TableHead>
+                <TableHead className="bg-orange-500 w-44 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  Role
+                </TableHead>
+                <TableHead className="bg-orange-500 w-40 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  Talukas
+                </TableHead>
+                <TableHead className="bg-orange-500 w-36 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">
+                  Actions
+                </TableHead>
               </TableRow>
             </TableHeader>
 
             <TableBody>
-
               {loading && (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-12 font-bold">
+                  <TableCell
+                    colSpan={7}
+                    className="text-center py-12 font-bold border-r border-white/20 last:border-r-0"
+                  >
                     Loading...
                   </TableCell>
                 </TableRow>
@@ -264,40 +278,66 @@ export default function AdminPage() {
 
               {!loading && admins.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center py-12">
+                  <TableCell
+                    colSpan={7}
+                    className="text-center py-12 border-r border-white/20 last:border-r-0"
+                  >
                     No admins found
                   </TableCell>
                 </TableRow>
               )}
 
-              {!loading && admins.map((a, index) => (
-                <TableRow key={a._id} className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100">
-                  <TableCell className="font-bold px-6 text-gray-700 dark:text-gray-300">{index + 1}</TableCell>
-                  <TableCell className="font-bold px-6">{a.name}</TableCell>
-                  <TableCell className="px-6">{a.phone}</TableCell>
-                  <TableCell className="break-words whitespace-normal max-w-[220px] px-6">{a.email}</TableCell>
-                  <TableCell className="font-semibold uppercase px-6">{a.role}</TableCell>
+              {!loading &&
+                admins.map((a, index) => (
+                  <TableRow
+                    key={a._id}
+                    className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100"
+                  >
+                    <TableCell className="font-bold px-6 text-gray-700 dark:text-gray-300 border-r border-white/20 last:border-r-0">
+                      {index + 1}
+                    </TableCell>
+                    <TableCell className="font-bold px-6 border-r border-white/20 last:border-r-0">
+                      {a.name}
+                    </TableCell>
+                    <TableCell className="px-6 border-r border-white/20 last:border-r-0">
+                      {a.phone}
+                    </TableCell>
+                    <TableCell className="break-words whitespace-normal max-w-[220px] px-6 border-r border-white/20 last:border-r-0">
+                      {a.email}
+                    </TableCell>
+                    <TableCell className="font-semibold uppercase px-6 border-r border-white/20 last:border-r-0">
+                      {a.role}
+                    </TableCell>
 
-                  <TableCell className="px-6">
-                    {a.assignedTaluka?.length
-                      ? a.assignedTaluka.map(t => t.name.en).join(", ")
-                      : "-"}
-                  </TableCell>
+                    <TableCell className="px-6 border-r border-white/20 last:border-r-0">
+                      {a.assignedTaluka?.length
+                        ? a.assignedTaluka.map((t) => t.name.en).join(", ")
+                        : "-"}
+                    </TableCell>
 
-                  <TableCell className="text-right px-6">
-                    <div className="flex justify-end gap-2">
-                      <Button size="icon" variant="ghost" className="h-9 w-9 text-orange-500 hover:bg-blue-50  rounded-full" onClick={() => openEditModal(a)}>
-                        <Edit2 size={16} />
-                      </Button>
+                    <TableCell className="text-right px-6 border-r text-center border-white/20 last:border-r-0">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-9 w-9 text-orange-500 hover:bg-blue-50  rounded-full"
+                          onClick={() => openEditModal(a)}
+                        >
+                          <Edit2 size={16} />
+                        </Button>
 
-                      <Button size="icon" variant="ghost" className="text-red-500" onClick={() => deleteAdmin(a._id)}>
-                        <Trash2 size={16} />
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="text-red-500"
+                          onClick={() => deleteAdmin(a._id)}
+                        >
+                          <Trash2 size={16} />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
             </TableBody>
           </Table>
         </div>
@@ -329,7 +369,9 @@ export default function AdminPage() {
                 <input
                   placeholder="e.g. Rahul Deshmukh"
                   value={form.name}
-                  onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((s) => ({ ...s, name: e.target.value }))
+                  }
                   className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
                 />
               </div>
@@ -341,7 +383,9 @@ export default function AdminPage() {
                 <input
                   placeholder="e.g. 9876543210"
                   value={form.phone}
-                  onChange={(e) => setForm((s) => ({ ...s, phone: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((s) => ({ ...s, phone: e.target.value }))
+                  }
                   className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
                 />
               </div>
@@ -353,7 +397,9 @@ export default function AdminPage() {
                 <input
                   placeholder="e.g. admin@dharashiv.gov.in"
                   value={form.email}
-                  onChange={(e) => setForm((s) => ({ ...s, email: e.target.value }))}
+                  onChange={(e) =>
+                    setForm((s) => ({ ...s, email: e.target.value }))
+                  }
                   className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
                 />
               </div>
@@ -367,7 +413,9 @@ export default function AdminPage() {
                     placeholder="••••••••"
                     type="password"
                     value={form.password}
-                    onChange={(e) => setForm((s) => ({ ...s, password: e.target.value }))}
+                    onChange={(e) =>
+                      setForm((s) => ({ ...s, password: e.target.value }))
+                    }
                     className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
                   />
                 </div>
@@ -381,14 +429,21 @@ export default function AdminPage() {
                   <div className="relative">
                     <select
                       value={form.role}
-                      onChange={(e) => setForm((s) => ({ ...s, role: e.target.value as "admin" | "superadmin" }))}
+                      onChange={(e) =>
+                        setForm((s) => ({
+                          ...s,
+                          role: e.target.value as "admin" | "superadmin",
+                        }))
+                      }
                       className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-4 text-sm font-bold text-gray-900 dark:text-white outline-none appearance-none cursor-pointer"
                     >
                       <option value="admin">Admin</option>
                       <option value="superadmin">Super Admin</option>
                       <option value="staff">Staff</option>
                     </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">▼</div>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">
+                      ▼
+                    </div>
                   </div>
                 </div>
 
@@ -414,7 +469,9 @@ export default function AdminPage() {
                         </option>
                       ))}
                     </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">▼</div>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">
+                      ▼
+                    </div>
                   </div>
                 </div>
               </div>
@@ -425,7 +482,11 @@ export default function AdminPage() {
                 variant="defaultOrange"
                 className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-4 active:scale-95 transition-all"
               >
-                {loading ? "Processing..." : editing ? "Save Changes" : "Create Admin"}
+                {loading
+                  ? "Processing..."
+                  : editing
+                    ? "Save Changes"
+                    : "Create Admin"}
               </Button>
             </div>
           </div>

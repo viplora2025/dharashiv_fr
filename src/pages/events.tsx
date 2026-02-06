@@ -127,7 +127,7 @@ export default function EventPage() {
     status: Event["status"]
   ) => {
     try {
-      await API.patch(`/events/${id}/status`, { status });
+      await API.put(`/events/${id}`, { status });
       fetchEvents();
     } catch (error) {
       console.error("Failed to update status", error);
@@ -230,7 +230,7 @@ export default function EventPage() {
                   <td className="px-6 py-4 font-medium text-gray-600 dark:text-gray-300 border-r border-gray-100 dark:border-white/5">
                     {new Date(e.eventDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                   </td>
-                  <td className="px-6 py-4 text-gray-500 dark:text-gray-400 font-mono text-xs border-r border-gray-100 dark:border-white/5">
+                  <td className="px-6 py-4 text-gray-500 dark:text-gray-400 font-medium border-r border-gray-100 dark:border-white/5">
                     {e.startTime} – {e.endTime}
                   </td>
                   <td className="px-6 py-4 text-gray-600 dark:text-gray-300 max-w-[200px] truncate border-r border-gray-100 dark:border-white/5">{e.address || "-"}</td>

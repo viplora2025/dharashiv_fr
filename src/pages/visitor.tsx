@@ -25,7 +25,7 @@ interface Event {
   _id: string;
   title: string;
   eventDate: string;
-  location: string;
+  address: string;
   status: "Ongoing" | "Announced" | "Completed" | string;
 }
 
@@ -175,7 +175,8 @@ export default function VisitorManagement() {
               <div className="space-y-1.5 border-t dark:border-gray-700 pt-3 border-slate-50">
                 <div className="flex items-center text-xs font-bold text-slate-500 dark:text-gray-400 gap-2">
                   <MapPin size={14} className="text-orange-500" />
-                  <span className="truncate">{ev.location || "General Office"}</span>
+                  <span className="truncate">{ev.address
+                    || "General Office"}</span>
                 </div>
                 <div className="flex items-center text-xs font-bold text-slate-500 dark:text-gray-400 gap-2">
                   <Calendar size={14} className="text-orange-500" />
@@ -201,6 +202,22 @@ export default function VisitorManagement() {
               <p className="text-[10px] font-bold text-slate-400 mt-1 uppercase tracking-widest">
                 {selectedEvent ? "Live Guest List" : "Select an event to view visitors"}
               </p>
+              {selectedEvent && (
+                <div className="flex flex-wrap items-center gap-3 mt-2">
+                  <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-gray-400 uppercase">
+                    <MapPin size={12} className="text-orange-500" />
+                    {selectedEvent.address || "General Office"}
+                  </div>
+                  <div className="flex items-center gap-1 text-[10px] font-bold text-slate-500 dark:text-gray-400 uppercase">
+                    <Calendar size={12} className="text-orange-500" />
+                    {new Date(selectedEvent.eventDate).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
           {selectedEvent && (
@@ -270,38 +287,57 @@ export default function VisitorManagement() {
             <button onClick={() => setShowModal(false)} className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-gray-700 rounded-full text-slate-500 dark:text-gray-300 hover:text-red-500 z-10">
               <X size={18} />
             </button>
-            <div className="bg-slate-900 dark:bg-black p-8 text-white">
+            <div className="bg-orange-500 p-8 text-white">
               <h2 className="text-2xl font-black italic uppercase tracking-tighter">Registration</h2>
-              <p className="text-slate-400 text-[10px] font-bold tracking-widest mt-1 uppercase">Event: {selectedEvent?.title}</p>
+              <p className="text-white/80 text-[10px] font-bold tracking-widest mt-1 uppercase">Event: {selectedEvent?.title}</p>
+
+              <div className="flex gap-4 mt-3 text-white/90">
+                <div className="flex items-center gap-1">
+                  <MapPin size={12} />
+                  <span className="text-[10px] font-bold uppercase tracking-wide">{selectedEvent?.address || "General Office"}</span>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Calendar size={12} />
+                  <span className="text-[10px] font-bold uppercase tracking-wide">
+                    {selectedEvent?.eventDate ? new Date(selectedEvent.eventDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : "Date N/A"}
+                  </span>
+                </div>
+              </div>
             </div>
 
             <form onSubmit={handleRegister} className="p-8 space-y-5 ">
-              <div className="space-y-1 grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-[10px] text-black uppercase text-slate-400 ml-1">Full Name</label>
-                  <input required className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm"
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Full Name</label>
+                  <input required
+                    placeholder="Enter Your Name"
+                    className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm"
                     value={form.visitorName} onChange={e => setForm({ ...form, visitorName: e.target.value })} />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-[10px] text-black  uppercase text-slate-400 ml-1">Phone</label>
-                  <input required className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm"
+                  <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Phone</label>
+                  <input required
+                    placeholder="Enter Your Phone Number"
+                    className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm"
                     value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Taluka</label>
-                  <select required className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none text-xs"
+                  <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Taluka</label>
+                  <select required
+                    className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none text-xs"
                     value={form.taluka} onChange={e => setForm({ ...form, taluka: e.target.value, village: "" })}>
                     <option value="">Select</option>
                     {talukas.map(t => <option key={t._id} value={t._id}>{formatName(t.name)}</option>)}
                   </select>
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Village</label>
-                  <select required disabled={!form.taluka} className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none text-xs disabled:opacity-40"
+                  <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Village</label>
+                  <select required disabled={!form.taluka}
+                    className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none text-xs disabled:opacity-40"
                     value={form.village} onChange={e => setForm({ ...form, village: e.target.value })}>
                     <option value="">Select</option>
                     {villages.map(v => <option key={v._id} value={v._id}>{formatName(v.name)}</option>)}
@@ -310,8 +346,10 @@ export default function VisitorManagement() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[10px] font-black uppercase text-slate-400 ml-1">Reason</label>
-                <textarea required rows={2} className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none focus:border-orange-500 font-medium text-sm italic"
+                <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Reason</label>
+                <textarea required rows={2}
+                  placeholder="Enter Your Reason"
+                  className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none focus:border-orange-500 font-medium text-sm italic"
                   value={form.issue} onChange={e => setForm({ ...form, issue: e.target.value })} />
               </div>
 

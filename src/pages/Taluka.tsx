@@ -4,7 +4,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import API from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { X, ArrowLeft, Plus, Trash2, Edit2, Search } from "lucide-react";
+import { X, ArrowLeft, Plus, Trash2, Edit2, Search, Eye } from "lucide-react";
 import {
   Table,
   TableBody,
@@ -427,7 +427,7 @@ dark:bg-blue-900/60 dark:text-white
         <Table>
           <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
             <TableRow className="border-none border-gray-100 dark:border-white/5">
-              <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Sr No</TableHead>
+              <TableHead className="bg-orange-500 w-20 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Sr No</TableHead>
               <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">English Name</TableHead>
               <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Marathi Name</TableHead>
 
@@ -437,7 +437,7 @@ dark:bg-blue-900/60 dark:text-white
                 </TableHead>
               )}
 
-              <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 text-right">
+              <TableHead className={`bg-orange-500 ${view === "taluka" ? "w-[240px]" : "w-[100px]"} text-white dark:bg-slate-800 px-4 text-left border-r border-white/20 last:border-r-0`}>
                 Actions
               </TableHead>
             </TableRow>
@@ -462,7 +462,7 @@ dark:bg-blue-900/60 dark:text-white
                   >
 
                     {/* SR NO VALUE */}
-                    <TableCell className="font-bold text-gray-600 dark:text-gray-300 px-6 border-gray-100 dark:border-white/5">
+                    <TableCell className="font-bold text-center text-gray-600 dark:text-gray-300 px-6 border-gray-100 dark:border-white/5">
                       {index + 1}
                     </TableCell>
 
@@ -482,13 +482,13 @@ dark:bg-blue-900/60 dark:text-white
                       </TableCell>
                     )}
 
-                    <TableCell className="text-right px-6 border-gray-100 dark:border-white/5">
+                    <TableCell className="text-center px-6 whitespace-nowrap border-gray-100 dark:border-white/5">
                       <div className="flex justify-end gap-2 items-center">
 
                         {view === "taluka" && (
                           <Button
-                            variant="ghost"
-                            className="w-full bg-orange-500 text-white hover:bg-orange-700 hover:text-white rounded-xl border border-orange-100 dark:bg-blue-700/60
+                            variant="outline"
+                            className="w-full bg-white text-orange-600 border-orange-600 hover:bg-orange-50 hover:text-orange-600 rounded-xl border border-orange-100 dark:bg-blue-700/60
   dark:text-white
   dark:border-white/20
   dark:hover:bg-blue-600"
@@ -499,6 +499,7 @@ dark:bg-blue-900/60 dark:text-white
                               setSearchTerm("");
                             }}
                           >
+                            <Eye size={14} className='mr-2' />
                             View Villages
                           </Button>
                         )}

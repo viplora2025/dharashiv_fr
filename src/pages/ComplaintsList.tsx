@@ -601,11 +601,11 @@ export default function ComplainerPage() {
         <Table >
           <TableHeader className="bg-orange-400 sticky top-0 z-10 bg-orange-500 dark:bg-gray-800">
             <TableRow className="border-none">
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5">ID</TableHead>
+              <TableHead className="bg-orange-500 w-36 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5">ID</TableHead>
               <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5">Name</TableHead>
               <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5">Phone</TableHead>
               <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 text-nowrap border-r border-gray-100 dark:border-white/5">Location</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 text-right px-6 border-r border-gray-100 dark:border-white/5">Actions</TableHead>
+              <TableHead className="bg-orange-500 w-44 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
