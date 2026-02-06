@@ -109,10 +109,10 @@ const AdminComplaintPanel: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen p-6 flex flex-col gap-6 animate-in fade-in duration-500">
+    <div className="min-h-screen p-4 md:p-6 flex flex-col gap-6 animate-in fade-in duration-500">
 
       {/* FILTER CARD */}
-      <div className="p-6 rounded-[25px] border shadow-sm bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.2)]">
+      <div className="p-4 md:p-6 rounded-[25px] border shadow-sm bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.2)]">
         <h2 className="text-2xl font-black mb-4 text-gray-900 dark:text-white tracking-tight">Admin Complaint Management</h2>
         <div className="flex flex-wrap gap-4">
           {/* <select

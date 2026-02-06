@@ -187,7 +187,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                 onValueChange={(value) => onStatusChange(value as Status)}
                             >
                                 <SelectTrigger
-                                    className={`w-[140px] h-8 rounded-full border-0 text-xs font-bold focus:ring-0 ${statusColors[complaint.status]} [&>svg]:opacity-100 [&>svg]:text-${statusIconColors[complaint.status].split(' ')[0].split('-')[1]}-800 dark:[&>svg]:text-${statusIconColors[complaint.status].split(' ')[1].split('-')[1]}-300`}
+                                    className="w-[140px] h-8 rounded-full border-0 text-xs font-bold focus:ring-0 bg-white text-black"
                                 >
                                     <SelectValue />
                                 </SelectTrigger>
