@@ -209,11 +209,11 @@ export default function EventPage() {
       {/* ================= TABLE ================= */}
       <div className="border border-gray-100 dark:border-white/5 rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl relative z-0">
         <div className="overflow-x-auto border-gray-100 dark:border-gray-100/10">
-          <table className="w-full text-sm ">
+          <table className="w-full text-sm min-w-[1000px]">
             <thead className="bg-orange-500 sticky top-0 z-10 dark:bg-slate-800/80 ">
               <tr className="border-none border-gray-100 dark:border-gray-100/10">
                 {["Event Name", "Date", "Time", "Address", "Tokens", "Status", "Actions"].map((h, i, arr) => (
-                  <th key={h} className={`px-6 py-4 text-left text-white font-bold bg-orange-500 dark:bg-slate-800 border-r border-white/20 ${i === arr.length - 1 ? "border-r-0 pr-8" : ""} ${i === 0 ? "pl-8" : ""}`}>
+                  <th key={h} className={`px-6 py-4 text-left text-white font-bold bg-orange-500 dark:bg-slate-800 border-r border-white/20 whitespace-nowrap ${i === arr.length - 1 ? "border-r-0 pr-8" : ""} ${i === 0 ? "pl-8" : ""}`}>
                     {h}
                   </th>
                 ))}
@@ -226,11 +226,11 @@ export default function EventPage() {
                   key={e._id}
                   className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100 group"
                 >
-                  <td className="px-6 py-4 font-bold text-gray-800 dark:text-gray-100 border-r border-gray-100 dark:border-white/5">{e.title}</td>
-                  <td className="px-6 py-4 font-medium text-gray-600 dark:text-gray-300 border-r border-gray-100 dark:border-white/5">
+                  <td className="px-6 py-4 font-bold text-gray-800 dark:text-gray-100 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">{e.title}</td>
+                  <td className="px-6 py-4 font-medium text-gray-600 dark:text-gray-300 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                     {new Date(e.eventDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
                   </td>
-                  <td className="px-6 py-4 text-gray-500 dark:text-gray-400 font-medium border-r border-gray-100 dark:border-white/5">
+                  <td className="px-6 py-4 text-gray-500 dark:text-gray-400 font-medium border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                     {e.startTime} – {e.endTime}
                   </td>
                   <td className="px-6 py-4 text-gray-600 dark:text-gray-300 max-w-[200px] truncate border-r border-gray-100 dark:border-white/5">{e.address || "-"}</td>

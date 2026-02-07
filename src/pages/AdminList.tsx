@@ -236,8 +236,8 @@ export default function AdminPage() {
       {/* TABLE */}
       {/* TABLE */}
       <div className="border rounded-2xl m-1 overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl border-r border-white/20 last:border-r-0">
-        <div className="overflow-auto no-scrollbar h-full bg-white dark:bg-slate-900/60">
-          <Table>
+        <div className="overflow-auto h-full bg-white dark:bg-slate-900/60">
+          <Table className="min-w-[1000px]">
             <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
               <TableRow className="border-none">
                 <TableHead className="bg-orange-500 w-20 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
@@ -296,20 +296,20 @@ export default function AdminPage() {
                     <TableCell className="font-bold px-6 text-gray-700 dark:text-gray-300 border-r border-white/20 last:border-r-0">
                       {index + 1}
                     </TableCell>
-                    <TableCell className="font-bold px-6 border-r border-white/20 last:border-r-0">
+                    <TableCell className="font-bold px-6 border-r border-white/20 last:border-r-0 whitespace-nowrap">
                       {a.name}
                     </TableCell>
-                    <TableCell className="px-6 border-r border-white/20 last:border-r-0">
+                    <TableCell className="px-6 border-r border-white/20 last:border-r-0 whitespace-nowrap">
                       {a.phone}
                     </TableCell>
                     <TableCell className="break-words whitespace-normal max-w-[220px] px-6 border-r border-white/20 last:border-r-0">
                       {a.email}
                     </TableCell>
-                    <TableCell className="font-semibold uppercase px-6 border-r border-white/20 last:border-r-0">
+                    <TableCell className="font-semibold uppercase px-6 border-r border-white/20 last:border-r-0 whitespace-nowrap">
                       {a.role}
                     </TableCell>
 
-                    <TableCell className="px-6 border-r border-white/20 last:border-r-0">
+                    <TableCell className="px-6 border-r border-white/20 last:border-r-0 whitespace-nowrap">
                       {a.assignedTaluka?.length
                         ? a.assignedTaluka.map((t) => t.name.en).join(", ")
                         : "-"}
@@ -320,7 +320,7 @@ export default function AdminPage() {
                         <Button
                           size="icon"
                           variant="ghost"
-                          className="h-9 w-9 text-orange-500 hover:bg-blue-50  rounded-full"
+                          className="h-9 w-9 text-orange-500 hover:bg-blue-50  rounded-full whitespace-nowrap"
                           onClick={() => openEditModal(a)}
                         >
                           <Edit2 size={16} />

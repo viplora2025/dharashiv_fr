@@ -423,7 +423,7 @@ dark:bg-blue-900/60 dark:text-white
         </Table>
       </div> */}
       {/* TABLE */}
-      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
+      <div className="border rounded-2xl overflow-hidden overflow-x-auto bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
         <Table>
           <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
             <TableRow className="border-none border-gray-100 dark:border-white/5">

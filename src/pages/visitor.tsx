@@ -231,7 +231,7 @@ export default function VisitorManagement() {
         </div>
 
         <div className="overflow-x-auto rounded-2xl m-2">
-          <Table>
+          <Table className="min-w-[800px]">
             <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
               <TableRow className="border-none">
                 <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Token</TableHead>
@@ -250,16 +250,16 @@ export default function VisitorManagement() {
               ) : (
                 visitors.map((v) => (
                   <TableRow key={v._id} className="group dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100">
-                    <TableCell className="px-6 py-4 border-r border-gray-100 dark:border-white/5">
-                      <span className="bg-orange-50 text-orange-600 px-3 py-1 rounded-lg font-black text-sm">#{v.tokenNo}</span>
+                    <TableCell className="px-6 py-4 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
+                      <span className="text-xs font-mono text-gray-700 dark:text-gray-400 font-bold">VIS{v.tokenNo.toString().padStart(4, '0')}</span>
                     </TableCell>
-                    <TableCell className="px-6 border-r border-gray-100 dark:border-white/5">
+                    <TableCell className="px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                       <div className="font-black text-slate-800 dark:text-gray-100 uppercase text-sm tracking-tight">{v.visitorName}</div>
                       <div className="flex items-center gap-1 text-[10px] font-bold text-slate-400 mt-0.5">
                         <Phone size={10} /> {v.phone}
                       </div>
                     </TableCell>
-                    <TableCell className="px-6 border-r border-gray-100 dark:border-white/5">
+                    <TableCell className="px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                       <div className="flex flex-col">
                         <span className="font-bold text-slate-700 dark:text-gray-300 uppercase text-xs">
                           {formatName(v.village?.name)}

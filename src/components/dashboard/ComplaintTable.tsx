@@ -65,7 +65,7 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
             </CardHeader>
             <CardContent className="!p-0 flex-1 flex flex-col">
                 <div className="overflow-auto max-h-[500px] rounded-2xl">
-                    <Table className="w-full">
+                    <Table className="w-full min-w-[1000px]">
                         <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
                             <TableRow className="text-white hover:bg-transparent">
                                 <TableHead className="w-[80px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-l border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
@@ -98,18 +98,18 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                                         key={c._id}
                                         className="hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100 dark:border-white/5 group"
                                     >
-                                        <TableCell className="font-bold text-gray-600 dark:text-gray-300 px-6 py-4 border-r border-gray-100 dark:border-white/5">
+                                        <TableCell className="font-bold text-gray-600 dark:text-gray-300 px-6 py-4 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                                             {(currentPage - 1) * 10 + index + 1}
                                         </TableCell>
-                                        <TableCell className="font-bold text-gray-700 dark:text-gray-200 px-6 py-4 border-r border-gray-100 dark:border-white/5">
+                                        <TableCell className="font-bold text-gray-700 dark:text-gray-200 px-6 py-4 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                                             {c.complainer?.name || "-"}
                                         </TableCell>
-                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5">
+                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                                             {c.complainer
                                                 ? `${c.complainer.village?.name?.en || ""} ${c.complainer.taluka?.name?.en ? `, ${c.complainer.taluka?.name?.en}` : ""}`
                                                 : "-"}
                                         </TableCell>
-                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5">
+                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                                             {c.complainer?.phone || "-"}
                                         </TableCell>
                                         <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5">
@@ -117,10 +117,10 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                                                 {c.subject}
                                             </div>
                                         </TableCell>
-                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium tabular-nums border-r border-gray-100 dark:border-white/5">
+                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium tabular-nums border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                                             {new Date(c.createdAt).toLocaleDateString()}
                                         </TableCell>
-                                        <TableCell className="px-6 py-4 font-medium tabular-nums border-r border-gray-100 dark:border-white/5 text-center">
+                                        <TableCell className="px-6 py-4 font-medium tabular-nums border-r border-gray-100 dark:border-white/5 text-center whitespace-nowrap">
                                             <Button
                                                 variant="outline"
                                                 size="sm"
