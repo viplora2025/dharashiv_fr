@@ -218,7 +218,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                 <div className="bg-white dark:bg-slate-800 p-4 rounded-[20px] shadow-sm border border-orange-200 dark:border-white/5">
                                     <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Filed By</label>
                                     <p className="font-bold text-gray-800 dark:text-gray-100 text-sm mt-1">
-                                        {complaint.filedBy?.name ?? "-"}                      </p>
+                                        {complaint.filedBy?.name ?? "-"} </p>
                                 </div>
 
                                 <div className="bg-white dark:bg-slate-800 p-4 rounded-[20px] shadow-sm border border-orange-200 dark:border-white/5">
