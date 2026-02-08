@@ -287,22 +287,10 @@ export default function VisitorManagement() {
             <button onClick={() => setShowModal(false)} className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-gray-700 rounded-full text-slate-500 dark:text-gray-300 hover:text-red-500 z-10">
               <X size={18} />
             </button>
-            <div className="bg-orange-500 p-8 text-white">
+            <div className="p-8 pb-0 ">
               <h2 className="text-2xl font-black italic uppercase tracking-tighter">Registration</h2>
-              <p className="text-white/80 text-[10px] font-bold tracking-widest mt-1 uppercase">Event: {selectedEvent?.title}</p>
+              <p className="text-[10px] font-bold tracking-widest mt-1 uppercase">Event: {selectedEvent?.title}</p>
 
-              <div className="flex gap-4 mt-3 text-white/90">
-                <div className="flex items-center gap-1">
-                  <MapPin size={12} />
-                  <span className="text-[10px] font-bold uppercase tracking-wide">{selectedEvent?.address || "General Office"}</span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Calendar size={12} />
-                  <span className="text-[10px] font-bold uppercase tracking-wide">
-                    {selectedEvent?.eventDate ? new Date(selectedEvent.eventDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : "Date N/A"}
-                  </span>
-                </div>
-              </div>
             </div>
 
             <form onSubmit={handleRegister} className="p-8 space-y-5 ">

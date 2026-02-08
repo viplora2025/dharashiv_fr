@@ -605,7 +605,7 @@ export default function ComplainerPage() {
               <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Name</TableHead>
               <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Phone</TableHead>
               <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 text-nowrap border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Location</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 w-40 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">View</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-4 text-center w-32 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">View</TableHead>
               <TableHead className="bg-orange-500 w-36 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -627,12 +627,12 @@ export default function ComplainerPage() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
+                  <TableCell className="px-6 text-center border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => loadComplaintDetails(item._id)}
-                      className="rounded-xl border-orange-500 text-orange-600 hover:bg-orange-50 w-full"
+                      className="rounded-xl border-orange-500 text-orange-600 hover:bg-orange-50"
                     >
                       <Eye size={16} className="mr-1" /> View
                     </Button>
@@ -784,7 +784,7 @@ export default function ComplainerPage() {
               />
               <div className="grid grid-cols-2 gap-4">
                 <select
-                  className="w-full bg-gray-50 dark:bg-slate-800/50 rounded-2xl h-14 px-4 text-sm font-bold text-gray-700 dark:text-white outline-none focus:ring-2 ring-orange-500 cursor-pointer"
+                  className="w-full bg-white dark:bg-slate-800/50 rounded-2xl h-14 px-4 text-sm font-bold text-gray-700 dark:text-white outline-none focus:ring-2 ring-orange-500 cursor-pointer"
                   value={form.taluka}
                   onChange={(e) => {
                     const id = e.target.value;
@@ -794,7 +794,7 @@ export default function ComplainerPage() {
                 >
                   <option value="" className="bg-white dark:bg-slate-800">Select Taluka</option>
                   {talukas.map((t) => (
-                    <option key={t._id} value={t._id} className="dark:bg-slate-800">{t.name.en}</option>
+                    <option key={t._id} value={t._id} className="bg-white dark:bg-slate-800">{t.name.en}</option>
                   ))}
                 </select>
                 <select
