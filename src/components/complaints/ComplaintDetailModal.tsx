@@ -202,7 +202,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                             <div className="flex items-center gap-6 text-xs text-slate-500 font-medium mt-1.5">
                                 <span className="flex items-center gap-2">
                                     <FileText size={14} className="text-slate-400" />
-                                    ID: <span className="font-mono text-slate-700 dark:text-slate-300">{complaint.complaintId}</span>
+                                    ID: <span className="text-slate-700 dark:text-slate-300">{complaint.complaintId}</span>
                                 </span>
                                 <span className="flex items-center gap-2">
                                     <Phone size={14} className="text-slate-400" />
@@ -397,7 +397,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                                 <div key={i} className={`flex flex-col ${isUser ? "items-start" : "items-end"}`}>
                                                     <div className="flex items-center gap-2 mb-2">
                                                         <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">
-                                                            {isUser ? "CITIZEN" : "SUPPORT ADMIN"}
+                                                            {isUser ? "CITIZEN" : `${m.byRole}`}
                                                         </span>
                                                         <span className="text-[10px] text-slate-400">
                                                             {new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

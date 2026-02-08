@@ -173,11 +173,6 @@ const AdminComplaintPanel: React.FC = () => {
               <span className="opacity-70">by</span>
               <span className="text-gray-900 dark:text-gray-200 font-bold">{c.complainer?.name || "Anonymous"}</span>
             </p>
-            {c.complainer?.taluka?.name?.en && (
-              <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-0.5 font-medium uppercase tracking-wide">
-                {c.complainer.taluka.name.en}
-              </p>
-            )}
 
             {/* date */}
             <p className="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-3">
