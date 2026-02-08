@@ -605,7 +605,7 @@ export default function ComplainerPage() {
               <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Name</TableHead>
               <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Phone</TableHead>
               <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 text-nowrap border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Location</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">View</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 w-40 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">View</TableHead>
               <TableHead className="bg-orange-500 w-36 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Actions</TableHead>
             </TableRow>
           </TableHeader>

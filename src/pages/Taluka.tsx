@@ -438,7 +438,7 @@ dark:bg-blue-900/60 dark:text-white
               )}
 
               {view === "taluka" && (
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                <TableHead className="bg-orange-500 text-white w-52 dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
                   View
                 </TableHead>
               )}
