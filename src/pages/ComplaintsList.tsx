@@ -510,10 +510,19 @@ export default function ComplainerPage() {
     }
   };
 
-  const handleSendMessage = async (message: string) => {
-    if (!message.trim() || !activeComplaintDetail) return;
+  const handleSendMessage = async (message: string, file?: File) => {
+    if ((!message.trim() && !file) || !activeComplaintDetail) return;
     try {
-      await API.post(`/complaints/${activeComplaintDetail._id}/chat`, { message });
+      if (file) {
+        const formData = new FormData();
+        formData.append("message", message);
+        formData.append("media", file);
+        await API.post(`/complaints/${activeComplaintDetail._id}/chat`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+      } else {
+        await API.post(`/complaints/${activeComplaintDetail._id}/chat`, { message });
+      }
       fetchActiveComplaintHistory(activeComplaintDetail._id);
     } catch { console.error("Message send failed"); }
   };

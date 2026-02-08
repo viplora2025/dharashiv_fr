@@ -75,10 +75,19 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
-  const sendChatMessage = async (message: string) => {
-    if (!message.trim() || !selectedComplaint) return;
+  const sendChatMessage = async (message: string, file?: File) => {
+    if ((!message.trim() && !file) || !selectedComplaint) return;
     try {
-      await api.post(`/complaints/${selectedComplaint._id}/chat`, { message });
+      if (file) {
+        const formData = new FormData();
+        formData.append("message", message);
+        formData.append("media", file);
+        await api.post(`/complaints/${selectedComplaint._id}/chat`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+      } else {
+        await api.post(`/complaints/${selectedComplaint._id}/chat`, { message });
+      }
       fetchComplaintHistory(selectedComplaint._id);
     } catch { console.error("Message send failed"); }
   };
