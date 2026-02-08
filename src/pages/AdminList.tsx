@@ -1,0 +1,497 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { Button } from "@/components/ui/button";
+import { X, Edit2, Trash2, Plus } from "lucide-react";
+
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+/* ================= TYPES ================= */
+interface Taluka {
+  _id: string;
+  talukaId: string;
+  name: { en: string; mr: string };
+}
+
+interface Admin {
+  _id: string;
+  adminId: string;
+  name: string;
+  phone: string;
+  email: string;
+  role: "admin" | "superadmin";
+  assignedTaluka?: Taluka[];
+}
+
+/* ================= AXIOS ================= */
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL,
+});
+
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+/* ================= COMPONENT ================= */
+export default function AdminPage() {
+  const [admins, setAdmins] = useState<Admin[]>([]);
+  const [talukas, setTalukas] = useState<Taluka[]>([]);
+
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const [showModal, setShowModal] = useState(false);
+  const [editing, setEditing] = useState<Admin | null>(null);
+
+  const [form, setForm] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    password: "",
+    role: "admin" as "admin" | "superadmin",
+    assignedTaluka: [] as string[],
+  });
+
+  /* ================= FETCH ADMINS ================= */
+  const fetchAdmins = async () => {
+    try {
+      setLoading(true);
+
+      const res = await api.get("/admins");
+
+      // safe extraction
+      const list = Array.isArray(res.data?.data)
+        ? res.data.data
+        : Array.isArray(res.data)
+          ? res.data
+          : [];
+
+      setAdmins(list);
+    } catch (err: any) {
+      setError(err.response?.data?.message || "Failed to load admins");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /* ================= FETCH TALUKAS ================= */
+  const fetchTalukas = async () => {
+    try {
+      const res = await api.get("/talukas/get-all");
+
+      // your backend returns -> { message, data: [...] }
+      const list = Array.isArray(res.data?.data) ? res.data.data : [];
+
+      setTalukas(list);
+    } catch (err) {
+      console.error("Failed to fetch Talukas", err);
+      setTalukas([]); // fail-safe
+    }
+  };
+
+  useEffect(() => {
+    fetchAdmins();
+    fetchTalukas();
+  }, []);
+
+  /* ================= OPEN MODALS ================= */
+  const openCreateModal = () => {
+    setEditing(null);
+    setForm({
+      name: "",
+      phone: "",
+      email: "",
+      password: "",
+      role: "admin",
+      assignedTaluka: [],
+    });
+    setShowModal(true);
+  };
+
+  const openEditModal = (a: Admin) => {
+    setEditing(a);
+    setForm({
+      name: a.name,
+      phone: a.phone,
+      email: a.email,
+      password: "",
+      role: a.role,
+      assignedTaluka: a.assignedTaluka?.map((t) => t._id) || [],
+    });
+    setShowModal(true);
+  };
+
+  /* ================= CREATE / UPDATE ================= */
+  /* ================= CREATE / UPDATE ================= */
+  const createOrUpdate = async () => {
+    if (!form.name || !form.phone || !form.email) {
+      alert("Name, Phone & Email are required");
+      return;
+    }
+    if (!editing && !form.password) {
+      alert("Password is required for new admins");
+      return;
+    }
+
+    // Filter out potential empty strings from assignedTaluka
+    const cleanAssignedTaluka = form.assignedTaluka.filter(
+      (t) => t && t.trim() !== "",
+    );
+
+    try {
+      setLoading(true);
+
+      if (editing) {
+        // Prepare payload for update: Exclude phone, and only include password if set
+        const { phone, password, ...rest } = form;
+        const updatePayload: any = {
+          ...rest,
+          assignedTaluka: cleanAssignedTaluka,
+        };
+
+        if (password) {
+          updatePayload.password = password;
+        }
+
+        await api.put(`/admins/${editing._id}`, updatePayload);
+      } else {
+        // Prepare payload for create: Include everything
+        const payload = {
+          ...form,
+          assignedTaluka: cleanAssignedTaluka,
+        };
+        await api.post("/admins/register", payload);
+      }
+
+      setShowModal(false);
+      setEditing(null);
+      fetchAdmins();
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Save failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /* ================= DELETE ADMIN ================= */
+  const deleteAdmin = async (id: string) => {
+    if (!window.confirm("Are you sure you want to delete this admin?")) return;
+
+    try {
+      setLoading(true);
+      await api.delete(`/admins/${id}`);
+      fetchAdmins();
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Delete failed");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  /* ========================================================= */
+
+  return (
+    <div className="p-4 md:p-6 h-screen overflow-y-auto no-scrollbar flex flex-col gap-6 text-gray-900 dark:text-gray-100 ">
+      {/* HEADER */}
+      {/* HEADER */}
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl p-4 md:p-6 rounded-[25px] shadow-sm border border-orange-50 dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.3)]">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight">
+            Admin Management
+          </h1>
+          <p className="text-sm text-gray-400 dark:text-gray-300 font-medium">
+            Manage SuperAdmins & Admin Users
+          </p>
+        </div>
+
+        <Button
+          onClick={openCreateModal}
+          variant="defaultOrange"
+          className="bg-orange-400 hover:bg-orange-400 text-white rounded-2xl h-11 px-4 font-bold dark:bg-blue-900/60 dark:text-white"
+        >
+          <Plus className="mr-2" size={16} /> Add Admin
+        </Button>
+      </div>
+
+      {/* ERROR */}
+      {error && (
+        <div className="bg-red-50 dark:bg-red-900 text-red-700 dark:text-red-300 border px-4 py-2 rounded-lg">
+          {error}
+        </div>
+      )}
+
+      {/* TABLE */}
+      {/* TABLE */}
+      <div className="border rounded-2xl m-1 overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl border-r border-white/20 last:border-r-0">
+        <div className="overflow-auto no-scrollbar h-full bg-white dark:bg-slate-900/60">
+          <Table>
+            <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
+              <TableRow className="border-none">
+                <TableHead className="bg-orange-500 w-20 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  Sr No
+                </TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  Name
+                </TableHead>
+                <TableHead className="bg-orange-500 w-40 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  Phone
+                </TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  Email
+                </TableHead>
+                <TableHead className="bg-orange-500 w-44 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  Role
+                </TableHead>
+                <TableHead className="bg-orange-500 w-40 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  Talukas
+                </TableHead>
+                <TableHead className="bg-orange-500 w-36 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">
+                  Actions
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+
+            <TableBody>
+              {loading && (
+                <TableRow>
+                  <TableCell
+                    colSpan={7}
+                    className="text-center py-12 font-bold border-r border-white/20 last:border-r-0"
+                  >
+                    Loading...
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!loading && admins.length === 0 && (
+                <TableRow>
+                  <TableCell
+                    colSpan={7}
+                    className="text-center py-12 border-r border-white/20 last:border-r-0"
+                  >
+                    No admins found
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {!loading &&
+                admins.map((a, index) => (
+                  <TableRow
+                    key={a._id}
+                    className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100"
+                  >
+                    <TableCell className="font-bold px-6 text-gray-700 dark:text-gray-300 border-r border-white/20 last:border-r-0">
+                      {index + 1}
+                    </TableCell>
+                    <TableCell className="font-bold px-6 border-r border-white/20 last:border-r-0">
+                      {a.name}
+                    </TableCell>
+                    <TableCell className="px-6 border-r border-white/20 last:border-r-0">
+                      {a.phone}
+                    </TableCell>
+                    <TableCell className="break-words whitespace-normal max-w-[220px] px-6 border-r border-white/20 last:border-r-0">
+                      {a.email}
+                    </TableCell>
+                    <TableCell className="font-semibold uppercase px-6 border-r border-white/20 last:border-r-0">
+                      {a.role}
+                    </TableCell>
+
+                    <TableCell className="px-6 border-r border-white/20 last:border-r-0">
+                      {a.assignedTaluka?.length
+                        ? a.assignedTaluka.map((t) => t.name.en).join(", ")
+                        : "-"}
+                    </TableCell>
+
+                    <TableCell className="text-right px-6 border-r text-center border-white/20 last:border-r-0">
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-9 w-9 text-orange-500 hover:bg-blue-50  rounded-full"
+                          onClick={() => openEditModal(a)}
+                        >
+                          <Edit2 size={16} />
+                        </Button>
+
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="text-red-500"
+                          onClick={() => deleteAdmin(a._id)}
+                        >
+                          <Trash2 size={16} />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
+
+      {/* MODAL */}
+      {showModal && (
+        <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md flex justify-center items-center z-50 p-4 animate-in fade-in duration-200">
+          <div className="bg-white dark:bg-slate-900 p-8 rounded-[35px] w-full max-w-md relative shadow-2xl border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200">
+            <button
+              className="absolute top-6 right-6 p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"
+              onClick={() => setShowModal(false)}
+            >
+              <X size={20} className="text-gray-400 dark:text-gray-300" />
+            </button>
+
+            <h2 className="text-3xl font-black mb-1 text-gray-900 dark:text-white tracking-tight">
+              {editing ? "Update Admin" : "Create Admin"}
+            </h2>
+            <p className="text-gray-500 dark:text-gray-400 mb-8 text-xs font-bold uppercase tracking-widest">
+              {editing ? "Modify permissions" : "Add new administrator"}
+            </p>
+
+            <div className="space-y-5">
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                  Full Name
+                </label>
+                <input
+                  placeholder="e.g. Rahul Deshmukh"
+                  value={form.name}
+                  onChange={(e) =>
+                    setForm((s) => ({ ...s, name: e.target.value }))
+                  }
+                  className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                  Phone Number
+                </label>
+                <input
+                  placeholder="e.g. 9876543210"
+                  value={form.phone}
+                  onChange={(e) =>
+                    setForm((s) => ({ ...s, phone: e.target.value }))
+                  }
+                  className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                  Email Address
+                </label>
+                <input
+                  placeholder="e.g. admin@dharashiv.gov.in"
+                  value={form.email}
+                  onChange={(e) =>
+                    setForm((s) => ({ ...s, email: e.target.value }))
+                  }
+                  className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
+                />
+              </div>
+
+              {!editing && (
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                    Password
+                  </label>
+                  <input
+                    placeholder="••••••••"
+                    type="password"
+                    value={form.password}
+                    onChange={(e) =>
+                      setForm((s) => ({ ...s, password: e.target.value }))
+                    }
+                    className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                    Role
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={form.role}
+                      onChange={(e) =>
+                        setForm((s) => ({
+                          ...s,
+                          role: e.target.value as "admin" | "superadmin",
+                        }))
+                      }
+                      className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-4 text-sm font-bold text-gray-900 dark:text-white outline-none appearance-none cursor-pointer"
+                    >
+                      <option value="admin">Admin</option>
+                      <option value="superadmin">Super Admin</option>
+                      <option value="staff">Staff</option>
+                    </select>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">
+                      ▼
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                    Assign Taluka
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={form.assignedTaluka[0] ?? ""}
+                      onChange={(e) =>
+                        setForm((s) => ({
+                          ...s,
+                          assignedTaluka: [e.target.value],
+                        }))
+                      }
+                      className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-4 text-sm font-bold text-gray-900 dark:text-white outline-none appearance-none cursor-pointer"
+                    >
+                      <option value="">None</option>
+                      {talukas.map((t) => (
+                        <option key={t._id} value={t._id}>
+                          {t.name.en}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">
+                      ▼
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <Button
+                onClick={createOrUpdate}
+                disabled={loading}
+                variant="defaultOrange"
+                className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-4 active:scale-95 transition-all"
+              >
+                {loading
+                  ? "Processing..."
+                  : editing
+                    ? "Save Changes"
+                    : "Create Admin"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
