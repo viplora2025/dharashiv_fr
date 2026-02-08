@@ -32,7 +32,7 @@ export default function AppLayout() {
       {/* Navbar toggle stays in navbar — no prop changes */}
       <TopNavbar
         sidebarHidden={sidebarHidden}
-        onToggleSidebar={toggleSidebarVisible}
+        onToggleSidebar={toggleSidebarCollapsed}
       />
 
       <div className="flex flex-1 gap-4 overflow-hidden">
