@@ -597,27 +597,28 @@ export default function ComplainerPage() {
       </div>
 
       {/* TABLE */}
-      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
-        <Table >
+      <div className="border rounded-2xl overflow-hidden overflow-x-auto bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
+        <Table className="min-w-[1000px]">
           <TableHeader className="bg-orange-400 sticky top-0 z-10 bg-orange-500 dark:bg-gray-800">
             <TableRow className="border-none">
-              <TableHead className="bg-orange-500 w-36 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5">ID</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5">Name</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5">Phone</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 text-nowrap border-r border-gray-100 dark:border-white/5">Location</TableHead>
-              <TableHead className="bg-orange-500 w-44 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5">Actions</TableHead>
+              <TableHead className="bg-orange-500 w-36 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">ID</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Name</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Phone</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 text-nowrap border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Location</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">View</TableHead>
+              <TableHead className="bg-orange-500 w-36 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading && !showDetailModal ? (
-              <TableRow><TableCell colSpan={5} className="text-center py-10 font-bold text-orange-500">Loading...</TableCell></TableRow>
+              <TableRow><TableCell colSpan={6} className="text-center py-10 font-bold text-orange-500">Loading...</TableCell></TableRow>
             ) : (
               filteredData.map((item) => (
                 <TableRow key={item._id} className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100">
-                  <TableCell className="text-xs font-bold font-mono text-gray-700 dark:text-gray-400 px-6 border-r border-gray-100 dark:border-white/5">{item.complainerId}</TableCell>
-                  <TableCell className="font-bold px-6 text-gray-900 dark:text-gray-100 border-r border-gray-100 dark:border-white/5">{item.name}</TableCell>
-                  <TableCell className="px-6 text-gray-700 dark:text-gray-300 font-medium border-r border-gray-100 dark:border-white/5">{item.phone}</TableCell>
-                  <TableCell className="px-6 border-r border-gray-100 dark:border-white/5">
+                  <TableCell className="text-xs font-bold text-gray-700 dark:text-gray-400 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">{item.complainerId}</TableCell>
+                  <TableCell className="font-bold px-6 text-gray-900 dark:text-gray-100 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">{item.name}</TableCell>
+                  <TableCell className="px-6 text-gray-700 dark:text-gray-300 font-medium border-r border-gray-100 dark:border-white/5 whitespace-nowrap">{item.phone}</TableCell>
+                  <TableCell className="px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                     <div className="flex items-center gap-2">
                       <MapPin size={14} className="text-orange-400" />
                       <div className="flex flex-col text-xs">
@@ -626,16 +627,18 @@ export default function ComplainerPage() {
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right px-6 border-r border-gray-100 dark:border-white/5">
-                    <div className="flex justify-end gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => loadComplaintDetails(item._id)}
-                        className="rounded-xl border-orange-500 text-orange-600 hover:bg-orange-50"
-                      >
-                        <Eye size={16} className="mr-1" /> View
-                      </Button>
+                  <TableCell className="px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => loadComplaintDetails(item._id)}
+                      className="rounded-xl border-orange-500 text-orange-600 hover:bg-orange-50 w-full"
+                    >
+                      <Eye size={16} className="mr-1" /> View
+                    </Button>
+                  </TableCell>
+                  <TableCell className="text-center px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
+                    <div className="flex justify-center gap-2">
                       <Button variant="ghost" size="icon" onClick={() => openEditModal(item)} className="text-orange-500 hover:bg-orange-50 rounded-full">
                         <Edit2 size={16} />
                       </Button>

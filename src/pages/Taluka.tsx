@@ -423,7 +423,7 @@ dark:bg-blue-900/60 dark:text-white
         </Table>
       </div> */}
       {/* TABLE */}
-      <div className="border rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
+      <div className="border rounded-2xl overflow-hidden overflow-x-auto bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
         <Table>
           <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
             <TableRow className="border-none border-gray-100 dark:border-white/5">
@@ -437,7 +437,13 @@ dark:bg-blue-900/60 dark:text-white
                 </TableHead>
               )}
 
-              <TableHead className={`bg-orange-500 ${view === "taluka" ? "w-[240px]" : "w-[100px]"} text-white dark:bg-slate-800 px-4 text-left border-r border-white/20 last:border-r-0`}>
+              {view === "taluka" && (
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                  View
+                </TableHead>
+              )}
+
+              <TableHead className={`bg-orange-500 ${view === "taluka" ? "w-[150px]" : "w-[100px]"} text-white dark:bg-slate-800 px-4 text-center border-r border-white/20 last:border-r-0`}>
                 Actions
               </TableHead>
             </TableRow>
@@ -447,7 +453,7 @@ dark:bg-blue-900/60 dark:text-white
             {loading ? (
               <TableRow>
                 <TableCell
-                  colSpan={5}
+                  colSpan={6}
                   className="text-center py-20 text-orange-500 font-bold animate-pulse dark:text-white border-gray-100 dark:border-white/5"
                 >
                   Loading data...
@@ -482,27 +488,26 @@ dark:bg-blue-900/60 dark:text-white
                       </TableCell>
                     )}
 
-                    <TableCell className="text-center px-6 whitespace-nowrap border-gray-100 dark:border-white/5">
-                      <div className="flex justify-end gap-2 items-center">
+                    {view === "taluka" && (
+                      <TableCell className="text-center px-6 whitespace-nowrap border-gray-100 dark:border-white/5">
+                        <Button
+                          variant="outline"
+                          className="w-full bg-white text-orange-600 border-orange-600 hover:bg-orange-50 hover:text-orange-600 rounded-xl border border-orange-100 dark:bg-blue-700/60 dark:text-white dark:border-white/20 dark:hover:bg-blue-600"
+                          onClick={() => {
+                            setSelectedTaluka(item as Taluka);
+                            fetchVillagesByTaluka((item as Taluka).talukaId);
+                            setView("village");
+                            setSearchTerm("");
+                          }}
+                        >
+                          <Eye size={14} className='mr-2' />
+                          View Villages
+                        </Button>
+                      </TableCell>
+                    )}
 
-                        {view === "taluka" && (
-                          <Button
-                            variant="outline"
-                            className="w-full bg-white text-orange-600 border-orange-600 hover:bg-orange-50 hover:text-orange-600 rounded-xl border border-orange-100 dark:bg-blue-700/60
-  dark:text-white
-  dark:border-white/20
-  dark:hover:bg-blue-600"
-                            onClick={() => {
-                              setSelectedTaluka(item as Taluka);
-                              fetchVillagesByTaluka((item as Taluka).talukaId);
-                              setView("village");
-                              setSearchTerm("");
-                            }}
-                          >
-                            <Eye size={14} className='mr-2' />
-                            View Villages
-                          </Button>
-                        )}
+                    <TableCell className="text-center px-6 whitespace-nowrap border-gray-100 dark:border-white/5">
+                      <div className="flex justify-center gap-2 items-center">
 
                         <Button
                           variant="ghost"

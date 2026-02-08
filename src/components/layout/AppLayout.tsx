@@ -1,7 +1,3 @@
-
-
-
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -14,7 +10,7 @@ export default function AppLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   /* Theme handled by ThemeContext and globals */
 
-  const toggleSidebarVisible = () => setSidebarHidden(prev => !prev);
+  const toggleSidebarVisible = () => setSidebarHidden((prev) => !prev);
 
   const toggleSidebarCollapsed = (next?: boolean) => {
     setSidebarCollapsed(typeof next === "boolean" ? next : !sidebarCollapsed);
@@ -32,7 +28,7 @@ export default function AppLayout() {
       {/* Navbar toggle stays in navbar — no prop changes */}
       <TopNavbar
         sidebarHidden={sidebarHidden}
-        onToggleSidebar={toggleSidebarVisible}
+        onToggleSidebar={toggleSidebarCollapsed}
       />
 
       <div className="flex flex-1 gap-4 overflow-hidden">
@@ -49,6 +45,7 @@ export default function AppLayout() {
             text-gray-900 dark:text-gray-100
             transition-colors duration-300
             overflow-y-auto overflow-x-hidden relative
+            min-w-0
           "
         >
           <Outlet />
