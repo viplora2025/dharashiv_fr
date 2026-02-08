@@ -1,7 +1,3 @@
-
-
-
-
 "use client";
 
 import React, { useState, useEffect } from "react";
@@ -14,7 +10,7 @@ export default function AppLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   /* Theme handled by ThemeContext and globals */
 
-  const toggleSidebarVisible = () => setSidebarHidden(prev => !prev);
+  const toggleSidebarVisible = () => setSidebarHidden((prev) => !prev);
 
   const toggleSidebarCollapsed = (next?: boolean) => {
     setSidebarCollapsed(typeof next === "boolean" ? next : !sidebarCollapsed);
