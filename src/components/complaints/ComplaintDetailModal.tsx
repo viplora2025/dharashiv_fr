@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Send, User, Building, MapPin, FileText, Calendar, Phone, X, MessageSquare, Paperclip, Download, Clock, Shield } from "lucide-react";
+import { Send, User, Building, MapPin, FileText, Calendar, Phone, X, MessageSquare, Paperclip, Download, Clock, Shield, Infinity, Info } from "lucide-react";
 import {
     Select,
     SelectContent,
@@ -75,6 +75,7 @@ export interface Complaint {
         message: string;
         timestamp: string;
         byRole: "user" | "admin" | "superadmin";
+        media?: string | Media | Media[];
     }[];
 }
 
@@ -248,28 +249,45 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                     {/* Left Panel: Details */}
                     <div className="w-full lg:w-[60%] overflow-y-auto custom-scrollbar p-6 lg:p-8 space-y-6">
 
-                        {/* Subject Card */}
-                        <div className="bg-white dark:bg-slate-900 p-8 rounded-[24px] shadow-sm">
-                            <div className="flex justify-between items-start mb-6 gap-6">
-                                <div className="flex flex-col gap-3 flex-1">
-                                    <h5 className="flex items-center gap-2 text-[10px] font-bold text-orange-500 uppercase tracking-widest">
-                                        <MessageSquare size={12} className="fill-orange-500" />
-                                        Complaint Subject
-                                    </h5>
-                                    <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 leading-tight">
-                                        {complaint.subject || "No Subject"}
-                                    </h1>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Subject */}
+                            <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
+                                <div className="h-12 w-12 shrink-0 rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                                    <MessageSquare size={24} />
                                 </div>
-
-                                {complaint.specification && (
-                                    <span className="text-[10px] w-1/2 font-bold text-slate-400 uppercase tracking-widest text-right shrink-0 leading-relaxed pt-1">
-                                        Specification: {complaint.specification}
-                                    </span>
-                                )}
+                                <div className="flex flex-col">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Subject</label>
+                                    <p className="font-bold text-slate-900 dark:text-slate-200 text-sm leading-tight">
+                                        {complaint.subject || "N/A"}
+                                    </p>
+                                    <p className="text-xs text-slate-500 mt-0.5">
+                                        {complaint.subject || ""}
+                                    </p>
+                                </div>
                             </div>
 
-                            <h5 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">
-                                Full Description
+                            {/* Specification */}
+                            <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
+                                <div className="h-12 w-12 shrink-0 rounded-2xl bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                                    <FileText size={24} />
+                                </div>
+                                <div className="flex flex-col">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Specification</label>
+                                    <p className="font-bold text-slate-900 dark:text-slate-200 text-sm leading-tight">
+                                        {complaint.specification}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Discribtion */}
+                        <div className="bg-white dark:bg-slate-900 p-8 rounded-[24px] shadow-sm">
+
+
+                            {/* info icon */}
+
+                            <h5 className="text-[10px] font-bold flex items-center text-slate-400 uppercase tracking-widest mb-3">
+                                <Info size={16} className="mr-2" />  Description
                             </h5>
                             <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-sm">
                                 {complaint.description || "No description provided."}
@@ -312,47 +330,73 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                         <div className="bg-white dark:bg-slate-900 p-8 rounded-[24px] shadow-sm">
                             <div className="flex items-center justify-between mb-6">
                                 <h5 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                                    <Paperclip size={14} /> Attachments ({complaint.media?.length || 0})
+                                    <Paperclip size={14} /> Attachments
                                 </h5>
-
                             </div>
 
-                            {complaint.media && complaint.media.length > 0 ? (
-                                <div className="flex flex-wrap gap-4">
-                                    {complaint.media.map((m, i) => (
-                                        <div key={i} className="group relative w-40 aspect-square rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-orange-500 dark:hover:border-orange-500 transition-all flex flex-col items-center justify-center gap-3 bg-slate-50/50 dark:bg-slate-950/50">
-                                            <div className="h-10 w-10 bg-slate-200 dark:bg-slate-800 rounded-lg flex items-center justify-center text-slate-500">
-                                                {m.type === 'image' ? <FileText size={20} /> : <Paperclip size={20} />}
-                                            </div>
-                                            <span className="text-[10px] text-slate-400 font-medium truncate w-full text-center px-3">
-                                                {m.url.split('/').pop()?.substring(0, 15) || "file"}...
-                                            </span>
+                            {(() => {
+                                // Aggregate all media: Initial complaint media + Chat history media
+                                const initialMedia = complaint.media || [];
+                                const chatMedia = complaint.history?.flatMap(h => {
+                                    if (!h.media) return [];
+                                    return Array.isArray(h.media) ? h.media : [h.media];
+                                }) || [];
 
-                                            {/* Hover Overlay */}
-                                            <div className="absolute inset-0 bg-white/90 dark:bg-slate-900/90 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
-                                                <a
-                                                    href={m.url}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className="text-[10px] font-bold text-slate-900 dark:text-white hover:text-orange-500 uppercase tracking-wide"
-                                                >
-                                                    View
-                                                </a>
-                                                <button
-                                                    onClick={() => handleDownload(m.url)}
-                                                    className="text-[10px] font-bold text-slate-900 dark:text-white hover:text-orange-500 uppercase tracking-wide"
-                                                >
-                                                    Download
-                                                </button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            ) : (
-                                <div className="h-32 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-400 text-xs font-medium">
-                                    No attachments found
-                                </div>
-                            )}
+                                const allMedia = [...initialMedia, ...chatMedia];
+
+                                return allMedia.length > 0 ? (
+                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                        {allMedia.map((m: any, i) => {
+                                            const url = typeof m === 'string' ? m : m.url;
+                                            const type = typeof m === 'string' ? 'image' : m.type || 'file'; // Fallback type
+
+                                            return (
+                                                <div key={i} className="group relative aspect-square rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-orange-500 dark:hover:border-orange-500 transition-all flex flex-col items-center justify-center gap-2 bg-slate-50/50 dark:bg-slate-950/50 overflow-hidden">
+
+                                                    {['image', 'jpg', 'png', 'jpeg', 'gif'].some(t => type.includes(t)) ? (
+                                                        <img src={url} alt="attachment" className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                                                    ) : (
+                                                        <div className="h-10 w-10 bg-slate-200 dark:bg-slate-800 rounded-lg flex items-center justify-center text-slate-500">
+                                                            <FileText size={20} />
+                                                        </div>
+                                                    )}
+
+                                                    {/* File Name Overlay (for non-images or on hover) */}
+                                                    <div className={`absolute bottom-0 left-0 right-0 p-2 bg-white/90 dark:bg-black/80 backdrop-blur-sm transition-transform ${['image', 'jpg', 'png'].some(t => type.includes(t)) ? 'translate-y-full group-hover:translate-y-0' : ''}`}>
+                                                        <p className="text-[9px] font-bold text-center truncate px-1">
+                                                            {url.split('/').pop()?.substring(0, 15)}...
+                                                        </p>
+                                                    </div>
+
+                                                    {/* Actions Overlay */}
+                                                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-3">
+                                                        <a
+                                                            href={url}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-full text-[10px] font-bold text-white uppercase tracking-wide backdrop-blur-md transition-colors"
+                                                        >
+                                                            View
+                                                        </a>
+                                                        <a
+                                                            href={url}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 rounded-full text-[10px] font-bold text-white uppercase tracking-wide shadow-lg shadow-orange-500/20 transition-colors flex items-center gap-1"
+                                                        >
+                                                            <Download size={10} /> Save
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                ) : (
+                                    <div className="h-32 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-400 text-xs font-medium">
+                                        No attachments found
+                                    </div>
+                                );
+                            })()}
                         </div>
                     </div>
 
@@ -394,22 +438,82 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                         {messages.map((m: any, i: number) => {
                                             const isUser = m.byRole === "user";
                                             return (
-                                                <div key={i} className={`flex flex-col ${isUser ? "items-start" : "items-end"}`}>
-                                                    <div className="flex items-center gap-2 mb-2">
-                                                        <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider">
-                                                            {isUser ? "CITIZEN" : `${m.byRole}`}
-                                                        </span>
-                                                        <span className="text-[10px] text-slate-400">
-                                                            {new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                                                        </span>
-                                                    </div>
-
-                                                    <div className={`p-5 rounded-2xl max-w-[85%] text-sm leading-relaxed ${isUser
-                                                        ? "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-tl-none"
-                                                        : "bg-orange-500 text-white rounded-tr-none shadow-lg shadow-orange-500/20"
+                                                <div key={i} className={`flex flex-col mb-4 ${isUser ? "items-start" : "items-end"}`}>
+                                                    <div className={`relative px-4 py-2 rounded-2xl max-w-[80%] text-sm shadow-sm ${isUser
+                                                        ? "bg-white text-gray-800 rounded-bl-none border border-gray-200 dark:bg-slate-800 dark:text-gray-100 dark:border-slate-700"
+                                                        : "bg-orange-100 text-gray-900 rounded-br-none dark:bg-orange-600 dark:text-white"
                                                         }`}>
-                                                        {m.message}
+
+                                                        {m.media && (Array.isArray(m.media) ? m.media : [m.media]).map((mediaItem: any, idx: number) => (
+                                                            <div key={idx} className="mb-2 -mx-2 -mt-2 group relative">
+                                                                {typeof mediaItem === 'string' ? (
+                                                                    <div className="relative">
+                                                                        <img src={mediaItem} alt="attachment" className="rounded-lg w-full h-auto object-cover max-h-[250px]" />
+                                                                        <a href={mediaItem} download target="_blank" rel="noreferrer" className="absolute bottom-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors opacity-0 group-hover:opacity-100">
+                                                                            <Download size={14} />
+                                                                        </a>
+                                                                    </div>
+                                                                ) : mediaItem?.url ? (
+                                                                    mediaItem.type === 'image' ? (
+                                                                        <div className="relative">
+                                                                            <img src={mediaItem.url} alt="attachment" className="rounded-lg w-full h-auto object-cover max-h-[250px]" />
+                                                                            <a href={mediaItem.url} download target="_blank" rel="noreferrer" className="absolute bottom-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors opacity-0 group-hover:opacity-100">
+                                                                                <Download size={14} />
+                                                                            </a>
+                                                                        </div>
+                                                                    ) : (
+                                                                        <div className="flex items-center gap-2 mx-2 mt-2">
+                                                                            <a
+                                                                                href={mediaItem.url}
+                                                                                target="_blank"
+                                                                                rel="noreferrer"
+                                                                                className="flex-1 flex items-center gap-3 bg-black/5 dark:bg-white/10 p-3 rounded-lg hover:bg-black/10 transition-colors"
+                                                                            >
+                                                                                <div className="bg-orange-500 rounded-full p-2 text-white">
+                                                                                    <FileText size={16} />
+                                                                                </div>
+                                                                                <span className="underline text-xs font-bold truncate max-w-[170px]">View Attachment</span>
+                                                                            </a>
+                                                                            <a
+                                                                                href={mediaItem.url}
+                                                                                download
+                                                                                target="_blank"
+                                                                                rel="noreferrer"
+                                                                                className="p-3 bg-black/5 dark:bg-white/10 rounded-lg hover:bg-black/10 transition-colors text-gray-500 dark:text-gray-300"
+                                                                                title="Download"
+                                                                            >
+                                                                                <Download size={18} />
+                                                                            </a>
+                                                                        </div>
+                                                                    )
+                                                                ) : null}
+                                                            </div>
+                                                        ))}
+
+                                                        <p className="leading-relaxed whitespace-pre-wrap break-words min-w-[120px]">
+                                                            {m.message}
+                                                        </p>
+
+                                                        <div className={`flex items-center justify-end gap-1 mt-1 select-none ${isUser ? "text-gray-400 dark:text-gray-500" : "text-gray-500 dark:text-orange-100/70"}`}>
+                                                            <span className="text-[10px] font-medium">
+                                                                {new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                            </span>
+                                                        </div>
+
+                                                        {/* Optional Tail Effect */}
+                                                        {isUser ? (
+                                                            <svg className="absolute bottom-0 -left-2 w-4 h-4 text-white dark:text-slate-800 fill-current -z-10" viewBox="0 0 20 20">
+                                                                <path d="M20 20 L0 20 L20 0 Z" />
+                                                            </svg>
+                                                        ) : (
+                                                            <svg className="absolute bottom-0 -right-2 w-4 h-4 text-orange-100 dark:text-orange-600 fill-current -z-10" viewBox="0 0 20 20" style={{ transform: "scaleX(-1)" }}>
+                                                                <path d="M20 20 L0 20 L20 0 Z" />
+                                                            </svg>
+                                                        )}
                                                     </div>
+                                                    <span className="text-[9px] font-bold text-gray-400 mt-1 uppercase tracking-wider px-1">
+                                                        {isUser ? "Citizen" : m.byRole}
+                                                    </span>
                                                 </div>
                                             );
                                         })}

@@ -523,7 +523,16 @@ export default function ComplainerPage() {
       } else {
         await API.post(`/complaints/${activeComplaintDetail._id}/chat`, { message });
       }
-      fetchActiveComplaintHistory(activeComplaintDetail._id);
+      // Refresh both full details (for attachments) and history
+      const [updatedComplaintRes, historyRes] = await Promise.all([
+        API.get(`/complaints/${activeComplaintDetail._id}`),
+        API.get(`/complaints/${activeComplaintDetail._id}/chat`)
+      ]);
+
+      const updatedComplaint = updatedComplaintRes?.data?.data ?? updatedComplaintRes?.data;
+      const updatedHistory = Array.isArray(historyRes.data) ? historyRes.data : Array.isArray(historyRes.data?.data) ? historyRes.data.data : [];
+
+      setActiveComplaintDetail({ ...updatedComplaint, history: updatedHistory });
     } catch { console.error("Message send failed"); }
   };
 
