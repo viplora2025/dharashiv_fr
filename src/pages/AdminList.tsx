@@ -3,7 +3,21 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { Button } from "@/components/ui/button";
-import { X, Edit2, Trash2, Plus } from "lucide-react";
+import { Check, ChevronsUpDown, X, Edit2, Trash2, Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 
 import {
   Table,
@@ -448,30 +462,74 @@ export default function AdminPage() {
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
-                    Assign Taluka
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={form.assignedTaluka[0] ?? ""}
-                      onChange={(e) =>
-                        setForm((s) => ({
-                          ...s,
-                          assignedTaluka: [e.target.value],
-                        }))
-                      }
-                      className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-4 text-sm font-bold text-gray-900 dark:text-white outline-none appearance-none cursor-pointer"
-                    >
-                      <option value="">None</option>
-                      {talukas.map((t) => (
-                        <option key={t._id} value={t._id}>
-                          {t.name.en}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50">
-                      ▼
-                    </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-500">
+                      Assign Taluka
+                    </label>
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          className={cn(
+                            "w-full justify-between bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent hover:bg-gray-100 dark:hover:bg-slate-800 focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 text-sm font-bold text-gray-900 dark:text-white outline-none active:scale-100",
+                            !form.assignedTaluka.length &&
+                              "text-gray-500 font-normal",
+                          )}
+                        >
+                          {form.assignedTaluka.length > 0
+                            ? `${form.assignedTaluka.length} selected`
+                            : "Select Talukas"}
+                          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[200px] p-0 bg-white dark:bg-slate-900 border-gray-200 dark:border-gray-700 rounded-xl shadow-xl overflow-hidden z-[60]">
+                        <Command className="bg-transparent w-full border-none shadow-none p-0">
+                          <CommandInput
+                            placeholder="Search taluka..."
+                            className="h-10"
+                          />
+                          <CommandList>
+                            <CommandEmpty className="py-2 text-xs text-center text-gray-500">
+                              No taluka found.
+                            </CommandEmpty>
+                            <CommandGroup className="p-0">
+                              {talukas.map((t) => (
+                                <CommandItem
+                                  key={t._id}
+                                  value={t.name.en}
+                                  onSelect={() => {
+                                    setForm((prev) => {
+                                      const current = prev.assignedTaluka;
+                                      return {
+                                        ...prev,
+                                        assignedTaluka: current.includes(t._id)
+                                          ? current.filter((id) => id !== t._id)
+                                          : [...current, t._id],
+                                      };
+                                    });
+                                    // Keep popover open for multiple selection
+                                  }}
+                                  className="cursor-pointer aria-selected:bg-orange-50 dark:aria-selected:bg-slate-800/50 hover:bg-orange-50 dark:hover:bg-slate-800/50 py-2.5 px-3 rounded-lg"
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-2 h-4 w-4 text-orange-500 transition-opacity",
+                                      form.assignedTaluka.includes(t._id)
+                                        ? "opacity-100"
+                                        : "opacity-0",
+                                    )}
+                                  />
+                                  <span className="font-medium text-gray-700 dark:text-gray-200">
+                                    {t.name.en}
+                                  </span>
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
                   </div>
                 </div>
               </div>

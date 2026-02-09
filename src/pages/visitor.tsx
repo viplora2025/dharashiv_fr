@@ -251,7 +251,7 @@ export default function VisitorManagement() {
                 visitors.map((v) => (
                   <TableRow key={v._id} className="group dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100">
                     <TableCell className="px-6 py-4 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
-                      <span className="text-xs font-mono text-gray-700 dark:text-gray-400 font-bold">VIS{v.tokenNo.toString().padStart(4, '0')}</span>
+                      <span className="text-xs text-gray-700 dark:text-gray-400 font-bold">VIS{v.tokenNo.toString().padStart(4, '0')}</span>
                     </TableCell>
                     <TableCell className="px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                       <div className="font-black text-slate-800 dark:text-gray-100 uppercase text-sm tracking-tight">{v.visitorName}</div>
@@ -270,7 +270,7 @@ export default function VisitorManagement() {
                       </div>
                     </TableCell>
                     <TableCell className="max-w-[200px] px-6 border-r border-gray-100 dark:border-white/5">
-                      <p className="text-xs text-slate-500 dark:text-gray-400 italic leading-relaxed truncate">"{v.issue}"</p>
+                      <p className="text-sm text-black dark:text-gray-400 leading-relaxed truncate">{v.issue}</p>
                     </TableCell>
                   </TableRow>
                 ))
