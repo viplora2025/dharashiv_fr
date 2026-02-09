@@ -510,11 +510,29 @@ export default function ComplainerPage() {
     }
   };
 
-  const handleSendMessage = async (message: string) => {
-    if (!message.trim() || !activeComplaintDetail) return;
+  const handleSendMessage = async (message: string, file?: File) => {
+    if ((!message.trim() && !file) || !activeComplaintDetail) return;
     try {
-      await API.post(`/complaints/${activeComplaintDetail._id}/chat`, { message });
-      fetchActiveComplaintHistory(activeComplaintDetail._id);
+      if (file) {
+        const formData = new FormData();
+        formData.append("message", message);
+        formData.append("media", file);
+        await API.post(`/complaints/${activeComplaintDetail._id}/chat`, formData, {
+          headers: { "Content-Type": "multipart/form-data" },
+        });
+      } else {
+        await API.post(`/complaints/${activeComplaintDetail._id}/chat`, { message });
+      }
+      // Refresh both full details (for attachments) and history
+      const [updatedComplaintRes, historyRes] = await Promise.all([
+        API.get(`/complaints/${activeComplaintDetail._id}`),
+        API.get(`/complaints/${activeComplaintDetail._id}/chat`)
+      ]);
+
+      const updatedComplaint = updatedComplaintRes?.data?.data ?? updatedComplaintRes?.data;
+      const updatedHistory = Array.isArray(historyRes.data) ? historyRes.data : Array.isArray(historyRes.data?.data) ? historyRes.data.data : [];
+
+      setActiveComplaintDetail({ ...updatedComplaint, history: updatedHistory });
     } catch { console.error("Message send failed"); }
   };
 
