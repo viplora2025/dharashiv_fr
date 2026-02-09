@@ -1,7 +1,6 @@
-
 import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Send } from "lucide-react";
+import { Send, User, Building, MapPin, FileText, Calendar, Phone, X, MessageSquare, Paperclip, Download, Clock, Shield, Infinity, Info } from "lucide-react";
 import {
     Select,
     SelectContent,
@@ -76,6 +75,7 @@ export interface Complaint {
         message: string;
         timestamp: string;
         byRole: "user" | "admin" | "superadmin";
+        media?: string | Media | Media[];
     }[];
 }
 
@@ -85,7 +85,7 @@ interface ComplaintDetailModalProps {
     complaint: Complaint;
     onClose: () => void;
     onStatusChange: (status: Status) => void;
-    onSendMessage: (message: string) => void;
+    onSendMessage: (message: string, file?: File) => void;
     loadingHistory: boolean;
 }
 
@@ -99,7 +99,9 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
     loadingHistory,
 }) => {
     const [chatMessage, setChatMessage] = useState("");
+    const [selectedFile, setSelectedFile] = useState<File | null>(null);
     const chatContainerRef = useRef<HTMLDivElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     // Use scrollTop to prevent whole page scrolling/jumping
     const scrollToBottom = () => {
@@ -116,9 +118,24 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
     }, [complaint.history, loadingHistory]);
 
     const handleSend = () => {
-        if (chatMessage.trim()) {
-            onSendMessage(chatMessage);
+        if (chatMessage.trim() || selectedFile) {
+            onSendMessage(chatMessage, selectedFile || undefined);
             setChatMessage("");
+            setSelectedFile(null);
+            if (fileInputRef.current) fileInputRef.current.value = "";
+        }
+    };
+
+    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            setSelectedFile(e.target.files[0]);
+        }
+    };
+
+    const handleRemoveFile = () => {
+        setSelectedFile(null);
+        if (fileInputRef.current) {
+            fileInputRef.current.value = "";
         }
     };
 
@@ -150,194 +167,422 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
     };
 
     const statusColors: Record<Status, string> = {
-        open: "bg-amber-100 text-black border-amber-300 dark:bg-amber-900/40 dark:text-white dark:border-amber-700",
-        "in-progress": "bg-blue-100 text-black border-blue-300 dark:bg-blue-900/40 dark:text-white dark:border-blue-700",
-        resolved: "bg-emerald-100 text-black border-emerald-300 dark:bg-emerald-900/40 dark:text-white dark:border-emerald-700",
-        closed: "bg-rose-100 text-black border-rose-300 dark:bg-rose-900/40 dark:text-white dark:border-rose-700",
+        open: "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-800",
+        "in-progress": "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/30 dark:text-blue-300 dark:border-blue-800",
+        resolved: "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-300 dark:border-emerald-800",
+        closed: "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-900/30 dark:text-rose-300 dark:border-rose-800",
     };
 
-    const statusIconColors: Record<Status, string> = {
-        open: "text-amber-800 dark:text-amber-300",
-        "in-progress": "text-blue-800 dark:text-blue-300",
-        resolved: "text-emerald-800 dark:text-emerald-300",
-        closed: "text-rose-700 dark:text-rose-300",
-    };
+    // Helper to group messages by date
+    const groupedHistory = complaint.history?.reduce((acc: any, curr) => {
+        const date = new Date(curr.timestamp).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+        if (!acc[date]) acc[date] = [];
+        acc[date].push(curr);
+        return acc;
+    }, {});
 
     return (
-        <div className="fixed inset-0 bg-black/60 dark:bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-            <div className="bg-white/95 dark:bg-slate-900/50 backdrop-blur-2xl w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4 animate-in fade-in duration-200">
+            <div className="bg-[#f8f9fc] dark:bg-slate-950 w-full max-w-[85vw] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col h-[90vh] animate-in zoom-in-95 duration-200 ring-1 ring-black/5 dark:ring-white/10">
 
                 {/* HEADER */}
-                <div className="flex justify-between items-center p-6 pb-2 bg-orange-500 dark:bg-slate-800 border-b dark:border-white/5">
-                    <div>
-                        <div className="flex items-center gap-4">
-                            <h3 className="text-xl font-bold text-white">{complaint.complainer?.name}</h3>
-                            <p className="font-semibold text-white text-s font-mono mt-1 opacity-80">Phone: {complaint.complainer?.phone ?? "-"}</p>
+                <div className="px-8 py-5 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+                    <div className="flex items-center gap-5">
+                        <div className="h-14 w-14 rounded-full bg-orange-500 flex items-center justify-center text-white font-bold text-2xl shadow-lg shadow-orange-500/20">
+                            {complaint.complainer?.name?.charAt(0).toUpperCase() || "U"}
                         </div>
-                        <div className="flex items-center gap-4">
-                            <p className="text-orange-100 text-xs font-mono mt-1 opacity-80">ID: {complaint.complaintId}</p>
-                            <p className="text-orange-100 text-xs font-mono mt-1 opacity-80">Date: {new Date(complaint.createdAt).toLocaleDateString()}</p>
+                        <div>
+                            <div className="flex items-center gap-3">
+                                <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
+                                    {complaint.complainer?.name || "Unknown User"}
+                                </h2>
+                                <span className={`px-2.5 py-0.5 rounded text-[10px] uppercase font-bold tracking-wide border ${statusColors[complaint.status]}`}>
+                                    {complaint.status}
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-6 text-xs text-slate-500 font-medium mt-1.5">
+                                <span className="flex items-center gap-2">
+                                    <FileText size={14} className="text-slate-400" />
+                                    ID: <span className="text-slate-700 dark:text-slate-300">{complaint.complaintId}</span>
+                                </span>
+                                <span className="flex items-center gap-2">
+                                    <Phone size={14} className="text-slate-400" />
+                                    {complaint.complainer?.phone || "N/A"}
+                                </span>
+                                <span className="flex items-center gap-2">
+                                    <Calendar size={14} className="text-slate-400" />
+                                    {new Date(complaint.createdAt).toLocaleDateString()}
+                                </span>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                        <div className="mt-1">
+                    <div className="flex items-center gap-4">
+                        <div className="hidden sm:block">
                             <Select
                                 value={complaint.status}
                                 onValueChange={(value) => onStatusChange(value as Status)}
                             >
-                                <SelectTrigger
-                                    className="w-[140px] h-8 rounded-full border-0 text-xs font-bold focus:ring-0 bg-white text-black"
-                                >
-                                    <SelectValue />
+                                <SelectTrigger className="w-[140px] h-10 rounded-lg border-slate-200 dark:border-slate-700 text-sm font-medium focus:ring-0 bg-slate-50 dark:bg-slate-900">
+                                    <SelectValue placeholder="Status" />
                                 </SelectTrigger>
-                                <SelectContent className="bg-white dark:bg-slate-800 w-[140px] mt-[2px] border-none shadow-xl rounded-2xl overflow-hidden">
-                                    <SelectItem value="open" className="font-bold text-black focus:bg-orange-50 focus:text-black dark:focus:bg-white/10 dark:text-white dark:focus:text-white cursor-pointer rounded-lg m-1">Pending</SelectItem>
-                                    <SelectItem value="in-progress" className="font-bold text-black focus:bg-orange-50 focus:text-black dark:focus:bg-white/10 dark:text-white dark:focus:text-white cursor-pointer rounded-lg m-1">In Progress</SelectItem>
-                                    <SelectItem value="resolved" className="font-bold text-black focus:bg-orange-50 focus:text-black dark:focus:bg-white/10 dark:text-white dark:focus:text-white cursor-pointer rounded-lg m-1">Resolved</SelectItem>
-                                    <SelectItem value="closed" className="font-bold text-black focus:bg-orange-50 focus:text-black dark:focus:bg-white/10 dark:text-white dark:focus:text-white cursor-pointer rounded-lg m-1">Closed</SelectItem>
+                                <SelectContent className="rounded-xl z-[200]">
+                                    <SelectItem value="open">Pending</SelectItem>
+                                    <SelectItem value="in-progress">In Progress</SelectItem>
+                                    <SelectItem value="resolved">Resolved</SelectItem>
+                                    <SelectItem value="closed">Closed</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                         <button
-                            className="w-10 h-10 flex items-center justify-center rounded-full bg-white/20 hover:bg-white/30 text-white transition-colors"
                             onClick={onClose}
+                            className="h-8 w-8 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors"
                         >
-                            ✕
+                            <X size={24} />
                         </button>
                     </div>
                 </div>
 
-                <div className="p-8 overflow-y-auto custom-scrollbar bg-gray-50 dark:bg-slate-900/50">
-                    <div className="grid grid-cols-1 lg:grid-cols-5 gap-4">
+                {/* CONTENT AREA */}
+                <div className="flex flex-col lg:flex-row flex-1 overflow-hidden bg-[#f3f4f6] dark:bg-slate-950">
 
-                        {/* LEFT COL: DATA */}
-                        <div className="lg:col-span-3 space-y-6">
-                            {/* INFO GRID */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="bg-white dark:bg-slate-800 p-4 rounded-[20px] shadow-sm border border-orange-200 dark:border-white/5">
-                                    <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Filed By</label>
-                                    <p className="font-bold text-gray-800 dark:text-gray-100 text-sm mt-1">
-                                        {complaint.filedBy?.name ?? "-"}                      </p>
+                    {/* Left Panel: Details */}
+                    <div className="w-full lg:w-[60%] overflow-y-auto custom-scrollbar p-6 lg:p-8 space-y-6">
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Subject */}
+                            <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
+                                <div className="h-12 w-12 shrink-0 rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                                    <MessageSquare size={24} />
                                 </div>
-
-                                <div className="bg-white dark:bg-slate-800 p-4 rounded-[20px] shadow-sm border border-orange-200 dark:border-white/5">
-                                    <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Department</label>
-                                    <p className="font-bold text-gray-800 dark:text-gray-100 text-sm mt-1">
-                                        {complaint.department?.name.en ?? "-"}
-                                        <span className="opacity-50 text-[10px] ml-1">({complaint.department?.name.mr ?? ""})</span>
+                                <div className="flex flex-col">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Subject</label>
+                                    <p className="font-bold text-slate-900 dark:text-slate-200 text-sm leading-tight">
+                                        {complaint.subject || "N/A"}
+                                    </p>
+                                    <p className="text-xs text-slate-500 mt-0.5">
+                                        {complaint.subject || ""}
                                     </p>
                                 </div>
                             </div>
 
-                            <div className="flex gap-4">
-                                {/* Subject */}
-                                <div className="bg-white dark:bg-slate-800 w-1/2 p-4 rounded-[20px] shadow-sm border border-orange-200 dark:border-white/5">
-                                    <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Subject</label>
-                                    <p className="font-bold text-gray-800 dark:text-gray-100 text-sm mt-1">
-                                        {complaint.subject ?? "-"}                      </p>
+                            {/* Specification */}
+                            <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
+                                <div className="h-12 w-12 shrink-0 rounded-2xl bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                                    <FileText size={24} />
                                 </div>
+                                <div className="flex flex-col">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Specification</label>
+                                    <p className="font-bold text-slate-900 dark:text-slate-200 text-sm leading-tight">
+                                        {complaint.specification}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
 
-                                {/* specification */}
-                                <div className="bg-white dark:bg-slate-800 w-1/2 p-4 rounded-[20px] shadow-sm border border-orange-200 dark:border-white/5">
-                                    <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider">Specification</label>
-                                    <p className="font-bold text-gray-800 dark:text-gray-100 text-sm mt-1">
-                                        {complaint.specification ?? "-"}</p>
+                        {/* Discribtion */}
+                        <div className="bg-white dark:bg-slate-900 p-8 rounded-[24px] shadow-sm">
+
+
+                            {/* info icon */}
+
+                            <h5 className="text-[10px] font-bold flex items-center text-slate-400 uppercase tracking-widest mb-3">
+                                <Info size={16} className="mr-2" />  Description
+                            </h5>
+                            <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-sm">
+                                {complaint.description || "No description provided."}
+                            </p>
+                        </div>
+
+                        {/* Info Grid */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {/* Department */}
+                            <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
+                                <div className="h-12 w-12 shrink-0 rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                                    <Building size={24} />
+                                </div>
+                                <div className="flex flex-col">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Department</label>
+                                    <p className="font-bold text-slate-900 dark:text-slate-200 text-sm leading-tight">
+                                        {complaint.department?.name.en || "N/A"}
+                                    </p>
+                                    <p className="text-xs text-slate-500 mt-0.5">
+                                        {complaint.department?.name.mr || ""}
+                                    </p>
                                 </div>
                             </div>
 
-                            {/* DESCRIPTION */}
-                            <div className="bg-white dark:bg-slate-800 p-6 rounded-[25px] shadow-sm border border-orange-200 dark:border-white/5">
-                                <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider mb-2 block">Description</label>
-                                <p className="text-gray-700 dark:text-gray-200 text-sm leading-relaxed">{complaint.description}</p>
+                            {/* Filed By */}
+                            <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
+                                <div className="h-12 w-12 shrink-0 rounded-2xl bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                                    <User size={24} />
+                                </div>
+                                <div className="flex flex-col">
+                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Filed By</label>
+                                    <p className="font-bold text-slate-900 dark:text-slate-200 text-sm leading-tight">
+                                        {complaint.filedBy?.name || "System"}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Attachments */}
+                        <div className="bg-white dark:bg-slate-900 p-8 rounded-[24px] shadow-sm">
+                            <div className="flex items-center justify-between mb-6">
+                                <h5 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
+                                    <Paperclip size={14} /> Attachments
+                                </h5>
                             </div>
 
-                            {/* MEDIA */}
-                            {complaint.media && complaint.media.length > 0 && (
-                                <div className="bg-white dark:bg-slate-800 p-6 rounded-[25px] shadow-sm border border-orange-200 dark:border-white/5">
-                                    <label className="text-[10px] font-bold uppercase text-gray-400 tracking-wider mb-3 block">Attachments</label>
-                                    <div className="flex flex-wrap gap-4">
-                                        {complaint.media.map((m, i) => (
-                                            <div key={i} className="group relative bg-gray-50 dark:bg-slate-900/50 p-3 rounded-2xl border border-gray-100 dark:border-white/10 flex flex-col items-center gap-2 w-32">
-                                                <div className="h-10 w-10 bg-orange-100 dark:bg-orange-500/20 text-orange-600 dark:text-orange-400 rounded-full flex items-center justify-center font-bold text-[10px] uppercase">
-                                                    {m.type}
+                            {(() => {
+                                // Aggregate all media: Initial complaint media + Chat history media
+                                const initialMedia = complaint.media || [];
+                                const chatMedia = complaint.history?.flatMap(h => {
+                                    if (!h.media) return [];
+                                    return Array.isArray(h.media) ? h.media : [h.media];
+                                }) || [];
+
+                                const allMedia = [...initialMedia, ...chatMedia];
+
+                                return allMedia.length > 0 ? (
+                                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                        {allMedia.map((m: any, i) => {
+                                            const url = typeof m === 'string' ? m : m.url;
+                                            const type = typeof m === 'string' ? 'image' : m.type || 'file'; // Fallback type
+
+                                            return (
+                                                <div key={i} className="group relative aspect-square rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 hover:border-orange-500 dark:hover:border-orange-500 transition-all flex flex-col items-center justify-center gap-2 bg-slate-50/50 dark:bg-slate-950/50 overflow-hidden">
+
+                                                    {['image', 'jpg', 'png', 'jpeg', 'gif'].some(t => type.includes(t)) ? (
+                                                        <img src={url} alt="attachment" className="absolute inset-0 w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                                                    ) : (
+                                                        <div className="h-10 w-10 bg-slate-200 dark:bg-slate-800 rounded-lg flex items-center justify-center text-slate-500">
+                                                            <FileText size={20} />
+                                                        </div>
+                                                    )}
+
+                                                    {/* File Name Overlay (for non-images or on hover) */}
+                                                    <div className={`absolute bottom-0 left-0 right-0 p-2 bg-white/90 dark:bg-black/80 backdrop-blur-sm transition-transform ${['image', 'jpg', 'png'].some(t => type.includes(t)) ? 'translate-y-full group-hover:translate-y-0' : ''}`}>
+                                                        <p className="text-[9px] font-bold text-center truncate px-1">
+                                                            {url.split('/').pop()?.substring(0, 15)}...
+                                                        </p>
+                                                    </div>
+
+                                                    {/* Actions Overlay */}
+                                                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-3">
+                                                        <a
+                                                            href={url}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-full text-[10px] font-bold text-white uppercase tracking-wide backdrop-blur-md transition-colors"
+                                                        >
+                                                            View
+                                                        </a>
+                                                        <a
+                                                            href={url}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 rounded-full text-[10px] font-bold text-white uppercase tracking-wide shadow-lg shadow-orange-500/20 transition-colors flex items-center gap-1"
+                                                        >
+                                                            <Download size={10} /> Save
+                                                        </a>
+                                                    </div>
                                                 </div>
-                                                <a href={m.url} target="_blank" rel="noreferrer" className="text-blue-500 hover:text-blue-600 text-xs font-bold underline decoration-2 decoration-blue-200 dark:decoration-blue-800">
-                                                    Open File
-                                                </a>
-                                                {m.type === "image" && (
-                                                    <button
-                                                        onClick={() => handleDownload(m.url)}
-                                                        className="text-[10px] text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
-                                                    >
-                                                        Download
-                                                    </button>
-                                                )}
-                                            </div>
-                                        ))}
+                                            );
+                                        })}
                                     </div>
+                                ) : (
+                                    <div className="h-32 rounded-2xl border-2 border-dashed border-slate-200 dark:border-slate-800 flex items-center justify-center text-slate-400 text-xs font-medium">
+                                        No attachments found
+                                    </div>
+                                );
+                            })()}
+                        </div>
+                    </div>
+
+                    {/* Right Panel: Chat */}
+                    <div className="w-full lg:w-[40%] bg-white dark:bg-slate-900 flex flex-col z-10 border-l border-slate-100 dark:border-slate-800">
+                        {/* Chat Header */}
+                        <div className="p-6 border-b border-slate-100 dark:border-slate-800">
+                            <h3 className="font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                                <MessageSquare size={18} className="text-orange-500 fill-orange-500" />
+                                Communication Log
+                            </h3>
+                        </div>
+
+                        {/* Messages Area */}
+                        <div className="flex-1 overflow-y-auto p-6 space-y-8 bg-white dark:bg-slate-900 custom-scrollbar relative">
+                            {loadingHistory && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-white/80 dark:bg-slate-900/80 z-20">
+                                    <div className="loader"></div>
                                 </div>
                             )}
+
+                            {!loadingHistory && (!complaint.history || complaint.history.length === 0) && (
+                                <div className="flex flex-col items-center justify-center h-full text-slate-400 gap-3">
+                                    <MessageSquare size={32} className="opacity-20" />
+                                    <p className="text-sm">No communication yet.</p>
+                                </div>
+                            )}
+
+                            {Object.entries(groupedHistory || {}).map(([date, messages]: [string, any]) => (
+                                <div key={date} className="relative">
+                                    {/* Date Divider */}
+                                    <div className="flex justify-center mb-6">
+                                        <span className="bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full">
+                                            {date}
+                                        </span>
+                                    </div>
+
+                                    <div className="space-y-6">
+                                        {messages.map((m: any, i: number) => {
+                                            const isUser = m.byRole === "user";
+                                            return (
+                                                <div key={i} className={`flex flex-col mb-4 ${isUser ? "items-start" : "items-end"}`}>
+                                                    <div className={`relative px-4 py-2 rounded-2xl max-w-[80%] text-sm shadow-sm ${isUser
+                                                        ? "bg-white text-gray-800 rounded-bl-none border border-gray-200 dark:bg-slate-800 dark:text-gray-100 dark:border-slate-700"
+                                                        : "bg-orange-100 text-gray-900 rounded-br-none dark:bg-orange-600 dark:text-white"
+                                                        }`}>
+
+                                                        {m.media && (Array.isArray(m.media) ? m.media : [m.media]).map((mediaItem: any, idx: number) => (
+                                                            <div key={idx} className="mb-2 -mx-2 -mt-2 group relative">
+                                                                {typeof mediaItem === 'string' ? (
+                                                                    <div className="relative">
+                                                                        <img src={mediaItem} alt="attachment" className="rounded-lg w-full h-auto object-cover max-h-[250px]" />
+                                                                        <a href={mediaItem} download target="_blank" rel="noreferrer" className="absolute bottom-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors opacity-0 group-hover:opacity-100">
+                                                                            <Download size={14} />
+                                                                        </a>
+                                                                    </div>
+                                                                ) : mediaItem?.url ? (
+                                                                    mediaItem.type === 'image' ? (
+                                                                        <div className="relative">
+                                                                            <img src={mediaItem.url} alt="attachment" className="rounded-lg w-full h-auto object-cover max-h-[250px]" />
+                                                                            <a href={mediaItem.url} download target="_blank" rel="noreferrer" className="absolute bottom-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors opacity-0 group-hover:opacity-100">
+                                                                                <Download size={14} />
+                                                                            </a>
+                                                                        </div>
+                                                                    ) : (
+                                                                        <div className="flex items-center gap-2 mx-2 mt-2">
+                                                                            <a
+                                                                                href={mediaItem.url}
+                                                                                target="_blank"
+                                                                                rel="noreferrer"
+                                                                                className="flex-1 flex items-center gap-3 bg-black/5 dark:bg-white/10 p-3 rounded-lg hover:bg-black/10 transition-colors"
+                                                                            >
+                                                                                <div className="bg-orange-500 rounded-full p-2 text-white">
+                                                                                    <FileText size={16} />
+                                                                                </div>
+                                                                                <span className="underline text-xs font-bold truncate max-w-[170px]">View Attachment</span>
+                                                                            </a>
+                                                                            <a
+                                                                                href={mediaItem.url}
+                                                                                download
+                                                                                target="_blank"
+                                                                                rel="noreferrer"
+                                                                                className="p-3 bg-black/5 dark:bg-white/10 rounded-lg hover:bg-black/10 transition-colors text-gray-500 dark:text-gray-300"
+                                                                                title="Download"
+                                                                            >
+                                                                                <Download size={18} />
+                                                                            </a>
+                                                                        </div>
+                                                                    )
+                                                                ) : null}
+                                                            </div>
+                                                        ))}
+
+                                                        <p className="leading-relaxed whitespace-pre-wrap break-words min-w-[120px]">
+                                                            {m.message}
+                                                        </p>
+
+                                                        <div className={`flex items-center justify-end gap-1 mt-1 select-none ${isUser ? "text-gray-400 dark:text-gray-500" : "text-gray-500 dark:text-orange-100/70"}`}>
+                                                            <span className="text-[10px] font-medium">
+                                                                {new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                                                            </span>
+                                                        </div>
+
+                                                        {/* Optional Tail Effect */}
+                                                        {isUser ? (
+                                                            <svg className="absolute bottom-0 -left-2 w-4 h-4 text-white dark:text-slate-800 fill-current -z-10" viewBox="0 0 20 20">
+                                                                <path d="M20 20 L0 20 L20 0 Z" />
+                                                            </svg>
+                                                        ) : (
+                                                            <svg className="absolute bottom-0 -right-2 w-4 h-4 text-orange-100 dark:text-orange-600 fill-current -z-10" viewBox="0 0 20 20" style={{ transform: "scaleX(-1)" }}>
+                                                                <path d="M20 20 L0 20 L20 0 Z" />
+                                                            </svg>
+                                                        )}
+                                                    </div>
+                                                    <span className="text-[9px] font-bold text-gray-400 mt-1 uppercase tracking-wider px-1">
+                                                        {isUser ? "Citizen" : m.byRole}
+                                                    </span>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            ))}
+                            <div ref={chatContainerRef} />
                         </div>
 
-                        {/* RIGHT COL: CHAT */}
-                        <div className="lg:col-span-2 flex flex-col h-[500px] bg-white dark:bg-slate-800 rounded-[25px] shadow-sm border border-orange-200 dark:border-white/5 overflow-hidden">
-                            <div className="p-4 border-b dark:border-white/5 bg-gray-50/50 dark:bg-white/5">
-                                <h3 className="font-bold text-gray-800 dark:text-white">Communication Log</h3>
-                            </div>
+                        {/* Input Area */}
+                        <div className="p-6 pt-0 bg-white dark:bg-slate-900">
+                            <div className="border border-slate-200 dark:border-slate-800 rounded-3xl bg-slate-50/50 dark:bg-slate-950 p-4 focus-within:ring-2 focus-within:ring-orange-500/20 transition-shadow">
+                                <textarea
+                                    value={chatMessage}
+                                    onChange={e => setChatMessage(e.target.value)}
+                                    placeholder="Type your reply here..."
+                                    className="w-full bg-transparent border-none focus:ring-0 text-sm p-0 min-h-10 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 resize-none"
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' && !e.shiftKey) {
+                                            e.preventDefault();
+                                            handleSend();
+                                        }
+                                    }}
+                                />
 
-                            <div
-                                ref={chatContainerRef}
-                                className="flex-1 overflow-y-auto p-4 flex flex-col gap-4 bg-gray-50/30 dark:bg-transparent custom-scrollbar"
-                            >
-                                {loadingHistory && (
-                                    <div className="flex justify-center p-4"><span className="loader"></span></div>
-                                )}
-
-                                {complaint.history?.map((m, i) => (
-                                    <div key={i} className={`flex flex-col ${m.byRole === "user" ? "items-start" : "items-end"}`}>
-                                        <span className="text-[10px] font-bold uppercase opacity-60 mb-1">
-                                            {m.byRole === "user" ? "👤 Complainer" : "🛠 Admin"}
-                                        </span>
-                                        <div className={`p-2 rounded-lg max-w-xs break-words shadow-sm ${m.byRole === "user"
-                                            ? "bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100"
-                                            : "bg-orange-500 text-white"
-                                            }`}>
-                                            <div className="text-[9px] opacity-70 mb-1">{new Date(m.timestamp).toLocaleString()}</div>
-                                            <div className="text-sm">{m.message}</div>
-                                        </div>
+                                {/* File Attachment Preview */}
+                                {selectedFile && (
+                                    <div className="flex items-center gap-2 mb-2 bg-slate-100 dark:bg-slate-800 p-2 rounded-lg w-fit">
+                                        <Paperclip size={14} className="text-slate-500" />
+                                        <span className="text-xs text-slate-700 dark:text-slate-300 truncate max-w-[150px]">{selectedFile.name}</span>
+                                        <button onClick={handleRemoveFile} className="text-slate-400 hover:text-red-500">
+                                            <X size={14} />
+                                        </button>
                                     </div>
-                                ))}
-                                {!loadingHistory && complaint.history?.length === 0 && (
-                                    <div className="text-center text-gray-400 text-xs py-10">No messages yet.</div>
                                 )}
-                            </div>
 
-                            <div className="p-3 border-t dark:border-white/5 bg-white dark:bg-slate-800">
-                                <div className="flex gap-2 w-full items-center">
-                                    <input
-                                        value={chatMessage}
-                                        onChange={e => setChatMessage(e.target.value)}
-                                        placeholder="Type a reply..."
-                                        className="flex-1 min-w-0 bg-gray-100 text-black dark:bg-slate-900/50 border-transparent focus:bg-white focus:border-orange-500 dark:focus:border-orange-500 rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all dark:text-white dark:placeholder-gray-500"
-                                        onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                                    />
-                                    <Button
-                                        variant={"defaultOrange"}
-                                        size="icon"
-                                        className="h-11 w-11 shrink-0 rounded-xl bg-orange-500 hover:bg-orange-600 text-white shadow-md dark:shadow-none flex items-center justify-center"
-                                        onClick={handleSend}
-                                        disabled={!chatMessage.trim()}
-                                    >
-                                        <Send size={20} />
-                                    </Button>
+                                <div className="flex items-center justify-between mt-1">
+                                    <div className="flex gap-4 text-slate-400">
+                                        <input
+                                            type="file"
+                                            ref={fileInputRef}
+                                            className="hidden"
+                                            onChange={handleFileSelect}
+                                        />
+                                        <Paperclip
+                                            size={18}
+                                            className="cursor-pointer hover:text-orange-500 transition-colors"
+                                            onClick={() => fileInputRef.current?.click()}
+                                        />
+                                    </div>
+
+                                    <div className="flex items-center gap-4">
+                                        <Button
+                                            onClick={handleSend}
+                                            disabled={!chatMessage.trim() && !selectedFile}
+                                            className={`rounded-xl px-6 py-2 h-10 font-bold uppercase tracking-wider text-xs transition-all ${chatMessage.trim() || selectedFile
+                                                ? "bg-orange-500 hover:bg-orange-600 text-white shadow-lg shadow-orange-500/30"
+                                                : "bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed"
+                                                }`}
+                                        >
+                                            SEND <Send size={14} className="ml-2" />
+                                        </Button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
-        </div >
+        </div>
     );
 };
