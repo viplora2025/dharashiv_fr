@@ -12,6 +12,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Calendar,
+  Speaker,
+  Megaphone,
+  UserCog,
 } from "lucide-react";
 import { logout } from "@/utils/auth";
 
@@ -41,6 +44,21 @@ export default function ShivSenaSidebar({
       url: "/dashboard/complaints",
       Icon: MessageCircle,
       roles: ["superadmin", "admin"],
+    },
+    {
+      id: "anouncements",
+      title: "Announcements",
+      url: "/dashboard/anouncements",
+      Icon: Megaphone,
+      roles: ["superadmin", "admin", "staff"],
+    },
+
+    {
+      id: "dailyVisit",
+      title: "Daily Visit",
+      url: "/dashboard/dailyVisit",
+      Icon: UserCog,
+      roles: ["superadmin", "admin", "staff"],
     },
 
     // Staff can only see these

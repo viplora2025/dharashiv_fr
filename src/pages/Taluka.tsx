@@ -46,6 +46,7 @@ export default function TalukaPage() {
   const [editingVillage, setEditingVillage] = useState<Village | null>(null);
   const [villageForm, setVillageForm] = useState({ nameEn: "", nameMr: "" });
 
+
   // Marathi input
   const [showPopup, setShowPopup] = useState(false);
 
@@ -423,13 +424,13 @@ dark:bg-blue-900/60 dark:text-white
         </Table>
       </div> */}
       {/* TABLE */}
-      <div className="border rounded-2xl overflow-hidden overflow-x-auto bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
+      <div className="border rounded-2xl overflow-hidden overflow-x-auto bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5 max-w-7xl mx-auto">
         <Table>
           <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
             <TableRow className="border-none border-gray-100 dark:border-white/5">
-              <TableHead className="bg-orange-500 w-20 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Sr No</TableHead>
-              <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">English Name</TableHead>
-              <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Marathi Name</TableHead>
+              <TableHead className="bg-orange-500 w-28 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Sr No</TableHead>
+              <TableHead className="bg-orange-500 w-48 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">English Name</TableHead>
+              <TableHead className="bg-orange-500 w-48 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Marathi Name</TableHead>
 
               {view === "taluka" && (
                 <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
@@ -438,7 +439,7 @@ dark:bg-blue-900/60 dark:text-white
               )}
 
               {view === "taluka" && (
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                <TableHead className="bg-orange-500 text-white text-center w-52 dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
                   View
                 </TableHead>
               )}
