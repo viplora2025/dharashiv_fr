@@ -6,6 +6,8 @@ import { SidebarProvider } from "./components/ui/sidebar";
 import { ThemeProvider } from "./context/ThemeContext";
 // in app/layout.tsx or _app.tsx
 import 'leaflet/dist/leaflet.css';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 import AppLayout from "./components/layout/AppLayout";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -19,11 +21,12 @@ import VisitorPage from "./pages/visitor";
 import EventPage from "./pages/events";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { AuthProvider } from "@/context/AuthContext";
+import Anouncements from "./pages/Anouncements";
+import DailyVisit from "./pages/DailyVisit";
 
 export default function App() {
   return (
     <AuthProvider>
-
       <ThemeProvider>
         <SidebarProvider>
           <Routes>
@@ -41,6 +44,8 @@ export default function App() {
             >
               <Route index element={<AdminDashboard />} />
               <Route path="Complaints" element={<ComplaintForm />} />
+              <Route path="anouncements" element={<Anouncements />} />
+              <Route path="dailyVisit" element={<DailyVisit />} />
               <Route path="taluka" element={<TalukaPage />} />
               <Route path="Department" element={<DepartmentPage />} />
               <Route path="ComplaintList" element={<ComplainerPage />} />
@@ -52,9 +57,22 @@ export default function App() {
             {/* Fallback */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+
+          {/* Toast Notifications */}
+          <ToastContainer
+            position="top-right"
+            autoClose={3000}
+            hideProgressBar
+            newestOnTop
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="light"
+          />
         </SidebarProvider>
       </ThemeProvider>
     </AuthProvider>
-
   );
 }

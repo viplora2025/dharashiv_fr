@@ -5,6 +5,15 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
+  // First check for standalone token (used by most pages)
+  const standaloneToken = localStorage.getItem("token");
+
+  if (standaloneToken) {
+    config.headers.Authorization = `Bearer ${standaloneToken}`;
+    return config;
+  }
+
+  // Fallback: check for token inside admin object
   const adminData = localStorage.getItem("admin");
 
   if (adminData) {
