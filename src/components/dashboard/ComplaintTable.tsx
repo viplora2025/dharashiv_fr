@@ -125,7 +125,7 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                                                 variant="outline"
                                                 size="sm"
                                                 onClick={() => onViewComplaint?.(c._id)}
-                                                className="rounded-full border-orange-500 text-orange-500 bg-white hover:bg-orange-50 hover:text-orange-600 h-8 px-4 font-bold text-xs"
+                                                className="rounded-xl border border-orange-500 bg-white text-orange-600 hover:bg-orange-50 hover:text-orange-600 dark:bg-blue-700/60 dark:text-white dark:border-white/20 dark:hover:bg-blue-600 h-8 px-4 font-bold text-xs"
                                             >
                                                 <Eye size={14} className='mr-1' /> View
                                             </Button>

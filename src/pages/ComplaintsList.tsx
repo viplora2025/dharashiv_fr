@@ -566,12 +566,12 @@ export default function ComplainerPage() {
           <h1 className="text-2xl font-black text-black dark:text-white">Complainer Directory</h1>
           <p className="text-sm text-gray-400">Manage citizen profiles</p>
         </div>
-        <div className="flex gap-3 mt-4 md:mt-0">
-          <div className="relative">
+        <div className="flex flex-wrap items-center gap-3 mt-4 md:mt-0 w-full md:w-auto">
+          <div className="relative flex-grow md:flex-grow-0">
             <input
               type="text"
               placeholder="Search..."
-              className="h-12 pl-10 pr-4 rounded-2xl border bg-white outline-none text-black focus:border-orange-500 dark:bg-blue-900/20 dark:text-white"
+              className="h-12 w-full md:w-64 pl-10 pr-4 rounded-2xl border bg-white outline-none text-black focus:border-orange-500 dark:bg-blue-900/20 dark:text-white"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -592,7 +592,7 @@ export default function ComplainerPage() {
 
           <Button
             variant="defaultOrange"
-            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-900/60 dark:text-white"
+            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-500 dark:text-white"
             onClick={() => setActiveSearchTerm(searchTerm)}
           >
             <span className="font-bold ">
@@ -607,7 +607,7 @@ export default function ComplainerPage() {
               setVillages([]);
               setShowModal(true);
             }}
-            className="rounded-2xl h-12 bg-orange-500 hover:bg-orange-600 font-bold"
+            className="rounded-2xl h-12 bg-orange-500 hover:bg-orange-600 font-bold dark:bg-blue-600 dark:hover:bg-blue-500"
           >
             <Plus size={20} className="mr-1" /> Add New
           </Button>
@@ -650,7 +650,7 @@ export default function ComplainerPage() {
                       variant="outline"
                       size="sm"
                       onClick={() => loadComplaintDetails(item._id)}
-                      className="rounded-xl border-orange-500 text-orange-600 hover:bg-orange-50"
+                      className="rounded-xl border border-orange-100 bg-white text-orange-600 hover:bg-orange-50 hover:text-orange-600 dark:bg-blue-700/60 dark:text-white dark:border-white/20 dark:hover:bg-blue-600 h-8 px-4 font-bold text-xs"
                     >
                       <Eye size={16} className="mr-1" /> View
                     </Button>
@@ -782,7 +782,7 @@ export default function ComplainerPage() {
       {/* CREATE/EDIT MODAL - [Unchanged Code for your existing Modal] */}
       {showModal && (
         <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm flex justify-center items-center z-50 p-4 animate-in fade-in duration-200">
-          <div className="bg-white/95 dark:bg-slate-900/60 backdrop-blur-2xl p-8 rounded-[35px] w-full max-w-md relative shadow-2xl border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200">
+          <div className="bg-white/95 dark:bg-slate-900/60 backdrop-blur-2xl p-8 rounded-[35px] w-full max-w-md relative shadow-2xl border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center mb-6">
               <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">{editingId ? "Edit" : "New"} Complainer</h2>
               <button onClick={() => setShowModal(false)} className="p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"><X size={20} className="text-gray-400 dark:text-gray-300" /></button>
@@ -829,7 +829,7 @@ export default function ComplainerPage() {
               </div>
               <Button
                 variant="defaultOrange"
-                className="w-full bg-orange-500 hover:bg-orange-600 h-14 rounded-[20px] font-black text-white shadow-lg shadow-orange-500/20"
+                className="w-full bg-orange-500 hover:bg-orange-600 h-14 rounded-[20px] font-black text-white shadow-lg shadow-orange-500/20 dark:bg-blue-600 dark:hover:bg-blue-500 dark:shadow-none"
                 onClick={handleSubmit}
               >
                 {editingId ? "Update" : "Create"}
