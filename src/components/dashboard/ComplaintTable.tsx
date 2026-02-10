@@ -68,25 +68,25 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                     <Table className="w-full min-w-[1000px]">
                         <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
                             <TableRow className="text-white hover:bg-transparent">
-                                <TableHead className="w-[80px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-l border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="w-[80px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-l border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase">
                                     Sr No
                                 </TableHead>
-                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase">
                                     Name
                                 </TableHead>
-                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase">
                                     Address
                                 </TableHead>
-                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase">
                                     Phone
                                 </TableHead>
-                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase">
                                     Complaint
                                 </TableHead>
-                                <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase">
                                     Date
                                 </TableHead>
-                                <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase text-center">
                                     Action
                                 </TableHead>
                             </TableRow>
@@ -101,10 +101,10 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                                         <TableCell className="font-bold text-gray-600 dark:text-gray-300 px-6 py-4 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                                             {(currentPage - 1) * 10 + index + 1}
                                         </TableCell>
-                                        <TableCell className="font-bold text-gray-700 dark:text-gray-200 px-6 py-4 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
+                                        <TableCell className="font-bold text-gray-700 dark:text-gray-200 px-6 py-4 border-r border-gray-100 dark:border-white/5 min-w-[150px]">
                                             {c.complainer?.name || "-"}
                                         </TableCell>
-                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
+                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5 min-w-[200px]">
                                             {c.complainer
                                                 ? `${c.complainer.village?.name?.en || ""} ${c.complainer.taluka?.name?.en ? `, ${c.complainer.taluka?.name?.en}` : ""}`
                                                 : "-"}
@@ -113,7 +113,7 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                                             {c.complainer?.phone || "-"}
                                         </TableCell>
                                         <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5">
-                                            <div className="line-clamp-1" title={c.subject}>
+                                            <div title={c.subject} className="min-w-[200px]">
                                                 {c.subject}
                                             </div>
                                         </TableCell>

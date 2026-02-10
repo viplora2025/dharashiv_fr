@@ -44,7 +44,7 @@ export default function App() {
             >
               <Route index element={<AdminDashboard />} />
               <Route path="Complaints" element={<ComplaintForm />} />
-              <Route path="anouncements" element={<Anouncements />} />
+              <Route path="announcements" element={<Anouncements />} />
               <Route path="dailyVisit" element={<DailyVisit />} />
               <Route path="taluka" element={<TalukaPage />} />
               <Route path="Department" element={<DepartmentPage />} />
