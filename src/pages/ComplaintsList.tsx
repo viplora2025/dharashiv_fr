@@ -592,7 +592,7 @@ export default function ComplainerPage() {
 
           <Button
             variant="defaultOrange"
-            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-500 dark:text-white"
+            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-900/60 dark:hover:bg-blue-900/50 dark:text-white"
             onClick={() => setActiveSearchTerm(searchTerm)}
           >
             <span className="font-bold ">
@@ -607,7 +607,7 @@ export default function ComplainerPage() {
               setVillages([]);
               setShowModal(true);
             }}
-            className="rounded-2xl h-12 bg-orange-500 hover:bg-orange-600 font-bold dark:bg-blue-600 dark:hover:bg-blue-500"
+            className="rounded-2xl h-12 bg-orange-500 hover:bg-orange-600 font-bold dark:bg-blue-900/60 dark:hover:bg-blue-900/50"
           >
             <Plus size={20} className="mr-1" /> Add New
           </Button>
@@ -619,12 +619,12 @@ export default function ComplainerPage() {
         <Table className="min-w-[1000px]">
           <TableHeader className="bg-orange-400 sticky top-0 z-10 bg-orange-500 dark:bg-gray-800">
             <TableRow className="border-none">
-              <TableHead className="bg-orange-500 w-36 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">ID</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Name</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Phone</TableHead>
-              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 text-nowrap border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Location</TableHead>
+              <TableHead className="bg-orange-500 w-36 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap text-center">ID</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap text-center">Name</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap text-center">Phone</TableHead>
+              <TableHead className="bg-orange-500 dark:bg-slate-800 px-6 text-nowrap border-r border-gray-100 dark:border-white/5 whitespace-nowrap text-center">Location</TableHead>
               <TableHead className="bg-orange-500 dark:bg-slate-800 px-4 text-center w-32 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">View</TableHead>
-              <TableHead className="bg-orange-500 w-36 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">Actions</TableHead>
+              <TableHead className="bg-orange-500 w-36 dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap text-center">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -638,10 +638,10 @@ export default function ComplainerPage() {
                   <TableCell className="px-6 text-gray-700 dark:text-gray-300 font-medium border-r border-gray-100 dark:border-white/5 whitespace-nowrap">{item.phone}</TableCell>
                   <TableCell className="px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                     <div className="flex items-center gap-2">
-                      <MapPin size={14} className="text-orange-400" />
-                      <div className="flex flex-col text-xs">
-                        <span className="font-bold">{item.taluka?.name?.en}</span>
-                        <span className="text-orange-500 uppercase">{item.village?.name?.en}</span>
+                      <MapPin size={14} className="text-orange-400 shrink-0" />
+                      <div className="flex flex-col">
+                        <span className="font-bold text-gray-700 dark:text-gray-200 text-xs">{item.taluka?.name?.en}</span>
+                        <span className="text-orange-500 font-bold uppercase text-[10px]">{item.village?.name?.en}</span>
                       </div>
                     </div>
                   </TableCell>
@@ -657,10 +657,10 @@ export default function ComplainerPage() {
                   </TableCell>
                   <TableCell className="text-center px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                     <div className="flex justify-center gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => openEditModal(item)} className="text-orange-500 hover:bg-orange-50 rounded-full">
+                      <Button variant="ghost" size="icon" onClick={() => openEditModal(item)} className="text-blue-400 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-full transition-colors">
                         <Edit2 size={16} />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => deleteItem(item._id)} className="text-red-500 hover:bg-red-50">
+                      <Button variant="ghost" size="icon" onClick={() => deleteItem(item._id)} className="text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 rounded-full transition-colors">
                         <Trash2 size={16} />
                       </Button>
                     </div>
@@ -779,60 +779,90 @@ export default function ComplainerPage() {
         />
       )}
 
-      {/* CREATE/EDIT MODAL - [Unchanged Code for your existing Modal] */}
+      {/* CREATE/EDIT MODAL */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-sm flex justify-center items-center z-50 p-4 animate-in fade-in duration-200">
-          <div className="bg-white/95 dark:bg-slate-900/60 backdrop-blur-2xl p-8 rounded-[35px] w-full max-w-md relative shadow-2xl border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-3xl font-black text-gray-900 dark:text-white tracking-tight">{editingId ? "Edit" : "New"} Complainer</h2>
-              <button onClick={() => setShowModal(false)} className="p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"><X size={20} className="text-gray-400 dark:text-gray-300" /></button>
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden relative border-[10px] border-white dark:border-gray-700 animate-in zoom-in-95 duration-200">
+            <button
+              className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-gray-700 rounded-full text-slate-500 dark:text-gray-300 hover:text-red-500 z-10"
+              onClick={() => setShowModal(false)}
+            >
+              <X size={18} />
+            </button>
+
+            <div className="p-8 pb-0">
+              <h2 className="text-2xl font-black italic uppercase tracking-tighter text-black dark:text-white">
+                {editingId ? "Update Complainer" : "New Complainer"}
+              </h2>
+              <p className="text-[10px] font-bold tracking-widest mt-1 uppercase text-slate-400 dark:text-gray-500">
+                {editingId ? "Edit complainer details" : "Register a new complainer"}
+              </p>
             </div>
-            <div className="space-y-4">
-              <input
-                className="w-full bg-gray-50 dark:bg-slate-800/50 rounded-2xl h-14 px-5 outline-none focus:ring-2 ring-orange-500 text-gray-900 dark:text-white dark:placeholder-gray-500 font-bold placeholder:font-normal"
-                placeholder="Full Name"
-                value={form.name}
-                onChange={(e) => setForm({ ...form, name: e.target.value })}
-              />
-              <input
-                className="w-full bg-gray-50 dark:bg-slate-800/50 rounded-2xl h-14 px-5 outline-none focus:ring-2 ring-orange-500 text-gray-900 dark:text-white dark:placeholder-gray-500 font-bold placeholder:font-normal"
-                placeholder="Phone Number"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              />
-              <div className="grid grid-cols-2 gap-4">
-                <select
-                  className="w-full bg-white dark:bg-slate-800/50 rounded-2xl h-14 px-4 text-sm font-bold text-gray-700 dark:text-white outline-none focus:ring-2 ring-orange-500 cursor-pointer"
-                  value={form.taluka}
-                  onChange={(e) => {
-                    const id = e.target.value;
-                    setForm({ ...form, taluka: id, village: "" });
-                    fetchVillages(id);
-                  }}
-                >
-                  <option value="" className="bg-white dark:bg-slate-800">Select Taluka</option>
-                  {talukas.map((t) => (
-                    <option key={t._id} value={t._id} className="bg-white dark:bg-slate-800">{t.name.en}</option>
-                  ))}
-                </select>
-                <select
-                  className="w-full bg-white dark:bg-slate-800/50 rounded-2xl h-14 px-4 text-sm font-bold text-gray-700 dark:text-white outline-none focus:ring-2 ring-orange-500 disabled:opacity-50 cursor-pointer"
-                  value={form.village}
-                  disabled={!form.taluka}
-                  onChange={(e) => setForm({ ...form, village: e.target.value })}
-                >
-                  <option value="" className="bg-white dark:bg-slate-800">Select Village</option>
-                  {villages.map((v) => (
-                    <option key={v._id} value={v._id}>{v.name.en}</option>
-                  ))}
-                </select>
+
+            <div className="p-8 space-y-5">
+              <div className="space-y-1">
+                <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Full Name</label>
+                <input
+                  className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                  placeholder="e.g. Rahul Deshmukh"
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                />
               </div>
+
+              <div className="space-y-1">
+                <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Phone Number</label>
+                <input
+                  className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                  placeholder="e.g. 9876543210"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Taluka</label>
+                  <div className="relative">
+                    <select
+                      className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold appearance-none cursor-pointer"
+                      value={form.taluka}
+                      onChange={(e) => {
+                        const id = e.target.value;
+                        setForm((prev) => ({ ...prev, taluka: id, village: "" }));
+                        fetchVillages(id);
+                      }}
+                    >
+                      <option value="">Select Taluka</option>
+                      {talukas.map((t) => (
+                        <option key={t._id} value={t._id}>{t.name.en}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Village</label>
+                  <div className="relative">
+                    <select
+                      className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold appearance-none cursor-pointer disabled:opacity-50"
+                      value={form.village}
+                      disabled={!form.taluka}
+                      onChange={(e) => setForm({ ...form, village: e.target.value })}
+                    >
+                      <option value="">Select Village</option>
+                      {villages.map((v) => (
+                        <option key={v._id} value={v._id}>{v.name.en}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
               <Button
-                variant="defaultOrange"
-                className="w-full bg-orange-500 hover:bg-orange-600 h-14 rounded-[20px] font-black text-white shadow-lg shadow-orange-500/20 dark:bg-blue-600 dark:hover:bg-blue-500 dark:shadow-none"
+                className="w-full py-6 bg-orange-500 hover:bg-orange-600 dark:bg-blue-900/60 dark:hover:bg-blue-900/50 text-white font-black rounded-xl transition-transform active:scale-95 text-sm"
                 onClick={handleSubmit}
               >
-                {editingId ? "Update" : "Create"}
+                {editingId ? "SAVE CHANGES" : "CREATE COMPLAINER"}
               </Button>
             </div>
           </div>

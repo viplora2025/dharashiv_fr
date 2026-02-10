@@ -178,10 +178,10 @@ export default function TalukaPage() {
           <Table>
             <TableHeader>
               <TableRow className="bg-gray-50 dark:bg-gray-700">
-                <TableHead className="text-black dark:text-white">English Name</TableHead>
-                <TableHead className="text-black dark:text-white">Marathi Name</TableHead>
-                <TableHead className="text-black dark:text-white">Created</TableHead>
-                <TableHead className="text-right text-black dark:text-white">
+                <TableHead className="text-black dark:text-white text-center">English Name</TableHead>
+                <TableHead className="text-black dark:text-white text-center">Marathi Name</TableHead>
+                <TableHead className="text-black dark:text-white text-center">Created</TableHead>
+                <TableHead className="text-center text-black dark:text-white">
                   Actions
                 </TableHead>
               </TableRow>
@@ -267,9 +267,9 @@ export default function TalukaPage() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-gray-50 dark:bg-gray-700">
-                  <TableHead className="text-black dark:text-white">English Name</TableHead>
-                  <TableHead className="text-black dark:text-white">Marathi Name</TableHead>
-                  <TableHead className="text-right text-black dark:text-white">
+                  <TableHead className="text-black dark:text-white text-center">English Name</TableHead>
+                  <TableHead className="text-black dark:text-white text-center">Marathi Name</TableHead>
+                  <TableHead className="text-center text-black dark:text-white">
                     Actions
                   </TableHead>
                 </TableRow>
@@ -305,66 +305,104 @@ export default function TalukaPage() {
 
       {/* TALUKA MODAL */}
       {showTalukaModal && (
-        <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-50">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg w-full max-w-md mx-4 relative">
-            <button className="absolute top-2 right-2" onClick={() => setShowTalukaModal(false)}>
-              <X className="text-black dark:text-white" />
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden relative border-[10px] border-white dark:border-gray-700 animate-in zoom-in-95 duration-200">
+            <button
+              className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-gray-700 rounded-full text-slate-500 dark:text-gray-300 hover:text-red-500 z-10"
+              onClick={() => setShowTalukaModal(false)}
+            >
+              <X size={18} />
             </button>
 
-            <h2 className="text-xl font-bold mb-4 text-black dark:text-white">
-              {editingTaluka ? "Edit Taluka" : "Create Taluka"}
-            </h2>
+            <div className="p-8 pb-0">
+              <h2 className="text-2xl font-black italic uppercase tracking-tighter text-black dark:text-white">
+                {editingTaluka ? "Edit Taluka" : "Create Taluka"}
+              </h2>
+              <p className="text-[10px] font-bold tracking-widest mt-1 uppercase text-slate-400 dark:text-gray-500">
+                {editingTaluka ? "Update taluka details" : "Add a new taluka"}
+              </p>
+            </div>
 
-            <input
-              className="w-full border p-2 mb-2 rounded bg-white dark:bg-gray-700 text-black dark:text-white"
-              placeholder="English Name"
-              value={talukaForm.nameEn}
-              onChange={(e) => setTalukaForm({ ...talukaForm, nameEn: e.target.value })}
-            />
+            <div className="p-8 space-y-5">
+              <div className="space-y-1">
+                <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">English Name</label>
+                <input
+                  className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                  placeholder="e.g. Tuljapur"
+                  value={talukaForm.nameEn}
+                  onChange={(e) => setTalukaForm({ ...talukaForm, nameEn: e.target.value })}
+                />
+              </div>
 
-            <input
-              className="w-full border p-2 rounded bg-white dark:bg-gray-700 text-black dark:text-white"
-              placeholder="Marathi Name"
-              value={talukaForm.nameMr}
-              onChange={(e) => setTalukaForm({ ...talukaForm, nameMr: e.target.value })}
-            />
+              <div className="space-y-1">
+                <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Marathi Name</label>
+                <input
+                  className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                  placeholder="e.g. तुळजापूर"
+                  value={talukaForm.nameMr}
+                  onChange={(e) => setTalukaForm({ ...talukaForm, nameMr: e.target.value })}
+                />
+              </div>
 
-            <Button variant="defaultOrange" className="w-full mt-4" onClick={submitTaluka}>
-              Submit
-            </Button>
+              <Button
+                className="w-full py-6 bg-orange-500 hover:bg-orange-600 dark:bg-blue-900/60 dark:hover:bg-blue-900/50 text-white font-black rounded-xl transition-transform active:scale-95 text-sm"
+                onClick={submitTaluka}
+              >
+                {editingTaluka ? "SAVE CHANGES" : "CREATE TALUKA"}
+              </Button>
+            </div>
           </div>
         </div>
       )}
 
       {/* VILLAGE MODAL */}
       {showVillageModal && (
-        <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-50">
-          <div className="bg-white dark:bg-gray-800 p-6 rounded-lg w-full max-w-md mx-4 relative">
-            <button className="absolute top-2 right-2" onClick={() => setShowVillageModal(false)}>
-              <X className="text-black dark:text-white" />
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden relative border-[10px] border-white dark:border-gray-700 animate-in zoom-in-95 duration-200">
+            <button
+              className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-gray-700 rounded-full text-slate-500 dark:text-gray-300 hover:text-red-500 z-10"
+              onClick={() => setShowVillageModal(false)}
+            >
+              <X size={18} />
             </button>
 
-            <h2 className="text-xl font-bold mb-4 text-black dark:text-white">
-              {editingVillage ? "Edit Village" : "Create Village"}
-            </h2>
+            <div className="p-8 pb-0">
+              <h2 className="text-2xl font-black italic uppercase tracking-tighter text-black dark:text-white">
+                {editingVillage ? "Edit Village" : "Create Village"}
+              </h2>
+              <p className="text-[10px] font-bold tracking-widest mt-1 uppercase text-slate-400 dark:text-gray-500">
+                {editingVillage ? "Update village details" : "Add a new village"}
+              </p>
+            </div>
 
-            <input
-              className="w-full border p-2 mb-2 rounded bg-white dark:bg-gray-700 text-black dark:text-white"
-              placeholder="English Name"
-              value={villageForm.nameEn}
-              onChange={(e) => setVillageForm({ ...villageForm, nameEn: e.target.value })}
-            />
+            <div className="p-8 space-y-5">
+              <div className="space-y-1">
+                <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">English Name</label>
+                <input
+                  className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                  placeholder="e.g. Mangrul"
+                  value={villageForm.nameEn}
+                  onChange={(e) => setVillageForm({ ...villageForm, nameEn: e.target.value })}
+                />
+              </div>
 
-            <input
-              className="w-full border p-2 rounded bg-white dark:bg-gray-700 text-black dark:text-white"
-              placeholder="Marathi Name"
-              value={villageForm.nameMr}
-              onChange={(e) => setVillageForm({ ...villageForm, nameMr: e.target.value })}
-            />
+              <div className="space-y-1">
+                <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Marathi Name</label>
+                <input
+                  className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                  placeholder="e.g. मंगळूर"
+                  value={villageForm.nameMr}
+                  onChange={(e) => setVillageForm({ ...villageForm, nameMr: e.target.value })}
+                />
+              </div>
 
-            <Button variant="defaultOrange" className="w-full mt-4" onClick={submitVillage}>
-              Submit
-            </Button>
+              <Button
+                className="w-full py-6 bg-orange-500 hover:bg-orange-600 dark:bg-blue-900/60 dark:hover:bg-blue-900/50 text-white font-black rounded-xl transition-transform active:scale-95 text-sm"
+                onClick={submitVillage}
+              >
+                {editingVillage ? "SAVE CHANGES" : "CREATE VILLAGE"}
+              </Button>
+            </div>
           </div>
         </div>
       )}

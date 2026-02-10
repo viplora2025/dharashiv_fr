@@ -267,7 +267,7 @@ const AdminComplaintPanel: React.FC = () => {
             variant="outline"
             onClick={() => handlePageChange(page - 1)}
             disabled={page <= 1}
-            className="rounded-full px-6 dark:bg-slate-800 dark:text-white dark:border-slate-700"
+            className="rounded-full border-orange-600 bg-white text-orange-600 hover:bg-orange-50 hover:text-orange-700 px-6 dark:bg-slate-800 dark:text-white dark:border-slate-700"
           >
             Previous
           </Button>
@@ -278,7 +278,7 @@ const AdminComplaintPanel: React.FC = () => {
             variant="outline"
             onClick={() => handlePageChange(page + 1)}
             disabled={page >= totalPages}
-            className="rounded-full px-6 dark:bg-slate-800 dark:text-white dark:border-slate-700"
+            className="rounded-full px-6 bg-white text-orange-600 border-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:bg-slate-800 dark:text-white dark:border-slate-700"
           >
             Next
           </Button>

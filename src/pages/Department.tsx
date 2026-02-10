@@ -269,7 +269,7 @@ dark:bg-blue-900/60 dark:text-white
             />
           </div> */}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 overflow-y-auto max-h-[calc(100vh-320px)] p-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-1">
             {filteredDepartments.map((d) => (
               <div key={d.deptId} className="group bg-white dark:bg-gray-800 p-5 rounded-[25px] shadow-sm hover:shadow-md transition-all border border-transparent hover:border-orange-200 dark:hover:border-gray-600">
                 <div className="flex justify-end items-start mb-3">
@@ -339,9 +339,9 @@ dark:bg-blue-900/60 dark:text-white
             <Table>
               <TableHeader className="bg-orange-600 dark:bg-gray-700">
                 <TableRow className="hover:bg-orange-600 border-none dark:border-gray-600">
-                  <TableHead className="text-white dark:text-gray-200 font-bold">English Name</TableHead>
-                  <TableHead className="text-white dark:text-gray-200 font-bold">Marathi Name</TableHead>
-                  <TableHead className="text-white dark:text-gray-200 font-bold text-right">Action</TableHead>
+                  <TableHead className="text-white dark:text-gray-200 font-bold text-center">English Name</TableHead>
+                  <TableHead className="text-white dark:text-gray-200 font-bold text-center">Marathi Name</TableHead>
+                  <TableHead className="text-white dark:text-gray-200 font-bold text-center">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -414,9 +414,9 @@ dark:bg-blue-900/60 dark:text-white
             <Table>
               <TableHeader className="bg-orange-600 dark:bg-gray-700">
                 <TableRow className="hover:bg-orange-600 border-none dark:border-gray-600">
-                  <TableHead className="text-white dark:text-gray-200 uppercase text-[10px] tracking-wider">Village</TableHead>
-                  <TableHead className="text-white dark:text-gray-200 uppercase text-[10px] tracking-wider">Priority</TableHead>
-                  <TableHead className="text-white dark:text-gray-200 uppercase text-[10px] tracking-wider text-right">Actions</TableHead>
+                  <TableHead className="text-white dark:text-gray-200 uppercase text-[10px] tracking-wider text-center">Village</TableHead>
+                  <TableHead className="text-white dark:text-gray-200 uppercase text-[10px] tracking-wider text-center">Priority</TableHead>
+                  <TableHead className="text-white dark:text-gray-200 uppercase text-[10px] tracking-wider text-center">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -452,21 +452,28 @@ dark:bg-blue-900/60 dark:text-white
 
       {/* ================= MODALS ================= */}
       {(showDeptModal || showSubModal) && (
-        <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md flex justify-center items-center z-50 p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-[35px] w-full max-w-md relative shadow-2xl border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200">
-            <button className="absolute top-6 right-6 p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden relative border-[10px] border-white dark:border-gray-700 animate-in zoom-in-95 duration-200">
+            <button
+              className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-gray-700 rounded-full text-slate-500 dark:text-gray-300 hover:text-red-500 z-10"
               onClick={() => { setShowDeptModal(false); setShowSubModal(false); setEditingDept(null); setEditingSub(null); }}>
-              <X size={20} className="text-gray-400 dark:text-gray-300" />
+              <X size={18} />
             </button>
 
-            <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-6">
-              {showDeptModal ? (editingDept ? "Edit Department" : "New Department") : (editingSub ? "Edit Sub-Dept" : "New Sub-Dept")}
-            </h2>
+            <div className="p-8 pb-0">
+              <h2 className="text-2xl font-black italic uppercase tracking-tighter text-black dark:text-white">
+                {showDeptModal ? (editingDept ? "Edit Department" : "New Department") : (editingSub ? "Edit Sub-Dept" : "New Sub-Dept")}
+              </h2>
+              <p className="text-[10px] font-bold tracking-widest mt-1 uppercase text-slate-400 dark:text-gray-500">
+                {showDeptModal ? "Manage Department Details" : "Manage Sub-Department Details"}
+              </p>
+            </div>
 
-            <div className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase ml-1">English Name</label>
-                <input className="w-full bg-gray-50 dark:bg-slate-800/50 border-transparent focus:bg-white dark:focus:bg-slate-800/80 focus:ring-2 focus:ring-orange-500 rounded-xl p-3 text-sm transition-all text-gray-900 dark:text-white dark:placeholder-gray-600"
+            <div className="p-8 space-y-5">
+              <div className="space-y-1">
+                <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">English Name</label>
+                <input
+                  className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
                   placeholder="e.g. Health Department"
                   value={showDeptModal ? deptForm.nameEn : subForm.nameEn}
                   onChange={(e) => {
@@ -485,9 +492,10 @@ dark:bg-blue-900/60 dark:text-white
                 />
               </div>
 
-              <div>
-                <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase ml-1">Marathi Name</label>
-                <input className="w-full bg-gray-50 dark:bg-slate-800/50 border-transparent focus:bg-white dark:focus:bg-slate-800/80 focus:ring-2 focus:ring-orange-500 rounded-xl p-3 text-sm transition-all text-gray-900 dark:text-white dark:placeholder-gray-600"
+              <div className="space-y-1">
+                <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Marathi Name</label>
+                <input
+                  className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
                   placeholder="मराठी नाव"
                   value={showDeptModal ? deptForm.nameMr : subForm.nameMr}
                   onChange={(e) => showDeptModal ? setDeptForm({ ...deptForm, nameMr: e.target.value }) : setSubForm({ ...subForm, nameMr: e.target.value })}
@@ -495,9 +503,10 @@ dark:bg-blue-900/60 dark:text-white
               </div>
 
               {showDeptModal && (
-                <div>
-                  <label className="text-xs font-bold text-gray-500 dark:text-gray-400 uppercase ml-1">Description</label>
-                  <textarea className="w-full bg-gray-50 dark:bg-slate-800/50 border-transparent focus:bg-white dark:focus:bg-slate-800/80 focus:ring-2 focus:ring-orange-500 rounded-xl p-3 text-sm transition-all h-24 text-gray-900 dark:text-white dark:placeholder-gray-600"
+                <div className="space-y-1">
+                  <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Description</label>
+                  <textarea
+                    className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none font-medium text-sm italic h-24 resize-none"
                     placeholder="Details about this department..."
                     value={deptForm.description}
                     onChange={(e) => setDeptForm({ ...deptForm, description: e.target.value })}
@@ -505,9 +514,10 @@ dark:bg-blue-900/60 dark:text-white
                 </div>
               )}
 
-              <Button variant="defaultOrange" className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-[20px] py-6 text-lg font-black mt-4 shadow-lg shadow-orange-500/20"
+              <Button
+                className="w-full py-6 bg-orange-500 hover:bg-orange-600 dark:bg-blue-900/60 dark:hover:bg-blue-900/50 text-white font-black rounded-xl transition-transform active:scale-95 text-sm"
                 onClick={showDeptModal ? submitDepartment : submitSubDepartment}>
-                Save Changes
+                SAVE CHANGES
               </Button>
             </div>
           </div>
