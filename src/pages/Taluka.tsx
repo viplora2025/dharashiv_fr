@@ -432,11 +432,7 @@ dark:bg-blue-900/60 dark:text-white
               <TableHead className="bg-orange-500 w-48 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">English Name</TableHead>
               <TableHead className="bg-orange-500 w-48 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Marathi Name</TableHead>
 
-              {view === "taluka" && (
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
-                  Created Date
-                </TableHead>
-              )}
+
 
               {view === "taluka" && (
                 <TableHead className="bg-orange-500 text-white text-center w-52 dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
@@ -480,14 +476,6 @@ dark:bg-blue-900/60 dark:text-white
                     <TableCell className="font-medium text-black dark:text-gray-100 px-6 border-gray-100 dark:border-white/5">
                       {item.name.mr}
                     </TableCell>
-
-                    {view === "taluka" && (
-                      <TableCell className="text-black text-xs font-medium dark:text-gray-100 px-6 border-gray-100 dark:border-white/5">
-                        {(item as Taluka).createdAt
-                          ? new Date((item as Taluka).createdAt!).toLocaleDateString()
-                          : "-"}
-                      </TableCell>
-                    )}
 
                     {view === "taluka" && (
                       <TableCell className="text-center px-6 whitespace-nowrap border-gray-100 dark:border-white/5">

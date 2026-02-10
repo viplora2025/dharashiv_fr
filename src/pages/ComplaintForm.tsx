@@ -22,6 +22,9 @@ const AdminComplaintPanel: React.FC = () => {
   const [statusFilter, setStatusFilter] = useState("");
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(false);
 
   const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
   const config = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
@@ -35,16 +38,34 @@ const AdminComplaintPanel: React.FC = () => {
     } catch { setTalukas([]); }
   };
 
-  const fetchComplaints = async (talukaId?: string, status?: string) => {
+  const fetchComplaints = async (talukaId?: string, status?: string, pageNum = 1) => {
+    setLoading(true);
     try {
-      const params: Record<string, string> = {};
+      const params: Record<string, any> = { page: pageNum, limit: 12 };
       // Logic: Sending talukaId to backend for filtering
       if (talukaId) params.talukaId = talukaId;
       if (status) params.status = status;
+
       const res = await axios.get(`${API_BASE}/complaints`, { ...config, params });
+      // Depending on backend structure, data might be in res.data.data or res.data
       const list = Array.isArray(res.data?.data) ? res.data.data : Array.isArray(res.data) ? res.data : [];
       setComplaints(list);
-    } catch { setComplaints([]); }
+
+      // Handle pagination properties if returned by backend
+      // Assuming backend returns totalPages or count. If not, this might need adjustment.
+      if (res.data?.totalPages) {
+        setTotalPages(res.data.totalPages);
+      } else if (res.data?.pagination?.totalPages) {
+        setTotalPages(res.data.pagination.totalPages);
+      } else {
+        // Default if pagination info is missing
+        setTotalPages(1);
+      }
+    } catch {
+      setComplaints([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const loadComplaintDetails = async (id: string) => {
@@ -75,10 +96,19 @@ const AdminComplaintPanel: React.FC = () => {
     }
   };
 
-  const sendChatMessage = async (message: string) => {
-    if (!message.trim() || !selectedComplaint) return;
+  const sendChatMessage = async (message: string, file?: File) => {
+    if ((!message.trim() && !file) || !selectedComplaint) return;
     try {
-      await axios.post(`${API_BASE}/complaints/${selectedComplaint._id}/chat`, { message }, config);
+      if (file) {
+        const formData = new FormData();
+        formData.append("message", message);
+        formData.append("media", file);
+        await axios.post(`${API_BASE}/complaints/${selectedComplaint._id}/chat`, formData, {
+          headers: { ...config?.headers, "Content-Type": "multipart/form-data" },
+        });
+      } else {
+        await axios.post(`${API_BASE}/complaints/${selectedComplaint._id}/chat`, { message }, config);
+      }
       fetchComplaintHistory(selectedComplaint._id);
     } catch { console.log("Message send failed"); }
   };
@@ -88,7 +118,7 @@ const AdminComplaintPanel: React.FC = () => {
     try {
       await axios.put(`${API_BASE}/complaints/${selectedComplaint._id}/status`, { status: newStatus }, config);
       setSelectedComplaint({ ...selectedComplaint, status: newStatus });
-      fetchComplaints(selectedTaluka, statusFilter);
+      fetchComplaints(selectedTaluka, statusFilter, page);
     } catch { console.log("Status update failed"); }
   };
 
@@ -98,8 +128,27 @@ const AdminComplaintPanel: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    fetchComplaints(selectedTaluka, statusFilter);
+    // When filters change, reset to page 1
+    if (page !== 1) {
+      setPage(1);
+    } else {
+      fetchComplaints(selectedTaluka, statusFilter, 1);
+    }
+    // Note: We need to trigger fetch when filters change. 
+    // The previous implementation had this in dependency array, but we also want page dependency.
+    // However, if we change filters, we want page to reset.
   }, [selectedTaluka, statusFilter]);
+
+  useEffect(() => {
+    fetchComplaints(selectedTaluka, statusFilter, page);
+  }, [page]);
+
+  // Pagination handler
+  const handlePageChange = (newPage: number) => {
+    if (newPage >= 1 && newPage <= totalPages) {
+      setPage(newPage);
+    }
+  };
 
   const statusColors: Record<string, string> = {
     open: "bg-amber-100 text-amber-800 border-amber-300 dark:bg-amber-900/40 dark:text-amber-300 dark:border-amber-700",
@@ -113,9 +162,9 @@ const AdminComplaintPanel: React.FC = () => {
 
       {/* FILTER CARD */}
       <div className="p-4 md:p-6 rounded-[25px] border shadow-sm bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.2)]">
-        <h2 className="text-2xl font-black mb-4 text-gray-900 dark:text-white tracking-tight">Admin Complaint Management</h2>
+        <h2 className="text-2xl font-black mb-4 text-gray-900 dark:text-white tracking-tight">Superadmin</h2>
         <div className="flex flex-wrap gap-4">
-          {/* <select
+          <select
             value={selectedTaluka}
             onChange={(e) => setSelectedTaluka(e.target.value)}
             className="h-12 border-2 border-transparent bg-gray-50 dark:bg-slate-800/50 rounded-2xl px-4 text-sm font-bold text-gray-700 dark:text-white focus:border-orange-500 outline-none transition-all cursor-pointer"
@@ -124,7 +173,7 @@ const AdminComplaintPanel: React.FC = () => {
             {talukas.map((t) => (
               <option key={t._id} value={t._id} className="dark:bg-slate-800 bg-white">{t.name.en} {t.name.mr && `/ ${t.name.mr}`}</option>
             ))}
-          </select> */}
+          </select>
 
           <select
             value={statusFilter}
@@ -140,11 +189,11 @@ const AdminComplaintPanel: React.FC = () => {
 
           <Button
             variant={"defaultOrange"}
-            className="ml-auto bg-orange-500 hover:bg-orange-600 text-white rounded-[20px] h-12 px-6 font-bold shadow-lg shadow-orange-500/20"
+            className="ml-auto bg-orange-500 hover:bg-orange-600 dark:bg-slate-800 dark:hover:bg-slate-700 text-white rounded-[20px] h-12 px-6 font-bold shadow-lg shadow-orange-500/20 dark:shadow-none transition-colors"
             onClick={() => {
               setSelectedTaluka("");
               setStatusFilter("");
-              fetchComplaints("", "");
+              setPage(1);
             }}
           >
             Show All Complaints
@@ -154,50 +203,87 @@ const AdminComplaintPanel: React.FC = () => {
 
       {/* COMPLAINT CARDS */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-        {complaints.map((c) => (
-          <div
-            key={c._id}
-            className="bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl p-4 rounded-[25px] shadow-sm hover:shadow-xl cursor-pointer transition-all duration-300 border border-transparent hover:border-orange-500/30 dark:border-white/10 dark:hover:border-orange-500/50 group"
-            onClick={() => loadComplaintDetails(c._id)}
-          >
-            <div className="flex justify-between items-start mb-2">
-              <h3 className="font-bold text-lg text-gray-900 dark:text-gray-100 mb-1 leading-snug group-hover:text-orange-500 transition-colors line-clamp-2">{c.subject}</h3>
-
-              <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border whitespace-nowrap shrink-0 ${statusColors[c.status]}`}>
-                {c.status}
-              </span>
-            </div>
-
-
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-3">
-              <span className="opacity-70">by</span>
-              <span className="text-gray-900 dark:text-gray-200 font-bold">{c.complainer?.name || "Anonymous"}</span>
-            </p>
-
-            {/* date */}
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-3">
-              <span className="opacity-70">Date:</span>
-              <span className="text-gray-900 dark:text-gray-200 font-bold">{new Date(c.createdAt).toLocaleDateString()}</span>
-            </p>
-
-            {/* Address */}
-            <p className="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-3">
-              <span className="opacity-70">Address:</span>
-              {/* map village + taluka */}
-              <span className="text-gray-900 dark:text-gray-200 font-bold">
-                {(() => {
-                  const village = c.complainer?.village?.name?.en || c.village?.name?.en;
-                  const taluka = c.complainer?.taluka?.name?.en || c.taluka?.name?.en;
-                  if (village && taluka) return `${village}, ${taluka}`;
-                  if (village) return village;
-                  if (taluka) return taluka;
-                  return "Not Mentioned";
-                })()}
-              </span>
-            </p>
+        {loading && complaints.length === 0 ? (
+          <div className="col-span-full flex justify-center py-20">
+            <div className="loader"></div>
           </div>
-        ))}
+        ) : complaints.length > 0 ? (
+          complaints.map((c) => (
+            <div
+              key={c._id}
+              className="bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl p-4 rounded-[25px] shadow-sm hover:shadow-xl cursor-pointer transition-all duration-300 border border-transparent hover:border-orange-500/30 dark:border-white/10 dark:hover:border-orange-500/50 group"
+              onClick={() => loadComplaintDetails(c._id)}
+            >
+              <div className="flex justify-between items-start mb-2">
+                <h3 className="font-bold text-lg text-gray-900 dark:text-gray-100 mb-1 leading-snug group-hover:text-orange-500 transition-colors line-clamp-2">{c.subject}</h3>
+
+                <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider border whitespace-nowrap shrink-0 ${statusColors[c.status]}`}>
+                  {c.status}
+                </span>
+              </div>
+
+
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-3">
+                <span className="opacity-70">by</span>
+                <span className="text-gray-900 dark:text-gray-200 font-bold">{c.complainer?.name || "Anonymous"}</span>
+              </p>
+
+              {/* date */}
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-3">
+                <span className="opacity-70">Date:</span>
+                <span className="text-gray-900 dark:text-gray-200 font-bold">{new Date(c.createdAt).toLocaleDateString()}</span>
+              </p>
+
+              {/* Address */}
+              <p className="text-xs font-medium text-gray-500 dark:text-gray-400 flex items-center gap-1 mt-3">
+                <span className="opacity-70">Address:</span>
+                {/* map village + taluka */}
+                <span className="text-gray-900 dark:text-gray-200 font-bold">
+                  {(() => {
+                    const village = c.complainer?.village?.name?.en || c.village?.name?.en;
+                    const taluka = c.complainer?.taluka?.name?.en || c.taluka?.name?.en;
+                    if (village && taluka) return `${village}, ${taluka}`;
+                    if (village) return village;
+                    if (taluka) return taluka;
+                    return "Not Mentioned";
+                  })()}
+                </span>
+              </p>
+            </div>
+          ))
+        ) : (
+          !loading && (
+            <div className="col-span-full text-center py-20 text-gray-400">
+              No complaints found.
+            </div>
+          )
+        )}
       </div>
+
+      {/* PAGINATION CONTROLS */}
+      {!loading && complaints.length > 0 && (
+        <div className="flex justify-center items-center gap-4 mt-4 pb-8">
+          <Button
+            variant="outline"
+            onClick={() => handlePageChange(page - 1)}
+            disabled={page <= 1}
+            className="rounded-full px-6 dark:bg-slate-800 dark:text-white dark:border-slate-700"
+          >
+            Previous
+          </Button>
+          <span className="text-sm font-bold text-gray-600 dark:text-gray-300">
+            Page {page} of {totalPages}
+          </span>
+          <Button
+            variant="outline"
+            onClick={() => handlePageChange(page + 1)}
+            disabled={page >= totalPages}
+            className="rounded-full px-6 dark:bg-slate-800 dark:text-white dark:border-slate-700"
+          >
+            Next
+          </Button>
+        </div>
+      )}
 
       {/* MODAL */}
       {selectedComplaint && (

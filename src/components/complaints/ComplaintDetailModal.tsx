@@ -260,9 +260,6 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                     <p className="font-bold text-slate-900 dark:text-slate-200 text-sm leading-tight">
                                         {complaint.subject || "N/A"}
                                     </p>
-                                    <p className="text-xs text-slate-500 mt-0.5">
-                                        {complaint.subject || ""}
-                                    </p>
                                 </div>
                             </div>
 

@@ -328,15 +328,15 @@ const DailyVisit = () => {
 
             {/* ================= TABLE ================= */}
             <div className="border rounded-2xl overflow-hidden overflow-x-auto bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
-                <Table>
+                <Table className="w-full table-auto">
                     <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
                         <TableRow className="border-none border-gray-100 dark:border-white/5">
                             <TableHead className="bg-orange-500 w-20 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Sr No</TableHead>
-                            <TableHead className="bg-orange-500 w-48 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Name</TableHead>
-                            <TableHead className="bg-orange-500 w-36 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Phone</TableHead>
-                            <TableHead className="bg-orange-500 w-48 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Address</TableHead>
-                            <TableHead className="bg-orange-500 w-56 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Reason</TableHead>
-                            <TableHead className="bg-orange-500 w-36 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Visit Time</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[200px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Name</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[140px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Phone</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[150px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Address</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[200px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Reason</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[140px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Visit Time</TableHead>
                             <TableHead className="bg-orange-500 w-32 text-white dark:bg-slate-800 px-4 text-center border-r border-white/20 last:border-r-0">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -344,7 +344,7 @@ const DailyVisit = () => {
                     <TableBody>
                         {loading ? (
                             <TableRow>
-                                <TableCell colSpan={8} className="text-center py-20 text-orange-500 font-bold animate-pulse dark:text-white border-gray-100 dark:border-white/5">
+                                <TableCell colSpan={7} className="text-center py-20 text-orange-500 font-bold animate-pulse dark:text-white border-gray-100 dark:border-white/5">
                                     Loading data...
                                 </TableCell>
                             </TableRow>
@@ -418,7 +418,7 @@ const DailyVisit = () => {
                             ))
                         ) : (
                             <TableRow>
-                                <TableCell colSpan={8} className="text-center py-12 border-gray-100 dark:border-white/5">
+                                <TableCell colSpan={7} className="text-center py-12 border-gray-100 dark:border-white/5">
                                     <div className="flex flex-col items-center gap-3">
                                         <div className="bg-gray-100 dark:bg-slate-800 p-4 rounded-full">
                                             <Users className="h-8 w-8 text-gray-400" />
@@ -525,7 +525,7 @@ const DailyVisit = () => {
 
                             <Button
                                 variant="defaultOrange"
-                                className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-8 transition-all active:scale-95"
+                                className="w-full bg-orange-500 dark:bg-blue-900/60 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-8 transition-all active:scale-95"
                                 onClick={handleSubmit}
                                 disabled={isSubmitting}
                             >

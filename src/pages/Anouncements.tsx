@@ -582,7 +582,7 @@ const Anouncements = () => {
 
                             <Button
                                 variant="defaultOrange"
-                                className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-8 transition-all active:scale-95"
+                                className="w-full bg-orange-500 dark:bg-blue-900/60 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-8 transition-all active:scale-95"
                                 onClick={handleSubmit}
                                 disabled={isSubmitting}
                             >
