@@ -238,7 +238,7 @@ const DailyVisit = () => {
                 </div>
 
                 {/* Controls */}
-                <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <div className="flex flex-wrap justify-end items-center gap-2 w-full md:w-auto">
                     {/* Date Navigation */}
                     <div className="flex items-center gap-1 bg-gray-100 dark:bg-blue-900/60 rounded-2xl p-1">
                         <button

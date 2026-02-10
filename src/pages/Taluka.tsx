@@ -250,7 +250,7 @@ export default function TalukaPage() {
           {view === "village" && (
             <Button
               variant="ghost"
-              className="text-orange-600 hover:bg-orange-50 dark:text-white dark:hover:bg-gray-700 rounded-full font-bold"
+              className="text-orange-600 hover:bg-orange-50 dark:text-gray-300 dark:hover:bg-gray-700 rounded-full font-bold"
               onClick={() => {
                 setView("taluka");
                 setSelectedTaluka(null);
@@ -314,7 +314,7 @@ dark:bg-blue-900/60 dark:text-white
 
           <Button
             variant="defaultOrange"
-            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-900/60 dark:text-white"
+            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-500 dark:text-white"
             onClick={() => setActiveSearchTerm(searchTerm)}
           >
             <span className="font-bold ">
@@ -324,14 +324,7 @@ dark:bg-blue-900/60 dark:text-white
 
           <Button
             variant="defaultOrange"
-            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold
-
-  bg-orange-400 hover:bg-orange-400 text-white
-    active:scale-95
-
-  /* DARK */
-  dark:bg-blue-900/60 dark:text-white 
-"
+            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-500 dark:text-white"
             onClick={() => (view === "taluka" ? openTalukaModal() : openVillageModal())}
           >
             <Plus size={20} />{" "}
@@ -629,7 +622,7 @@ dark:bg-blue-900/60 dark:text-white
 
               <Button
                 variant="defaultOrange"
-                className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-8 transition-all active:scale-95"
+                className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-8 transition-all active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-500 dark:shadow-none"
                 onClick={showTalukaModal ? submitTaluka : submitVillage}
               >
                 Save Changes

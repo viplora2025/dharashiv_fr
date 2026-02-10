@@ -240,7 +240,7 @@ dark:bg-blue-900/60 dark:text-white
               {/* search button */}
               <button
                 onClick={() => setActiveSearchTerm(searchTerm)}
-                className="rounded-xl px-6 text-white h-12 bg-orange-500 hover:bg-orange-600 font-bold"
+                className="rounded-xl px-6 dark:bg-blue-900/60 dark:text-white  text-white h-12 bg-orange-500 hover:bg-orange-600 font-bold"
               >
                 Search
               </button>

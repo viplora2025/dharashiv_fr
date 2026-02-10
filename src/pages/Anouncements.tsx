@@ -248,8 +248,23 @@ const Anouncements = () => {
                 </div>
 
                 {/* Search + Filter + Add */}
-                <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                <div className="flex flex-wrap justify-end items-center gap-2 w-full md:w-auto">
                     {/* Search Bar */}
+
+                    {/* Filter Dropdown */}
+                    <select
+                        value={filterType}
+                        onChange={(e) => setFilterType(e.target.value)}
+                        className="h-10 md:h-12 px-3 md:px-4 rounded-2xl border border-gray-300 bg-white text-gray-700 font-medium focus:border-orange-500 focus:outline-none dark:bg-blue-900/60 dark:text-white dark:border-white/10 text-sm"
+                    >
+                        <option value="all">All Types</option>
+                        {ANNOUNCEMENT_TYPES.map((type) => (
+                            <option key={type} value={type}>{type}</option>
+                        ))}
+                    </select>
+
+
+
                     <div className="relative flex-1 md:flex-none md:w-64">
                         <input
                             type="text"
@@ -279,17 +294,6 @@ const Anouncements = () => {
                         <span className="hidden md:inline">Search</span>
                     </Button>
 
-                    {/* Filter Dropdown */}
-                    <select
-                        value={filterType}
-                        onChange={(e) => setFilterType(e.target.value)}
-                        className="h-10 md:h-12 px-3 md:px-4 rounded-2xl border border-gray-300 bg-white text-gray-700 font-medium focus:border-orange-500 focus:outline-none dark:bg-blue-900/60 dark:text-white dark:border-white/10 text-sm"
-                    >
-                        <option value="all">All Types</option>
-                        {ANNOUNCEMENT_TYPES.map((type) => (
-                            <option key={type} value={type}>{type}</option>
-                        ))}
-                    </select>
 
                     {/* Add Button */}
                     {isAdmin && (
@@ -318,16 +322,16 @@ const Anouncements = () => {
 
             {/* ================= TABLE ================= */}
             <div className="border rounded-2xl overflow-hidden overflow-x-auto bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
-                <Table>
+                <Table className="w-full table-auto">
                     <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
                         <TableRow className="border-none border-gray-100 dark:border-white/5">
                             <TableHead className="bg-orange-500 w-20 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Sr No</TableHead>
-                            <TableHead className="bg-orange-500 w-64 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Title</TableHead>
-                            <TableHead className="bg-orange-500 w-36 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Type</TableHead>
-                            <TableHead className="bg-orange-500 w-36 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Date & Time</TableHead>
-                            <TableHead className="bg-orange-500 w-44 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Location</TableHead>
-                            <TableHead className="bg-orange-500 w-28 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Status</TableHead>
-                            <TableHead className="bg-orange-500 w-40 text-white dark:bg-slate-800 text-center border-r border-white/20 last:border-r-0">View</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[300px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Title</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[120px] text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Type</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[150px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Date & Time</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[200px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Location</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[130px] text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Status</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[120px] text-white dark:bg-slate-800 text-center border-r border-white/20 last:border-r-0">View</TableHead>
                             <TableHead className="bg-orange-500 w-24 text-white dark:bg-slate-800 px-4 text-center border-r border-white/20 last:border-r-0">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -396,11 +400,12 @@ const Anouncements = () => {
                                     <TableCell className="text-center whitespace-nowrap border-gray-100 dark:border-white/5">
                                         <Button
                                             variant="outline"
-                                            className="bg-white text-orange-600 border-orange-600 hover:bg-orange-50 hover:text-orange-600 rounded-xl border border-orange-100 dark:bg-blue-700/60 dark:text-white dark:border-white/20 dark:hover:bg-blue-600 flex items-center"
+                                            size="sm"
+                                            className="rounded-xl border border-orange-100 bg-white text-orange-600 hover:bg-orange-50 hover:text-orange-600 dark:bg-blue-700/60 dark:text-white dark:border-white/20 dark:hover:bg-blue-600 h-8 px-4 font-bold text-xs"
                                             onClick={() => { setSelectedAnnouncement(item); setIsViewModalOpen(true); }}
                                         >
-                                            <Eye size={14} className='mr-1' />
-                                            View Details
+                                            <Eye size={14} className='mr-2' />
+                                            View
                                         </Button>
                                     </TableCell>
 
@@ -582,7 +587,7 @@ const Anouncements = () => {
 
                             <Button
                                 variant="defaultOrange"
-                                className="w-full bg-orange-500 dark:bg-blue-900/60 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-8 transition-all active:scale-95"
+                                className="w-full bg-orange-500 dark:bg-blue-600 dark:hover:bg-blue-500 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-8 transition-all active:scale-95"
                                 onClick={handleSubmit}
                                 disabled={isSubmitting}
                             >
@@ -665,7 +670,7 @@ const Anouncements = () => {
                             {isAdmin && (
                                 <Button
                                     variant="defaultOrange"
-                                    className="flex-1 h-12 rounded-xl font-bold bg-orange-500 hover:bg-orange-600 text-white"
+                                    className="flex-1 h-12 rounded-xl font-bold bg-orange-500 hover:bg-orange-600 text-white dark:bg-blue-600 dark:hover:bg-blue-500"
                                     onClick={() => { setIsViewModalOpen(false); openModal(selectedAnnouncement); }}
                                 >
                                     <Edit2 size={16} className="mr-2" /> Edit

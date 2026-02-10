@@ -25,6 +25,15 @@ interface Event {
   status: "Announced" | "Ongoing" | "Completed" | "Cancelled";
 }
 
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
 /* ================= COMPONENT ================= */
 export default function EventPage() {
   const [events, setEvents] = useState<Event[]>([]);
@@ -140,7 +149,7 @@ export default function EventPage() {
 
       {/* ================= HEADER ================= */}
       <div
-        className="flex justify-between items-center p-6 rounded-[25px]
+        className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 p-6 rounded-[25px]
         bg-white border border-orange-50 shadow-sm
         dark:bg-slate-900/70 dark:backdrop-blur-xl dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.2)]"
       >
@@ -152,9 +161,9 @@ export default function EventPage() {
         </div>
 
         {/* ================= SEARCH + ADD ================= */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
           {/* Search Bar */}
-          <div className="relative w-64">
+          <div className="relative w-full sm:w-64">
             <input
               type="text"
               placeholder="Search events..."
@@ -184,7 +193,7 @@ export default function EventPage() {
           {/* search button */}
           <Button
             variant="defaultOrange"
-            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-900/60 dark:text-white"
+            className="rounded-[18px] px-6 h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-600 dark:hover:bg-blue-500 dark:text-white"
             onClick={() => setActiveSearchTerm(searchTerm)}
           >
             <span className="font-bold ">
@@ -196,7 +205,7 @@ export default function EventPage() {
 
           <Button
             variant="defaultOrange"
-            className="rounded-xl px-4 h-12 font-bold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:scale-[1.02] transition-all bg-orange-500 hover:bg-orange-600 text-white"
+            className="rounded-xl px-4 h-12 font-bold shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:scale-[1.02] transition-all bg-orange-500 hover:bg-orange-600 text-white dark:bg-blue-600 dark:hover:bg-blue-500 dark:shadow-none"
             onClick={() => openModal()}
           >
             <Plus size={18} className="mr-2" /> Add Event
@@ -207,108 +216,112 @@ export default function EventPage() {
 
 
       {/* ================= TABLE ================= */}
-      <div className="border border-gray-100 dark:border-white/5 rounded-2xl overflow-hidden bg-white dark:bg-slate-900/60 shadow-xl relative z-0">
-        <div className="overflow-x-auto border-gray-100 dark:border-gray-100/10">
-          <table className="w-full text-sm min-w-[1000px]">
-            <thead className="bg-orange-500 sticky top-0 z-10 dark:bg-slate-800/80 ">
-              <tr className="border-none border-gray-100 dark:border-gray-100/10">
-                {["Event Name", "Date", "Time", "Address", "Tokens", "Status", "Actions"].map((h, i, arr) => (
-                  <th key={h} className={`px-6 py-4 text-left text-white font-bold bg-orange-500 dark:bg-slate-800 border-r border-white/20 whitespace-nowrap ${i === arr.length - 1 ? "border-r-0 pr-8" : ""} ${i === 0 ? "pl-8" : ""}`}>
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
+      <div className="border rounded-2xl overflow-hidden overflow-x-auto bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
+        <Table className="w-full table-auto">
+          <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
+            <TableRow className="border-none border-gray-100 dark:border-white/5">
+              <TableHead className="bg-orange-500 min-w-[200px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Event Name</TableHead>
+              <TableHead className="bg-orange-500 min-w-[140px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Date</TableHead>
+              <TableHead className="bg-orange-500 min-w-[160px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Time</TableHead>
+              <TableHead className="bg-orange-500 min-w-[200px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Address</TableHead>
+              <TableHead className="bg-orange-500 min-w-[100px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Tokens</TableHead>
+              <TableHead className="bg-orange-500 min-w-[150px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Status</TableHead>
+              <TableHead className="bg-orange-500 w-[100px] text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
 
-            <tbody className="divide-y divide-gray-100 dark:divide-white/5">
-              {filteredEvents.map((e) => (
-                <tr
-                  key={e._id}
-                  className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100 group"
-                >
-                  <td className="px-6 py-4 font-bold text-gray-800 dark:text-gray-100 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">{e.title}</td>
-                  <td className="px-6 py-4 font-medium text-gray-600 dark:text-gray-300 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
-                    {new Date(e.eventDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                  </td>
-                  <td className="px-6 py-4 text-gray-500 dark:text-gray-400 font-medium border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
-                    {e.startTime} – {e.endTime}
-                  </td>
-                  <td className="px-6 py-4 text-gray-600 dark:text-gray-300 max-w-[200px] truncate border-r border-gray-100 dark:border-white/5">{e.address || "-"}</td>
-                  <td className="px-6 py-4 border-r border-gray-100 dark:border-white/5">
-                    <span className="bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300 px-3 py-1 rounded-full text-xs font-bold">
-                      {e.maxTokens}
-                    </span>
-                  </td>
+          <TableBody>
+            {filteredEvents.map((e) => (
+              <TableRow
+                key={e._id}
+                className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100 group"
+              >
+                <TableCell className="font-bold text-gray-800 dark:text-gray-100 border-r border-gray-100 dark:border-white/5 px-6 py-4">
+                  {e.title}
+                </TableCell>
+                <TableCell className="font-medium text-gray-600 dark:text-gray-300 border-r border-gray-100 dark:border-white/5 px-6 py-4">
+                  {new Date(e.eventDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                </TableCell>
+                <TableCell className="text-gray-500 dark:text-gray-400 font-medium border-r border-gray-100 dark:border-white/5 px-6 py-4 whitespace-nowrap">
+                  {e.startTime} – {e.endTime}
+                </TableCell>
+                <TableCell className="text-gray-600 dark:text-gray-300 border-r border-gray-100 dark:border-white/5 px-6 py-4">
+                  <div className="max-w-[200px] truncate" title={e.address || ""}>{e.address || "-"}</div>
+                </TableCell>
+                <TableCell className="border-r border-gray-100 dark:border-white/5 px-6 py-4">
+                  <span className="bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300 px-3 py-1 rounded-full text-xs font-bold">
+                    {e.maxTokens}
+                  </span>
+                </TableCell>
 
-                  {/* STATUS */}
-                  <td className="px-6 py-4 border-r border-gray-100 dark:border-white/5">
-                    <div className="relative w-fit">
-                      <select
-                        value={e.status}
-                        onChange={(ev) => updateStatus(e._id, ev.target.value as Event["status"])}
-                        className={`appearance-none pl-3 pr-8 py-1.5 rounded-full text-xs font-black uppercase tracking-wide border-2 bg-transparent cursor-pointer outline-none transition-colors
+                {/* STATUS */}
+                <TableCell className="border-r border-gray-100 dark:border-white/5 px-6 py-4">
+                  <div className="relative w-fit">
+                    <select
+                      value={e.status}
+                      onChange={(ev) => updateStatus(e._id, ev.target.value as Event["status"])}
+                      className={`appearance-none pl-3 pr-8 py-1.5 rounded-full text-xs font-black uppercase tracking-wide border-2 bg-transparent cursor-pointer outline-none transition-colors
                           ${e.status === 'Ongoing' ? 'border-green-500 text-green-600 dark:text-green-400' :
-                            e.status === 'Completed' ? 'border-blue-500 text-blue-600 dark:text-blue-400' :
-                              e.status === 'Cancelled' ? 'border-red-500 text-red-600 dark:text-red-400' :
-                                'border-orange-400 text-orange-600 dark:text-orange-400'
-                          }`}
-                      >
-                        {["Announced", "Ongoing", "Completed", "Cancelled"].map((s) => (
-                          <option key={s} value={s} className="bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
-                            {s}
-                          </option>
-                        ))}
-                      </select>
-                      <ChevronDown
-                        size={14}
-                        className={`absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none ${e.status === 'Ongoing' ? 'text-green-600 dark:text-green-400' :
-                          e.status === 'Completed' ? 'text-blue-600 dark:text-blue-400' :
-                            e.status === 'Cancelled' ? 'text-red-600 dark:text-red-400' :
-                              'text-orange-600 dark:text-orange-400'
-                          }`}
-                      />
-                    </div>
-                  </td>
+                          e.status === 'Completed' ? 'border-blue-500 text-blue-600 dark:text-blue-400' :
+                            e.status === 'Cancelled' ? 'border-red-500 text-red-600 dark:text-red-400' :
+                              'border-orange-400 text-orange-600 dark:text-orange-400'
+                        }`}
+                    >
+                      {["Announced", "Ongoing", "Completed", "Cancelled"].map((s) => (
+                        <option key={s} value={s} className="bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown
+                      size={14}
+                      className={`absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none ${e.status === 'Ongoing' ? 'text-green-600 dark:text-green-400' :
+                        e.status === 'Completed' ? 'text-blue-600 dark:text-blue-400' :
+                          e.status === 'Cancelled' ? 'text-red-600 dark:text-red-400' :
+                            'text-orange-600 dark:text-orange-400'
+                        }`}
+                    />
+                  </div>
+                </TableCell>
 
-                  {/* ACTIONS */}
-                  <td className="px-6 py-4 border-r border-gray-100 dark:border-white/5 text-center">
-                    <div className="flex gap-2 justify-end">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/20 rounded-full"
-                        onClick={() => openModal(e)}
-                      >
-                        <Edit2 size={16} />
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/20 rounded-full"
-                        onClick={() => deleteEvent(e._id)}
-                      >
-                        <Trash2 size={16} />
-                      </Button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {filteredEvents.length === 0 && (
-                <tr>
-                  <td colSpan={7} className="text-center py-12 text-gray-400 font-medium">
-                    No events found matching your search.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+                {/* ACTIONS */}
+                <TableCell className="border-r border-gray-100 dark:border-white/5 px-6 py-4 text-center">
+                  <div className="flex gap-2 justify-center">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-500/20 rounded-full"
+                      onClick={() => openModal(e)}
+                    >
+                      <Edit2 size={16} />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-8 w-8 text-red-500 hover:bg-red-50 dark:hover:bg-red-500/20 rounded-full"
+                      onClick={() => deleteEvent(e._id)}
+                    >
+                      <Trash2 size={16} />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+            {filteredEvents.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={7} className="text-center py-12 text-gray-400 font-medium border-gray-100 dark:border-white/5">
+                  No events found matching your search.
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
       </div>
 
       {/* ================= MODAL ================= */}
       {showModal && (
         <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-lg p-8 rounded-[35px] shadow-2xl relative border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-lg p-8 rounded-[35px] shadow-2xl relative border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
             <button
               className="absolute top-6 right-6 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
               onClick={() => setShowModal(false)}
@@ -389,7 +402,7 @@ export default function EventPage() {
 
               <Button
                 variant="defaultOrange"
-                className="w-full h-14 rounded-[20px] font-black text-lg shadow-xl shadow-orange-500/20 mt-4 bg-orange-500 hover:bg-orange-600 text-white"
+                className="w-full h-14 rounded-[20px] font-black text-lg shadow-xl shadow-orange-500/20 mt-4 bg-orange-500 hover:bg-orange-600 text-white dark:bg-blue-600 dark:hover:bg-blue-500 dark:shadow-none"
                 onClick={submitEvent}
               >
                 {editingEvent ? "Save Changes" : "Create Event"}
