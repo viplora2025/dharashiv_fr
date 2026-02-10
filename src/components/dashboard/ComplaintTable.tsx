@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/table";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { Eye } from "lucide-react";
+import { Eye, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 
@@ -68,22 +68,22 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                     <Table className="w-full min-w-[1000px]">
                         <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
                             <TableRow className="text-white hover:bg-transparent">
-                                <TableHead className="w-[80px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-l border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="w-[80px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-l border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase text-center">
                                     Sr No
                                 </TableHead>
-                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase text-center">
                                     Name
                                 </TableHead>
-                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase text-center">
                                     Address
                                 </TableHead>
-                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase text-center">
                                     Phone
                                 </TableHead>
-                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase text-center">
                                     Complaint
                                 </TableHead>
-                                <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase">
+                                <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase text-center">
                                     Date
                                 </TableHead>
                                 <TableHead className="w-[120px] bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-gray-100 dark:border-transparent last:border-r-0 font-semibold text-[12px] uppercase text-center">
@@ -101,19 +101,31 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                                         <TableCell className="font-bold text-gray-600 dark:text-gray-300 px-6 py-4 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                                             {(currentPage - 1) * 10 + index + 1}
                                         </TableCell>
-                                        <TableCell className="font-bold text-gray-700 dark:text-gray-200 px-6 py-4 border-r border-gray-100 dark:border-white/5 min-w-[150px]">
+                                        <TableCell className="font-bold text-gray-700 dark:text-gray-200 px-6 py-4 border-r border-gray-100 dark:border-white/5 max-w-[150px] truncate" title={c.complainer?.name}>
                                             {c.complainer?.name || "-"}
                                         </TableCell>
-                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5 min-w-[200px]">
-                                            {c.complainer
-                                                ? `${c.complainer.village?.name?.en || ""} ${c.complainer.taluka?.name?.en ? `, ${c.complainer.taluka?.name?.en}` : ""}`
-                                                : "-"}
+                                        <TableCell className="px-6 py-4 border-r border-gray-100 dark:border-white/5 max-w-[200px]">
+                                            {c.complainer ? (
+                                                <div className="flex items-center gap-2">
+                                                    <MapPin size={14} className="text-orange-400 shrink-0" />
+                                                    <div className="flex flex-col truncate">
+                                                        <span className="text-xs font-bold text-gray-700 dark:text-gray-200 truncate" title={c.complainer.taluka?.name?.en}>
+                                                            {c.complainer.taluka?.name?.en || "-"}
+                                                        </span>
+                                                        <span className="text-[10px] font-bold text-orange-500 uppercase truncate" title={c.complainer.village?.name?.en}>
+                                                            {c.complainer.village?.name?.en || "-"}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            ) : (
+                                                "-"
+                                            )}
                                         </TableCell>
                                         <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                                             {c.complainer?.phone || "-"}
                                         </TableCell>
-                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5">
-                                            <div title={c.subject} className="min-w-[200px]">
+                                        <TableCell className="text-gray-600 dark:text-gray-400 px-6 py-4 font-medium border-r border-gray-100 dark:border-white/5 max-w-[200px] truncate">
+                                            <div title={c.subject} className="truncate">
                                                 {c.subject}
                                             </div>
                                         </TableCell>
@@ -125,7 +137,7 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                                                 variant="outline"
                                                 size="sm"
                                                 onClick={() => onViewComplaint?.(c._id)}
-                                                className="rounded-xl border border-orange-500 bg-white text-orange-600 hover:bg-orange-50 hover:text-orange-600 dark:bg-blue-700/60 dark:text-white dark:border-white/20 dark:hover:bg-blue-600 h-8 px-4 font-bold text-xs"
+                                                className="mx-auto rounded-xl border border-orange-500 bg-white text-orange-600 hover:bg-orange-50 hover:text-orange-600 dark:bg-blue-700/60 dark:text-white dark:border-white/20 dark:hover:bg-blue-600 h-8 px-4 font-bold text-xs"
                                             >
                                                 <Eye size={14} className='mr-1' /> View
                                             </Button>

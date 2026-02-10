@@ -332,11 +332,11 @@ const DailyVisit = () => {
                     <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
                         <TableRow className="border-none border-gray-100 dark:border-white/5">
                             <TableHead className="bg-orange-500 w-20 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Sr No</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[200px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Name</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[140px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Phone</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[150px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Address</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[200px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Reason</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[140px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Visit Time</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[200px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Name</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[140px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Phone</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[150px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Address</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[200px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Reason</TableHead>
+                            <TableHead className="bg-orange-500 min-w-[140px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Visit Time</TableHead>
                             <TableHead className="bg-orange-500 w-32 text-white dark:bg-slate-800 px-4 text-center border-r border-white/20 last:border-r-0">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -371,7 +371,10 @@ const DailyVisit = () => {
 
                                     {/* Address */}
                                     <TableCell className="text-black dark:text-gray-100 text-xs px-6 border-gray-100 dark:border-white/5 max-w-[180px]">
-                                        <span className="truncate block">{item.address || '-'}</span>
+                                        <div className="flex items-center gap-2">
+                                            <MapPin size={14} className="text-orange-400 shrink-0" />
+                                            <span className="truncate block font-bold">{item.address || '-'}</span>
+                                        </div>
                                     </TableCell>
 
                                     {/* Reason */}
@@ -397,7 +400,7 @@ const DailyVisit = () => {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-9 w-9 text-orange-500 hover:bg-blue-50 rounded-full"
+                                                        className="h-9 w-9 text-blue-400 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-full transition-colors"
                                                         onClick={() => openModal(item)}
                                                     >
                                                         <Edit2 size={16} />
@@ -405,7 +408,7 @@ const DailyVisit = () => {
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        className="h-9 w-9 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-gray-700 rounded-full"
+                                                        className="h-9 w-9 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 rounded-full transition-colors"
                                                         onClick={() => { setSelectedVisitor(item); setIsDeleteDialogOpen(true); }}
                                                     >
                                                         <Trash2 size={16} />
@@ -443,95 +446,98 @@ const DailyVisit = () => {
 
             {/* ================= CREATE/EDIT MODAL ================= */}
             {showModal && (
-                <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-                    <div className="bg-white dark:bg-slate-900 w-full max-w-lg p-10 rounded-[35px] shadow-2xl relative border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
-                        <button
-                            className="absolute top-6 right-6 p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"
-                            onClick={() => { setShowModal(false); resetForm(); }}
-                        >
-                            <X className="text-gray-400 dark:text-gray-300" size={20} />
-                        </button>
-
-                        <h2 className="text-3xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">
-                            {editingVisitor ? 'Update' : 'Create'}
-                        </h2>
-                        <p className="text-gray-500 font-bold mb-8 text-xs uppercase tracking-widest dark:text-gray-400">
-                            Visitor Details
-                        </p>
-
-                        <div className="space-y-6">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Name *</label>
-                                <input
-                                    placeholder="Visitor's full name"
-                                    className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none text-gray-900 dark:text-white dark:placeholder-gray-600"
-                                    value={formData.name}
-                                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                />
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Phone</label>
-                                    <input
-                                        placeholder="Contact number"
-                                        className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none text-gray-900 dark:text-white dark:placeholder-gray-600"
-                                        value={formData.phone}
-                                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Visit Date</label>
-                                    <input
-                                        type="date"
-                                        className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none text-gray-900 dark:text-white"
-                                        value={formData.visitDate}
-                                        onChange={(e) => setFormData({ ...formData, visitDate: e.target.value })}
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Address</label>
-                                <input
-                                    placeholder="Visitor's address"
-                                    className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none text-gray-900 dark:text-white dark:placeholder-gray-600"
-                                    value={formData.address}
-                                    onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Reason *</label>
-                                <textarea
-                                    placeholder="Purpose of visit..."
-                                    rows={3}
-                                    className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl px-5 py-4 text-sm font-medium transition-all outline-none text-gray-900 dark:text-white dark:placeholder-gray-600 resize-none"
-                                    value={formData.reason}
-                                    onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Remarks</label>
-                                <textarea
-                                    placeholder="Additional notes..."
-                                    rows={2}
-                                    className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl px-5 py-4 text-sm font-medium transition-all outline-none text-gray-900 dark:text-white dark:placeholder-gray-600 resize-none"
-                                    value={formData.remark}
-                                    onChange={(e) => setFormData({ ...formData, remark: e.target.value })}
-                                />
-                            </div>
-
-                            <Button
-                                variant="defaultOrange"
-                                className="w-full bg-orange-500 dark:bg-blue-900/60 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-8 transition-all active:scale-95"
-                                onClick={handleSubmit}
-                                disabled={isSubmitting}
+                <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-md">
+                    <div className="flex min-h-full items-center justify-center p-4">
+                        <div className="bg-white dark:bg-gray-800 w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden relative border-[10px] border-white dark:border-gray-700 animate-in zoom-in-95 duration-200">
+                            <button
+                                className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-gray-700 rounded-full text-slate-500 dark:text-gray-300 hover:text-red-500 z-10"
+                                onClick={() => { setShowModal(false); resetForm(); }}
                             >
-                                {isSubmitting ? <Loader2 className="animate-spin mr-2" size={20} /> : null}
-                                Save Changes
-                            </Button>
+                                <X size={18} />
+                            </button>
+
+                            <div className="p-8 pb-0">
+                                <h2 className="text-2xl font-black italic uppercase tracking-tighter text-black dark:text-white">
+                                    {editingVisitor ? 'Update Visitor' : 'New Daily Visitor'}
+                                </h2>
+                                <p className="text-[10px] font-bold tracking-widest mt-1 uppercase text-slate-400 dark:text-gray-500">
+                                    {editingVisitor ? 'Edit visitor details' : 'Register a new walk-in visitor'}
+                                </p>
+                            </div>
+
+                            <div className="p-8 space-y-5">
+                                <div className="space-y-1">
+                                    <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Name *</label>
+                                    <input
+                                        placeholder="Visitor's full name"
+                                        className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                                        value={formData.name}
+                                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-1">
+                                        <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Phone</label>
+                                        <input
+                                            placeholder="Contact number"
+                                            className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                                            value={formData.phone}
+                                            onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Visit Date</label>
+                                        <input
+                                            type="date"
+                                            className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                                            value={formData.visitDate}
+                                            onChange={(e) => setFormData({ ...formData, visitDate: e.target.value })}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Address</label>
+                                    <input
+                                        placeholder="Visitor's address"
+                                        className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                                        value={formData.address}
+                                        onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="space-y-1">
+                                    <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Reason *</label>
+                                    <textarea
+                                        placeholder="Purpose of visit..."
+                                        rows={2}
+                                        className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none font-medium text-sm italic resize-none"
+                                        value={formData.reason}
+                                        onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="space-y-1">
+                                    <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Remarks</label>
+                                    <textarea
+                                        placeholder="Additional notes..."
+                                        rows={2}
+                                        className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none font-medium text-sm italic resize-none"
+                                        value={formData.remark}
+                                        onChange={(e) => setFormData({ ...formData, remark: e.target.value })}
+                                    />
+                                </div>
+
+                                <Button
+                                    className="w-full py-6 bg-orange-500 hover:bg-orange-600 dark:bg-blue-900/60 dark:hover:bg-blue-900/50 text-white font-black rounded-xl transition-transform active:scale-95 text-sm"
+                                    onClick={handleSubmit}
+                                    disabled={isSubmitting}
+                                >
+                                    {isSubmitting ? <Loader2 className="animate-spin mr-2" size={20} /> : null}
+                                    {editingVisitor ? "SAVE CHANGES" : "REGISTER VISITOR"}
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -156,7 +156,7 @@ export default function VisitorManagement() {
                 fetchVisitors(ev._id);
               }}
               className={`flex-none w-[300px] snap-start relative overflow-hidden p-5 rounded-[1.5rem] border-4 transition-all cursor-pointer group ${selectedEvent?._id === ev._id
-                ? "border-orange-500 bg-white dark:bg-gray-800 shadow-xl"
+                ? "border-orange-500 dark:border-orange-600 bg-white dark:bg-gray-800 shadow-xl"
                 : "border-white dark:border-gray-700 bg-white dark:bg-gray-800 shadow-sm hover:border-slate-200 dark:hover:border-gray-600"
                 }`}
             >
@@ -223,7 +223,7 @@ export default function VisitorManagement() {
           {selectedEvent && (
             <Button
               onClick={() => setShowModal(true)}
-              className="bg-orange-500 hover:bg-orange-600 text-white font-black px-6 py-5 rounded-xl shadow-lg transition-transform active:scale-95 text-xs"
+              className="bg-blue-500 hover:bg-orange-600 dark:bg-blue-900/60 dark:hover:bg-blue-900/50 text-white font-black px-6 py-5 rounded-xl shadow-lg transition-transform active:scale-95 text-xs"
             >
               <Plus size={16} className="mr-2 stroke-[3px]" /> ADD VISITOR
             </Button>
@@ -234,10 +234,10 @@ export default function VisitorManagement() {
           <Table className="min-w-[800px]">
             <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
               <TableRow className="border-none">
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Token</TableHead>
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Visitor Info</TableHead>
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Location</TableHead>
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Reason</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Token</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Visitor Info</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Location</TableHead>
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Reason</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -260,13 +260,16 @@ export default function VisitorManagement() {
                       </div>
                     </TableCell>
                     <TableCell className="px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
-                      <div className="flex flex-col">
-                        <span className="font-bold text-slate-700 dark:text-gray-300 uppercase text-xs">
-                          {formatName(v.village?.name)}
-                        </span>
-                        <span className="text-[9px] font-black text-slate-300 uppercase">
-                          {formatName(v.taluka?.name)}
-                        </span>
+                      <div className="flex items-center gap-2">
+                        <MapPin size={14} className="text-orange-400 shrink-0" />
+                        <div className="flex flex-col">
+                          <span className="font-bold text-slate-700 dark:text-gray-200 text-xs">
+                            {formatName(v.taluka?.name)}
+                          </span>
+                          <span className="text-[10px] font-black text-orange-500 uppercase">
+                            {formatName(v.village?.name)}
+                          </span>
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell className="max-w-[200px] px-6 border-r border-gray-100 dark:border-white/5">
@@ -341,7 +344,7 @@ export default function VisitorManagement() {
                   value={form.issue} onChange={e => setForm({ ...form, issue: e.target.value })} />
               </div>
 
-              <Button type="submit" className="w-full py-6 bg-orange-500 hover:bg-orange-600 text-white font-black rounded-xl shadow-lg shadow-orange-100 transition-transform active:scale-95" disabled={loading}>
+              <Button type="submit" className="w-full py-6 bg-orange-500 hover:bg-orange-600 dark:bg-blue-900/60 dark:hover:bg-blue-900/50 text-white font-black rounded-xl transition-transform active:scale-95" disabled={loading}>
                 {loading ? <Loader2 className="animate-spin" /> : "COMPLETE REGISTRATION"}
               </Button>
             </form>

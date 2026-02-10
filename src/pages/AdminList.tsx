@@ -41,7 +41,7 @@ interface Admin {
   name: string;
   phone: string;
   email: string;
-  role: "admin" | "superadmin";
+  role: "admin" | "superadmin" | "staff";
   assignedTaluka?: Taluka[];
 }
 
@@ -75,7 +75,7 @@ export default function AdminPage() {
     phone: "",
     email: "",
     password: "",
-    role: "admin" as "admin" | "superadmin",
+    role: "admin" as "admin" | "superadmin" | "staff",
     assignedTaluka: [] as string[],
   });
 
@@ -254,22 +254,22 @@ export default function AdminPage() {
           <Table className="min-w-[1000px]">
             <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
               <TableRow className="border-none">
-                <TableHead className="bg-orange-500 w-20 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                <TableHead className="bg-orange-500 w-20 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">
                   Sr No
                 </TableHead>
-                <TableHead className="bg-orange-500 w-40 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                <TableHead className="bg-orange-500 w-40 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">
                   Name
                 </TableHead>
-                <TableHead className="bg-orange-500 w-32 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                <TableHead className="bg-orange-500 w-32 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">
                   Phone
                 </TableHead>
-                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                <TableHead className="bg-orange-500 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">
                   Email
                 </TableHead>
-                <TableHead className="bg-orange-500 w-40 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                <TableHead className="bg-orange-500 w-40 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">
                   Role
                 </TableHead>
-                <TableHead className="bg-orange-500 w-40 text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">
+                <TableHead className="bg-orange-500 w-40 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">
                   Talukas
                 </TableHead>
                 <TableHead className="bg-orange-500 w-28 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">
@@ -369,7 +369,7 @@ export default function AdminPage() {
                         <Button
                           size="icon"
                           variant="ghost"
-                          className="h-9 w-9 text-orange-500 hover:bg-blue-50  rounded-full whitespace-nowrap"
+                          className="h-9 w-9 text-blue-400 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-full transition-colors whitespace-nowrap"
                           onClick={() => openEditModal(a)}
                         >
                           <Edit2 size={16} />
@@ -378,7 +378,7 @@ export default function AdminPage() {
                         <Button
                           size="icon"
                           variant="ghost"
-                          className="text-red-500"
+                          className="h-9 w-9 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 rounded-full transition-colors"
                           onClick={() => deleteAdmin(a._id)}
                         >
                           <Trash2 size={16} />
@@ -394,28 +394,28 @@ export default function AdminPage() {
 
       {/* MODALS */}
       {showModal && (
-        <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md flex justify-center items-center z-50 p-4 animate-in fade-in duration-200">
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-[35px] w-full max-w-2xl relative shadow-2xl border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden relative border-[10px] border-white dark:border-gray-700 animate-in zoom-in-95 duration-200">
             <button
-              className="absolute top-6 right-6 p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"
+              className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-gray-700 rounded-full text-slate-500 dark:text-gray-300 hover:text-red-500 z-10"
               onClick={() => setShowModal(false)}
             >
-              <X size={20} className="text-gray-400 dark:text-gray-300" />
+              <X size={18} />
             </button>
 
-            <div className="mb-8">
-              <h2 className="text-3xl font-black mb-1 text-gray-900 dark:text-white tracking-tight">
+            <div className="p-8 pb-0">
+              <h2 className="text-2xl font-black italic uppercase tracking-tighter text-black dark:text-white">
                 {editing ? "Update Admin" : "Create Admin"}
               </h2>
-              <p className="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase tracking-widest">
+              <p className="text-[10px] font-bold tracking-widest mt-1 uppercase text-slate-400 dark:text-gray-500">
                 {editing ? "Modify permissions" : "Add new administrator"}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="p-8 space-y-5">
               {/* FULL NAME */}
-              <div className="col-span-1">
-                <label className="text-xs font-bold text-gray-500 uppercase ml-1 mb-1.5 block tracking-wider dark:text-gray-400">
+              <div className="space-y-1">
+                <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">
                   Full Name
                 </label>
                 <input
@@ -424,13 +424,13 @@ export default function AdminPage() {
                   onChange={(e) =>
                     setForm((s) => ({ ...s, name: e.target.value }))
                   }
-                  className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-12 px-4 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
+                  className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
                 />
               </div>
 
               {/* PHONE NUMBER */}
-              <div className="col-span-1">
-                <label className="text-xs font-bold text-gray-500 uppercase ml-1 mb-1.5 block tracking-wider dark:text-gray-400">
+              <div className="space-y-1">
+                <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">
                   Phone Number
                 </label>
                 <input
@@ -439,13 +439,13 @@ export default function AdminPage() {
                   onChange={(e) =>
                     setForm((s) => ({ ...s, phone: e.target.value }))
                   }
-                  className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-12 px-4 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
+                  className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
                 />
               </div>
 
               {/* EMAIL */}
-              <div className={!editing ? "col-span-1" : "col-span-1 md:col-span-2"}>
-                <label className="text-xs font-bold text-gray-500 uppercase ml-1 mb-1.5 block tracking-wider dark:text-gray-400">
+              <div className="space-y-1">
+                <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">
                   Email Address
                 </label>
                 <input
@@ -454,14 +454,14 @@ export default function AdminPage() {
                   onChange={(e) =>
                     setForm((s) => ({ ...s, email: e.target.value }))
                   }
-                  className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-12 px-4 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
+                  className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
                 />
               </div>
 
               {/* PASSWORD */}
               {!editing && (
-                <div className="col-span-1">
-                  <label className="text-xs font-bold text-gray-500 uppercase ml-1 mb-1.5 block tracking-wider dark:text-gray-400">
+                <div className="space-y-1">
+                  <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">
                     Password
                   </label>
                   <input
@@ -471,128 +471,129 @@ export default function AdminPage() {
                     onChange={(e) =>
                       setForm((s) => ({ ...s, password: e.target.value }))
                     }
-                    className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-12 px-4 text-sm font-bold text-gray-900 dark:text-white outline-none transition-all dark:placeholder-gray-600"
+                    className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
                   />
                 </div>
               )}
 
-              {/* ROLE */}
-              <div className="col-span-1">
-                <label className="text-xs font-bold text-gray-500 uppercase ml-1 mb-1.5 block tracking-wider dark:text-gray-400">
-                  Role
-                </label>
-                <div className="relative">
-                  <select
-                    value={form.role}
-                    onChange={(e) =>
-                      setForm((s) => ({
-                        ...s,
-                        role: e.target.value as "admin" | "superadmin",
-                      }))
-                    }
-                    className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-12 px-4 text-sm font-bold text-gray-900 dark:text-white outline-none appearance-none cursor-pointer"
-                  >
-                    <option value="admin">Admin</option>
-                    <option value="superadmin">Super Admin</option>
-                    <option value="staff">Staff</option>
-                  </select>
-                  <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50 dark:text-white">
-                    <ChevronsUpDown size={14} />
+              <div className="grid grid-cols-2 gap-4">
+                {/* ROLE */}
+                <div className="space-y-1">
+                  <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">
+                    Role
+                  </label>
+                  <div className="relative">
+                    <select
+                      value={form.role}
+                      onChange={(e) =>
+                        setForm((s) => ({
+                          ...s,
+                          role: e.target.value as "admin" | "superadmin" | "staff",
+                        }))
+                      }
+                      className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold appearance-none cursor-pointer"
+                    >
+                      <option value="admin">Admin</option>
+                      <option value="superadmin">Super Admin</option>
+                      <option value="staff">Staff</option>
+                    </select>
+                    <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none opacity-50 dark:text-white">
+                      <ChevronsUpDown size={14} />
+                    </div>
+                  </div>
+                </div>
+
+                {/* ASSIGN TALUKA */}
+                <div className="space-y-1">
+                  <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">
+                    Assign Taluka
+                  </label>
+                  <div className="flex flex-col gap-1">
+                    <Popover>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          className={cn(
+                            "w-full justify-between text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold h-auto",
+                            !form.assignedTaluka.length &&
+                            "text-gray-500 font-normal",
+                          )}
+                        >
+                          <span className="truncate block max-w-[140px] text-left">
+                            {form.assignedTaluka.length > 0
+                              ? `${form.assignedTaluka.length} selected`
+                              : "Select Talukas"}
+                          </span>
+                          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[200px] p-0 bg-white dark:bg-slate-900 border-gray-200 dark:border-gray-700 rounded-xl shadow-xl overflow-hidden z-[60]">
+                        <Command className="bg-transparent w-full h-auto border-none shadow-none !p-0">
+                          <CommandInput
+                            placeholder="Search taluka..."
+                            className="h-9 text-xs"
+                          />
+                          <CommandList className="max-h-[200px] overflow-y-auto custom-scrollbar">
+                            <CommandEmpty className="py-2 text-xs text-center text-gray-500">
+                              No taluka found.
+                            </CommandEmpty>
+                            <CommandGroup className="p-0">
+                              {talukas.map((t) => (
+                                <CommandItem
+                                  key={t._id}
+                                  value={t.name.en}
+                                  onSelect={() => {
+                                    setForm((prev) => {
+                                      const current = prev.assignedTaluka;
+                                      return {
+                                        ...prev,
+                                        assignedTaluka: current.includes(t._id)
+                                          ? current.filter((id) => id !== t._id)
+                                          : [...current, t._id],
+                                      };
+                                    });
+                                  }}
+                                  className="cursor-pointer aria-selected:bg-orange-50 dark:aria-selected:bg-slate-800/50 hover:bg-orange-50 dark:hover:bg-slate-800/50 py-2.5 px-3 rounded-lg"
+                                >
+                                  <div
+                                    className={cn(
+                                      "mr-2 flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border transition-colors",
+                                      form.assignedTaluka.includes(t._id)
+                                        ? "bg-orange-500 border-orange-500 text-white"
+                                        : "border-gray-300 dark:border-gray-600 bg-transparent",
+                                    )}
+                                  >
+                                    {form.assignedTaluka.includes(t._id) && (
+                                      <Check className="h-3 w-3" strokeWidth={3} />
+                                    )}
+                                  </div>
+                                  <span className="font-medium text-gray-700 dark:text-gray-200">
+                                    {t.name.en}
+                                  </span>
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
                   </div>
                 </div>
               </div>
 
-              {/* ASSIGN TALUKA */}
-              <div className="col-span-1">
-                <label className="text-xs font-bold text-gray-500 uppercase ml-1 mb-1.5 block tracking-wider dark:text-gray-400">
-                  Assign Taluka
-                </label>
-                <div className="flex flex-col gap-1">
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        role="combobox"
-                        className={cn(
-                          "w-full justify-between bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent hover:bg-gray-100 dark:hover:bg-slate-800 focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-12 px-4 text-sm font-bold text-gray-900 dark:text-white outline-none active:scale-100",
-                          !form.assignedTaluka.length &&
-                          "text-gray-500 font-normal",
-                        )}
-                      >
-                        <span className="truncate block max-w-[180px] text-left">
-                          {form.assignedTaluka.length > 0
-                            ? `${form.assignedTaluka.length} selected`
-                            : "Select Talukas"}
-                        </span>
-                        <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[240px] p-0 bg-white dark:bg-slate-900 border-gray-200 dark:border-gray-700 rounded-xl shadow-xl overflow-hidden z-[60]">
-                      <Command className="bg-transparent w-full h-auto border-none shadow-none !p-0">
-                        <CommandInput
-                          placeholder="Search taluka..."
-                          className="h-9 text-xs"
-                        />
-                        <CommandList className="max-h-[200px] overflow-y-auto custom-scrollbar">
-                          <CommandEmpty className="py-2 text-xs text-center text-gray-500">
-                            No taluka found.
-                          </CommandEmpty>
-                          <CommandGroup className="p-0">
-                            {talukas.map((t) => (
-                              <CommandItem
-                                key={t._id}
-                                value={t.name.en}
-                                onSelect={() => {
-                                  setForm((prev) => {
-                                    const current = prev.assignedTaluka;
-                                    return {
-                                      ...prev,
-                                      assignedTaluka: current.includes(t._id)
-                                        ? current.filter((id) => id !== t._id)
-                                        : [...current, t._id],
-                                    };
-                                  });
-                                }}
-                                className="cursor-pointer aria-selected:bg-orange-50 dark:aria-selected:bg-slate-800/50 hover:bg-orange-50 dark:hover:bg-slate-800/50 py-2.5 px-3 rounded-lg"
-                              >
-                                <div
-                                  className={cn(
-                                    "mr-2 flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border transition-colors",
-                                    form.assignedTaluka.includes(t._id)
-                                      ? "bg-orange-500 border-orange-500 text-white"
-                                      : "border-gray-300 dark:border-gray-600 bg-transparent",
-                                  )}
-                                >
-                                  {form.assignedTaluka.includes(t._id) && (
-                                    <Check className="h-3 w-3" strokeWidth={3} />
-                                  )}
-                                </div>
-                                <span className="font-medium text-gray-700 dark:text-gray-200">
-                                  {t.name.en}
-                                </span>
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                </div>
-              </div>
+              <Button
+                onClick={createOrUpdate}
+                disabled={loading}
+                className="w-full py-6 bg-orange-500 hover:bg-orange-600 dark:bg-blue-900/60 dark:hover:bg-blue-900/50 text-white font-black rounded-xl transition-transform active:scale-95 text-sm"
+              >
+                {loading
+                  ? "Processing..."
+                  : editing
+                    ? "SAVE CHANGES"
+                    : "CREATE ADMIN"}
+              </Button>
             </div>
-
-            <Button
-              onClick={createOrUpdate}
-              disabled={loading}
-              variant="defaultOrange"
-              className="w-full bg-orange-500 hover:bg-orange-600 text-white rounded-[20px] h-12 text-md font-black shadow-lg shadow-orange-500/20 mt-8 active:scale-95 transition-all"
-            >
-              {loading
-                ? "Processing..."
-                : editing
-                  ? "Save Changes"
-                  : "Create Admin"}
-            </Button>
           </div>
         </div>
       )

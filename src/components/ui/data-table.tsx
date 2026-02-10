@@ -205,7 +205,7 @@ export function DataTable<T extends Record<string, any>>({
               <Button variant="outline" size="sm">Density</Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              {["compact","default","comfortable"].map(size => (
+              {["compact", "default", "comfortable"].map(size => (
                 <DropdownMenuCheckboxItem
                   key={size}
                   checked={density === size}
@@ -217,7 +217,7 @@ export function DataTable<T extends Record<string, any>>({
           </DropdownMenu>
 
           {/* Striped */}
-          <Button variant={striped ? "default" : "outline"} size="sm" onClick={()=>setStriped(!striped)}>
+          <Button variant={striped ? "default" : "outline"} size="sm" onClick={() => setStriped(!striped)}>
             {striped ? "Striped: ON" : "Striped: OFF"}
           </Button>
         </div>
@@ -248,7 +248,7 @@ export function DataTable<T extends Record<string, any>>({
               <TableRow>
 
                 {/* 🔥 Select All Checkbox */}
-                <TableHead className="w-[50px]">
+                <TableHead className="w-[50px] text-center">
                   <Checkbox
                     checked={allSelected}
                     onCheckedChange={() => {
@@ -260,15 +260,16 @@ export function DataTable<T extends Record<string, any>>({
                         return updated;
                       });
                     }}
+                    className="mx-auto"
                   />
                 </TableHead>
 
                 {columns.filter(c => !hiddenColumns.has(c.key)).map((column) => (
-                  <TableHead key={column.key} className="bg-card">
-                    <div className="flex items-center gap-2">
+                  <TableHead key={column.key} className="bg-card text-center">
+                    <div className="flex items-center justify-center gap-2">
                       {column.label}
                       {column.filterable !== false && (
-                        <Button size="icon" variant="ghost" className="h-6 w-6" onClick={()=>openFilterModal(column.key)}>
+                        <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => openFilterModal(column.key)}>
                           <Filter className="h-3 w-3" />
                         </Button>
                       )}
@@ -284,7 +285,7 @@ export function DataTable<T extends Record<string, any>>({
               ) : (
                 paginatedData.map((row, i) => (
                   <TableRow key={i}
-                    onClick={()=>onRowClick?.(row)}
+                    onClick={() => onRowClick?.(row)}
                     className={cn(
                       onRowClick && "cursor-pointer hover:bg-muted/50",
                       striped && i % 2 === 0 && "bg-muted/40",
@@ -322,25 +323,25 @@ export function DataTable<T extends Record<string, any>>({
         {paginatedData.length === 0 ? (
           <Card><CardContent className="p-6 text-center">No results found.</CardContent></Card>
         ) : (
-          paginatedData.map((row,i)=>(
-            <Card key={i} onClick={()=>onRowClick?.(row)}
-              className={cn("p-3",onRowClick && "active:scale-[.98] transition")}>
+          paginatedData.map((row, i) => (
+            <Card key={i} onClick={() => onRowClick?.(row)}
+              className={cn("p-3", onRowClick && "active:scale-[.98] transition")}>
               <CardContent className="space-y-3">
 
                 {/* Checkbox */}
                 <Checkbox
-                  checked={rowSelection[startIndex+i]??false}
-                  onCheckedChange={(v)=>setRowSelection(prev=>({...prev,[startIndex+i]:!!v}))}
+                  checked={rowSelection[startIndex + i] ?? false}
+                  onCheckedChange={(v) => setRowSelection(prev => ({ ...prev, [startIndex + i]: !!v }))}
                 />
 
-                {columns.filter(c => c.key!=="actions" && !hiddenColumns.has(c.key)).map(col=>(
+                {columns.filter(c => c.key !== "actions" && !hiddenColumns.has(c.key)).map(col => (
                   <div key={col.key} className="flex justify-between">
                     <span className="text-sm font-semibold text-muted-foreground">{col.label}</span>
-                    <span className="text-sm">{col.render? col.render(row):row[col.key]}</span>
+                    <span className="text-sm">{col.render ? col.render(row) : row[col.key]}</span>
                   </div>
                 ))}
 
-                {columns.find(c=>c.key==="actions")?.render?.(row)}
+                {columns.find(c => c.key === "actions")?.render?.(row)}
               </CardContent>
             </Card>
           ))
@@ -351,7 +352,7 @@ export function DataTable<T extends Record<string, any>>({
       {totalPages > 1 && (
         <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-2">
           <div className="text-sm text-muted-foreground">
-            Showing {startIndex+1} to {Math.min(endIndex,filteredData.length)} of {filteredData.length}
+            Showing {startIndex + 1} to {Math.min(endIndex, filteredData.length)} of {filteredData.length}
           </div>
 
           <div className="flex gap-2 items-center">
@@ -359,22 +360,22 @@ export function DataTable<T extends Record<string, any>>({
             {/* Page Size */}
             <select className="border rounded p-1 text-sm"
               value={pageSize}
-              onChange={e=>{setPageSize(+e.target.value);setCurrentPage(1);}}>
-              {[5,10,20,30,50].map(n=> <option key={n} value={n}>{n}</option>)}
+              onChange={e => { setPageSize(+e.target.value); setCurrentPage(1); }}>
+              {[5, 10, 20, 30, 50].map(n => <option key={n} value={n}>{n}</option>)}
             </select>
 
             <Button variant="outline" size="sm"
-              disabled={currentPage===1}
-              onClick={()=>setCurrentPage(p=>p-1)}>
-              <ChevronLeft className="h-4 w-4"/>
+              disabled={currentPage === 1}
+              onClick={() => setCurrentPage(p => p - 1)}>
+              <ChevronLeft className="h-4 w-4" />
             </Button>
 
             <span>Page {currentPage} / {totalPages}</span>
 
             <Button variant="outline" size="sm"
-              disabled={currentPage===totalPages}
-              onClick={()=>setCurrentPage(p=>p+1)}>
-              <ChevronRight className="h-4 w-4"/>
+              disabled={currentPage === totalPages}
+              onClick={() => setCurrentPage(p => p + 1)}>
+              <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
         </div>
@@ -384,16 +385,16 @@ export function DataTable<T extends Record<string, any>>({
       <Dialog open={filterModalOpen} onOpenChange={setFilterModalOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader><DialogTitle>
-            Filter by {activeFilterColumn && columns.find(c=>c.key===activeFilterColumn)?.label}
+            Filter by {activeFilterColumn && columns.find(c => c.key === activeFilterColumn)?.label}
           </DialogTitle></DialogHeader>
 
           <ScrollArea className="max-h-[400px]">
             <div className="space-y-2 p-4">
-              {activeFilterColumn && getUniqueValues(activeFilterColumn).map(v=>(
+              {activeFilterColumn && getUniqueValues(activeFilterColumn).map(v => (
                 <div key={v} className="flex items-center gap-2">
                   <Checkbox
-                    checked={filters[activeFilterColumn]?.has(v)||false}
-                    onCheckedChange={()=>toggleFilterValue(activeFilterColumn,v)}
+                    checked={filters[activeFilterColumn]?.has(v) || false}
+                    onCheckedChange={() => toggleFilterValue(activeFilterColumn, v)}
                   />
                   <label>{v}</label>
                 </div>
@@ -402,8 +403,8 @@ export function DataTable<T extends Record<string, any>>({
           </ScrollArea>
 
           <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={()=>activeFilterColumn && clearColumnFilter(activeFilterColumn)}>Clear</Button>
-            <Button onClick={()=>setFilterModalOpen(false)}>Done</Button>
+            <Button variant="outline" onClick={() => activeFilterColumn && clearColumnFilter(activeFilterColumn)}>Clear</Button>
+            <Button onClick={() => setFilterModalOpen(false)}>Done</Button>
           </div>
         </DialogContent>
       </Dialog>

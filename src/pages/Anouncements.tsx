@@ -20,14 +20,7 @@ import {
     Eye,
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from "@/components/ui/table";
+
 import api from "@/utils/axiosAuth";
 
 // --- Types ---
@@ -320,280 +313,272 @@ const Anouncements = () => {
                 </div>
             )}
 
-            {/* ================= TABLE ================= */}
-            <div className="border rounded-2xl overflow-hidden overflow-x-auto bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
-                <Table className="w-full table-auto">
-                    <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
-                        <TableRow className="border-none border-gray-100 dark:border-white/5">
-                            <TableHead className="bg-orange-500 w-20 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Sr No</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[300px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Title</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[120px] text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Type</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[150px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Date & Time</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[200px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0">Location</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[130px] text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Status</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[120px] text-white dark:bg-slate-800 text-center border-r border-white/20 last:border-r-0">View</TableHead>
-                            <TableHead className="bg-orange-500 w-24 text-white dark:bg-slate-800 px-4 text-center border-r border-white/20 last:border-r-0">Actions</TableHead>
-                        </TableRow>
-                    </TableHeader>
+            {/* ================= CARDS GRID ================= */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {loading ? (
+                    // Skeleton Loading
+                    [...Array(8)].map((_, i) => (
+                        <div key={i} className="h-[400px] rounded-[2rem] bg-white dark:bg-slate-900/60 border border-white/20 p-6 flex flex-col gap-4 animate-pulse">
+                            <div className="flex justify-between">
+                                <div className="h-6 w-20 bg-gray-100 dark:bg-slate-800 rounded-full" />
+                                <div className="h-6 w-16 bg-gray-100 dark:bg-slate-800 rounded-full" />
+                            </div>
+                            <div className="h-8 w-3/4 bg-gray-100 dark:bg-slate-800 rounded-xl mt-2" />
+                            <div className="h-20 w-full bg-gray-100 dark:bg-slate-800 rounded-xl" />
+                            <div className="mt-auto flex gap-3">
+                                <div className="h-10 w-full bg-gray-100 dark:bg-slate-800 rounded-xl" />
+                            </div>
+                        </div>
+                    ))
+                ) : filteredAnnouncements.length > 0 ? (
+                    filteredAnnouncements.map((item) => (
+                        <div
+                            key={item._id}
+                            className="bg-white dark:bg-slate-900/60 rounded-[2rem] p-6 shadow-sm border border-orange-50 dark:border-white/5 flex flex-col justify-between hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group relative overflow-hidden"
+                        >
+                            {/* Decorative Blob */}
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none transition-opacity opacity-50 group-hover:opacity-100" />
 
-                    <TableBody>
-                        {loading ? (
-                            <TableRow>
-                                <TableCell colSpan={8} className="text-center py-20 text-orange-500 font-bold animate-pulse dark:text-white border-gray-100 dark:border-white/5">
-                                    Loading data...
-                                </TableCell>
-                            </TableRow>
-                        ) : filteredAnnouncements.length > 0 ? (
-                            filteredAnnouncements.map((item, index) => (
-                                <TableRow
-                                    key={item._id}
-                                    className="dark:border-white/5 hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100 group"
-                                >
-                                    {/* Sr No */}
-                                    <TableCell className="font-bold text-center text-gray-600 dark:text-gray-300 px-6 border-gray-100 dark:border-white/5">
-                                        {index + 1}
-                                    </TableCell>
+                            <div>
+                                {/* Header: Type & Status */}
+                                <div className="flex justify-between items-start mb-5">
+                                    <span className={`px-3 py-1.5 rounded-full text-[10px] font-black uppercase tracking-wider ${getTypeBadge(item.type)}`}>
+                                        {item.type}
+                                    </span>
+                                    <span className={`px-2.5 py-1 rounded-full text-[10px] font-bold border ${item.status === 'Published'
+                                        ? 'border-green-200 text-green-700 bg-green-50 dark:border-green-900/30 dark:bg-green-900/20 dark:text-green-400'
+                                        : 'border-gray-200 text-gray-600 bg-gray-50 dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-400'
+                                        }`}>
+                                        {item.status}
+                                    </span>
+                                </div>
 
-                                    {/* Title */}
-                                    <TableCell className="px-6 border-gray-100 dark:border-white/5">
-                                        <div className="font-bold text-gray-700 dark:text-gray-200">{item.title}</div>
-                                        <div className="text-xs text-gray-400 mt-1 line-clamp-1">{item.message}</div>
-                                    </TableCell>
+                                {/* Content */}
+                                <h3 className="text-xl font-black text-gray-900 dark:text-white mb-2 leading-tight line-clamp-2 group-hover:text-orange-500 transition-colors">
+                                    {item.title}
+                                </h3>
+                                <p className="text-sm text-gray-500 dark:text-gray-400 line-clamp-3 mb-6 font-medium leading-relaxed">
+                                    {item.message}
+                                </p>
 
-                                    {/* Type */}
-                                    <TableCell className="px-6 text-center border-gray-100 dark:border-white/5">
-                                        <span className={`px-3 py-1 rounded-full text-xs font-bold ${getTypeBadge(item.type)}`}>
-                                            {item.type}
-                                        </span>
-                                    </TableCell>
-
-                                    {/* Date & Time */}
-                                    <TableCell className="px-6 border-gray-100 dark:border-white/5">
-                                        <div className="font-medium text-black dark:text-gray-100 text-xs">
+                                {/* Meta Data */}
+                                <div className="space-y-3 mb-6">
+                                    <div className="flex items-center gap-2.5 text-xs font-bold text-gray-400 dark:text-gray-500">
+                                        <div className="w-8 h-8 rounded-full bg-orange-50 dark:bg-white/5 flex items-center justify-center text-orange-500">
+                                            <Calendar size={14} />
+                                        </div>
+                                        <span>
                                             {new Date(item.eventDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                                        </div>
+                                        </span>
                                         {item.eventTime && (
-                                            <div className="text-xs text-gray-400 mt-1">
-                                                {item.eventTime}
-                                            </div>
-                                        )}
-                                    </TableCell>
-
-                                    {/* Location */}
-                                    <TableCell className="px-6 border-gray-100 dark:border-white/5 max-w-[180px]">
-                                        <span className="text-black dark:text-gray-100 text-xs truncate block">
-                                            {item.location || '-'}
-                                        </span>
-                                    </TableCell>
-
-                                    {/* Status */}
-                                    <TableCell className="px-6 text-center border-gray-100 dark:border-white/5">
-                                        <span className={`px-3 py-1 rounded-full text-xs font-bold ${item.status === 'Published'
-                                            ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-300'
-                                            : 'bg-gray-100 text-gray-600 dark:bg-gray-500/20 dark:text-gray-300'
-                                            }`}>
-                                            {item.status}
-                                        </span>
-                                    </TableCell>
-
-                                    {/* View Button */}
-                                    <TableCell className="text-center whitespace-nowrap border-gray-100 dark:border-white/5">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            className="rounded-xl border border-orange-100 bg-white text-orange-600 hover:bg-orange-50 hover:text-orange-600 dark:bg-blue-700/60 dark:text-white dark:border-white/20 dark:hover:bg-blue-600 h-8 px-4 font-bold text-xs"
-                                            onClick={() => { setSelectedAnnouncement(item); setIsViewModalOpen(true); }}
-                                        >
-                                            <Eye size={14} className='mr-2' />
-                                            View
-                                        </Button>
-                                    </TableCell>
-
-                                    {/* Actions */}
-                                    <TableCell className="text-center px-6 whitespace-nowrap border-gray-100 dark:border-white/5">
-                                        <div className="flex justify-center gap-2 items-center">
-                                            {isAdmin && (
-                                                <>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="h-9 w-9 text-orange-500 hover:bg-blue-50 rounded-full"
-                                                        onClick={() => openModal(item)}
-                                                    >
-                                                        <Edit2 size={16} />
-                                                    </Button>
-                                                    <Button
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        className="h-9 w-9 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-gray-700 rounded-full"
-                                                        onClick={() => { setSelectedAnnouncement(item); setIsDeleteDialogOpen(true); }}
-                                                    >
-                                                        <Trash2 size={16} />
-                                                    </Button>
-                                                </>
-                                            )}
-                                        </div>
-                                    </TableCell>
-                                </TableRow>
-                            ))
-                        ) : (
-                            <TableRow>
-                                <TableCell colSpan={8} className="text-center py-12 border-gray-100 dark:border-white/5">
-                                    <div className="flex flex-col items-center gap-3">
-                                        <div className="bg-gray-100 dark:bg-slate-800 p-4 rounded-full">
-                                            <Bell className="h-8 w-8 text-gray-400" />
-                                        </div>
-                                        <p className="text-gray-400 font-medium">No announcements found</p>
-                                        {(activeSearchTerm || filterType !== 'all') && (
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                onClick={() => { setSearchTerm(''); setActiveSearchTerm(''); setFilterType('all'); }}
-                                            >
-                                                Clear Filters
-                                            </Button>
+                                            <>
+                                                <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-700" />
+                                                <span>{item.eventTime}</span>
+                                            </>
                                         )}
                                     </div>
-                                </TableCell>
-                            </TableRow>
+                                    <div className="flex items-center gap-2.5 text-xs font-bold text-gray-400 dark:text-gray-500">
+                                        <div className="w-8 h-8 rounded-full bg-orange-50 dark:bg-white/5 flex items-center justify-center text-orange-500">
+                                            <MapPin size={14} />
+                                        </div>
+                                        <span className="truncate max-w-[200px]">{item.location || 'No location specified'}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Actions */}
+                            <div className="pt-5 border-t border-gray-100 dark:border-white/5 flex items-center justify-between gap-3">
+                                <Button
+                                    variant="outline"
+                                    className="flex-1 rounded-xl border-orange-600 text-xs font-bold h-11 border-orange-100 text-orange-600 hover:bg-orange-50 hover:text-orange-700 dark:border-white/10 dark:text-white dark:hover:bg-white/5 bg-transparent"
+                                    onClick={() => { setSelectedAnnouncement(item); setIsViewModalOpen(true); }}
+                                >
+                                    <Eye size={16} className="mr-2" /> View Details
+                                </Button>
+
+                                {isAdmin && (
+                                    <div className="flex gap-2">
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-11 w-11 text-blue-400 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-xl transition-colors"
+                                            onClick={() => openModal(item)}
+                                        >
+                                            <Edit2 size={18} />
+                                        </Button>
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="h-11 w-11 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 rounded-xl transition-colors"
+                                            onClick={() => { setSelectedAnnouncement(item); setIsDeleteDialogOpen(true); }}
+                                        >
+                                            <Trash2 size={18} />
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    ))
+                ) : (
+                    // Empty State
+                    <div className="col-span-full flex flex-col items-center justify-center py-24 text-center bg-white dark:bg-slate-900/60 rounded-[2.5rem] border border-dashed border-gray-200 dark:border-gray-800">
+                        <div className="bg-orange-50 dark:bg-orange-900/20 p-8 rounded-full mb-6 relative">
+                            <div className="absolute inset-0 bg-orange-400/20 rounded-full animate-ping" />
+                            <Megaphone className="h-12 w-12 text-orange-500 relative z-10" />
+                        </div>
+                        <h3 className="text-2xl font-black text-gray-900 dark:text-white mb-3">No Announcements Found</h3>
+                        <p className="text-gray-400 max-w-sm mx-auto mb-8 font-medium">
+                            We couldn't find any announcements matching your search filters. Try specific keywords or create a new one!
+                        </p>
+                        {(activeSearchTerm || filterType !== 'all') && (
+                            <Button
+                                variant="outline"
+                                className="rounded-xl h-12 px-8 font-bold border-gray-200 dark:border-gray-700"
+                                onClick={() => { setSearchTerm(''); setActiveSearchTerm(''); setFilterType('all'); }}
+                            >
+                                Clear Search & Filters
+                            </Button>
                         )}
-                    </TableBody>
-                </Table>
+                    </div>
+                )}
             </div>
 
             {/* ================= CREATE/EDIT MODAL ================= */}
             {showModal && (
-                <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-                    <div className="bg-white dark:bg-slate-900 w-full max-w-lg p-10 rounded-[35px] shadow-2xl relative border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
-                        <button
-                            className="absolute top-6 right-6 p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"
-                            onClick={() => { setShowModal(false); resetForm(); }}
-                        >
-                            <X className="text-gray-400 dark:text-gray-300" size={20} />
-                        </button>
-
-                        <h2 className="text-3xl font-black text-gray-900 dark:text-white mb-2 tracking-tight">
-                            {editingAnnouncement ? 'Update' : 'Create'}
-                        </h2>
-                        <p className="text-gray-500 font-bold mb-8 text-xs uppercase tracking-widest dark:text-gray-400">
-                            Announcement Details
-                        </p>
-
-                        <div className="space-y-6">
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Title</label>
-                                <input
-                                    placeholder="Announcement title"
-                                    className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none text-gray-900 dark:text-white dark:placeholder-gray-600"
-                                    value={formData.title}
-                                    onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                />
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Message</label>
-                                <textarea
-                                    placeholder="Detailed message..."
-                                    rows={4}
-                                    className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl px-5 py-4 text-sm font-medium transition-all outline-none text-gray-900 dark:text-white dark:placeholder-gray-600 resize-none"
-                                    value={formData.message}
-                                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                                />
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Event Date</label>
-                                    <input
-                                        type="date"
-                                        className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none text-gray-900 dark:text-white"
-                                        value={formData.eventDate}
-                                        onChange={(e) => setFormData({ ...formData, eventDate: e.target.value })}
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Event Time</label>
-                                    <input
-                                        type="time"
-                                        className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none text-gray-900 dark:text-white"
-                                        value={formData.eventTime}
-                                        onChange={(e) => setFormData({ ...formData, eventTime: e.target.value })}
-                                    />
-                                </div>
-                            </div>
-
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Location</label>
-                                <input
-                                    placeholder="Event location"
-                                    className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none text-gray-900 dark:text-white dark:placeholder-gray-600"
-                                    value={formData.location}
-                                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
-                                />
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Type</label>
-                                    <select
-                                        className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none text-gray-900 dark:text-white"
-                                        value={formData.type}
-                                        onChange={(e) => setFormData({ ...formData, type: e.target.value as AnnouncementType })}
-                                    >
-                                        {ANNOUNCEMENT_TYPES.map((type) => (
-                                            <option key={type} value={type}>{type}</option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Status</label>
-                                    <select
-                                        className="w-full bg-gray-50 dark:bg-slate-800/50 border-2 border-transparent focus:border-orange-500 dark:focus:border-orange-500 rounded-2xl h-14 px-5 text-sm font-bold transition-all outline-none text-gray-900 dark:text-white"
-                                        value={formData.status}
-                                        onChange={(e) => setFormData({ ...formData, status: e.target.value as 'Draft' | 'Published' })}
-                                    >
-                                        <option value="Published">Published</option>
-                                        <option value="Draft">Draft</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            {/* Image Upload */}
-                            <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase ml-2 tracking-widest dark:text-gray-400">Image (Optional)</label>
-                                <label className="cursor-pointer block">
-                                    <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 hover:border-orange-500 transition-colors">
-                                        {imagePreview ? (
-                                            <div className="relative w-full">
-                                                <img src={imagePreview} alt="Preview" className="w-full h-32 object-cover rounded-xl" />
-                                                <button
-                                                    type="button"
-                                                    onClick={(e) => { e.preventDefault(); setImageFile(null); setImagePreview(null); }}
-                                                    className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600"
-                                                >
-                                                    <X size={14} />
-                                                </button>
-                                            </div>
-                                        ) : (
-                                            <>
-                                                <Upload className="h-8 w-8 text-gray-400" />
-                                                <span className="text-sm text-gray-500 dark:text-gray-400">Click to upload image</span>
-                                            </>
-                                        )}
-                                    </div>
-                                    <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
-                                </label>
-                            </div>
-
-                            <Button
-                                variant="defaultOrange"
-                                className="w-full bg-orange-500 dark:bg-blue-600 dark:hover:bg-blue-500 hover:bg-orange-600 text-white rounded-[20px] h-14 text-lg font-black shadow-lg shadow-orange-500/20 mt-8 transition-all active:scale-95"
-                                onClick={handleSubmit}
-                                disabled={isSubmitting}
+                <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-md">
+                    <div className="flex min-h-full items-center justify-center p-4">
+                        <div className="bg-white dark:bg-gray-800 w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden relative border-[10px] border-white dark:border-gray-700 animate-in zoom-in-95 duration-200">
+                            <button
+                                className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-gray-700 rounded-full text-slate-500 dark:text-gray-300 hover:text-red-500 z-10"
+                                onClick={() => { setShowModal(false); resetForm(); }}
                             >
-                                {isSubmitting ? <Loader2 className="animate-spin mr-2" size={20} /> : null}
-                                Save Changes
-                            </Button>
+                                <X size={18} />
+                            </button>
+
+                            <div className="p-8 pb-0">
+                                <h2 className="text-2xl font-black italic uppercase tracking-tighter text-black dark:text-white">
+                                    {editingAnnouncement ? 'Update Announcement' : 'New Announcement'}
+                                </h2>
+                                <p className="text-[10px] font-bold tracking-widest mt-1 uppercase text-slate-400 dark:text-gray-500">
+                                    {editingAnnouncement ? 'Edit announcement details' : 'Create a new public announcement'}
+                                </p>
+                            </div>
+
+                            <div className="p-8 space-y-5">
+                                <div className="space-y-1">
+                                    <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Title</label>
+                                    <input
+                                        placeholder="Announcement title"
+                                        className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                                        value={formData.title}
+                                        onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="space-y-1">
+                                    <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Message</label>
+                                    <textarea
+                                        placeholder="Detailed message..."
+                                        rows={4}
+                                        className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none font-medium text-sm italic resize-none"
+                                        value={formData.message}
+                                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-1">
+                                        <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Event Date</label>
+                                        <input
+                                            type="date"
+                                            className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                                            value={formData.eventDate}
+                                            onChange={(e) => setFormData({ ...formData, eventDate: e.target.value })}
+                                        />
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Event Time</label>
+                                        <input
+                                            type="time"
+                                            className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                                            value={formData.eventTime}
+                                            onChange={(e) => setFormData({ ...formData, eventTime: e.target.value })}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Location</label>
+                                    <input
+                                        placeholder="Event location"
+                                        className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 focus:border-orange-500 outline-none text-sm font-bold"
+                                        value={formData.location}
+                                        onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="space-y-1">
+                                        <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Type</label>
+                                        <select
+                                            className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none text-xs"
+                                            value={formData.type}
+                                            onChange={(e) => setFormData({ ...formData, type: e.target.value as AnnouncementType })}
+                                        >
+                                            {ANNOUNCEMENT_TYPES.map((type) => (
+                                                <option key={type} value={type}>{type}</option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div className="space-y-1">
+                                        <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Status</label>
+                                        <select
+                                            className="w-full text-black bg-slate-50 dark:bg-gray-700 dark:text-white dark:border-gray-600 border-2 border-slate-100 rounded-xl p-3 outline-none text-xs"
+                                            value={formData.status}
+                                            onChange={(e) => setFormData({ ...formData, status: e.target.value as 'Draft' | 'Published' })}
+                                        >
+                                            <option value="Published">Published</option>
+                                            <option value="Draft">Draft</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                {/* Image Upload */}
+                                <div className="space-y-1">
+                                    <label className="text-[10px] text-black font-semibold uppercase dark:text-white ml-1">Image (Optional)</label>
+                                    <label className="cursor-pointer block">
+                                        <div className="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-2xl p-4 flex flex-col items-center justify-center gap-2 hover:border-orange-500 transition-colors bg-slate-50 dark:bg-slate-800/50">
+                                            {imagePreview ? (
+                                                <div className="relative w-full">
+                                                    <img src={imagePreview} alt="Preview" className="w-full h-32 object-cover rounded-xl" />
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => { e.preventDefault(); setImageFile(null); setImagePreview(null); }}
+                                                        className="absolute top-2 right-2 p-1.5 bg-red-500 text-white rounded-full hover:bg-red-600"
+                                                    >
+                                                        <X size={14} />
+                                                    </button>
+                                                </div>
+                                            ) : (
+                                                <>
+                                                    <Upload className="h-8 w-8 text-gray-400" />
+                                                    <span className="text-sm text-gray-500 dark:text-gray-400">Click to upload image</span>
+                                                </>
+                                            )}
+                                        </div>
+                                        <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
+                                    </label>
+                                </div>
+
+                                <Button
+                                    className="w-full py-6 bg-orange-500 hover:bg-orange-600 dark:bg-blue-900/60 dark:hover:bg-blue-900/50 text-white font-black rounded-xl transition-transform active:scale-95 text-sm"
+                                    onClick={handleSubmit}
+                                    disabled={isSubmitting}
+                                >
+                                    {isSubmitting ? <Loader2 className="animate-spin mr-2" size={20} /> : null}
+                                    {editingAnnouncement ? "SAVE CHANGES" : "CREATE ANNOUNCEMENT"}
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -601,85 +586,131 @@ const Anouncements = () => {
 
             {/* ================= VIEW MODAL ================= */}
             {isViewModalOpen && selectedAnnouncement && (
-                <div className="fixed inset-0 bg-black/60 dark:bg-black/80 backdrop-blur-md flex items-center justify-center z-50 p-4 animate-in fade-in duration-200">
-                    <div className="bg-white dark:bg-slate-900 w-full max-w-lg p-10 rounded-[35px] shadow-2xl relative border border-white/20 dark:border-white/10 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-md flex items-center justify-center z-50 p-4 overflow-y-auto">
+                    <div className="bg-white dark:bg-gray-800 w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden relative border-[10px] border-white dark:border-gray-700 animate-in zoom-in-95 duration-200">
+                        {/* Close Icon (Top Right) */}
                         <button
-                            className="absolute top-6 right-6 p-2 bg-gray-50 hover:bg-gray-100 dark:bg-white/5 dark:hover:bg-white/10 rounded-full transition-colors"
+                            className="absolute top-6 right-6 p-2 bg-slate-100 dark:bg-gray-700 rounded-full text-slate-500 dark:text-gray-300 hover:text-red-500 z-10"
                             onClick={() => { setIsViewModalOpen(false); setSelectedAnnouncement(null); }}
                         >
-                            <X className="text-gray-400 dark:text-gray-300" size={20} />
+                            <X size={18} />
                         </button>
 
-                        <div className="flex items-center gap-2 mb-4">
-                            <span className={`px-3 py-1 rounded-full text-xs font-bold ${getTypeBadge(selectedAnnouncement.type)}`}>
-                                {selectedAnnouncement.type}
-                            </span>
-                            <span className={`px-3 py-1 rounded-full text-xs font-bold ${selectedAnnouncement.status === 'Published' ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-300' : 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-300'}`}>
-                                {selectedAnnouncement.status}
-                            </span>
-                        </div>
+                        {/* Image Section */}
+                        {selectedAnnouncement.imageUrl ? (
+                            <div className="w-full h-56 relative bg-gray-100 dark:bg-gray-900">
+                                <img
+                                    src={selectedAnnouncement.imageUrl}
+                                    alt={selectedAnnouncement.title}
+                                    className="w-full h-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-8">
+                                    <div className="flex gap-2 mb-2">
+                                        <span className={`px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-wider bg-white/20 backdrop-blur-md text-white border border-white/10`}>
+                                            {selectedAnnouncement.type}
+                                        </span>
+                                        <span className={`px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-wider ${selectedAnnouncement.status === 'Published'
+                                            ? 'bg-green-500/20 text-green-300 border border-green-500/30'
+                                            : 'bg-gray-500/20 text-gray-300 border border-gray-500/30'
+                                            }`}>
+                                            {selectedAnnouncement.status}
+                                        </span>
+                                    </div>
+                                    <h2 className="text-2xl font-black text-white leading-tight line-clamp-2">
+                                        {selectedAnnouncement.title}
+                                    </h2>
+                                </div>
+                            </div>
+                        ) : (
+                            <div className="p-8 pb-0">
+                                <div className="flex gap-2 mb-4">
+                                    <span className={`px-2 py-1 rounded-md text-[10px] font-black uppercase tracking-wider ${getTypeBadge(selectedAnnouncement.type)}`}>
+                                        {selectedAnnouncement.type}
+                                    </span>
+                                </div>
+                                <h2 className="text-2xl font-black italic uppercase tracking-tighter text-black dark:text-white">
+                                    {selectedAnnouncement.title}
+                                </h2>
+                            </div>
+                        )}
 
-                        <h2 className="text-2xl font-black text-gray-900 dark:text-white mb-4">
-                            {selectedAnnouncement.title}
-                        </h2>
+                        <div className="p-8 space-y-6">
+                            {/* Meta Grid */}
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="bg-slate-50 dark:bg-gray-700/50 p-4 rounded-2xl border border-slate-100 dark:border-gray-600 space-y-1">
+                                    <div className="flex items-center gap-2 text-orange-500 font-bold text-xs uppercase tracking-wider">
+                                        <Calendar size={14} />
+                                        <span>Date</span>
+                                    </div>
+                                    <p className="font-bold text-gray-900 dark:text-white text-sm">
+                                        {new Date(selectedAnnouncement.eventDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                                    </p>
+                                </div>
+                                {selectedAnnouncement.eventTime && (
+                                    <div className="bg-slate-50 dark:bg-gray-700/50 p-4 rounded-2xl border border-slate-100 dark:border-gray-600 space-y-1">
+                                        <div className="flex items-center gap-2 text-orange-500 font-bold text-xs uppercase tracking-wider">
+                                            <Clock size={14} />
+                                            <span>Time</span>
+                                        </div>
+                                        <p className="font-bold text-gray-900 dark:text-white text-sm">
+                                            {selectedAnnouncement.eventTime}
+                                        </p>
+                                    </div>
+                                )}
+                            </div>
 
-                        <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500 dark:text-gray-400 mb-6">
-                            <span className="flex items-center gap-1">
-                                <Calendar size={14} className="text-orange-500" />
-                                {new Date(selectedAnnouncement.eventDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
-                            </span>
-                            {selectedAnnouncement.eventTime && (
-                                <span className="flex items-center gap-1">
-                                    <Clock size={14} className="text-orange-500" />
-                                    {selectedAnnouncement.eventTime}
-                                </span>
+                            {/* Location */}
+                            {selectedAnnouncement.location && (
+                                <div className="flex items-start gap-3 p-4 bg-orange-50 dark:bg-orange-900/10 rounded-2xl border border-orange-100 dark:border-orange-500/20">
+                                    <MapPin className="text-orange-500 shrink-0 mt-0.5" size={18} />
+                                    <div>
+                                        <h4 className="text-[10px] font-black uppercase text-orange-400 tracking-widest mb-0.5">Location</h4>
+                                        <p className="text-sm font-bold text-gray-900 dark:text-orange-100">
+                                            {selectedAnnouncement.location}
+                                        </p>
+                                    </div>
+                                </div>
                             )}
-                        </div>
 
-                        {selectedAnnouncement.imageUrl && (
-                            <div className="rounded-2xl overflow-hidden mb-6">
-                                <img src={selectedAnnouncement.imageUrl} alt={selectedAnnouncement.title} className="w-full h-auto" />
+                            {/* Message */}
+                            <div>
+                                <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3 ml-1">Description</h4>
+                                <div className="bg-white dark:bg-gray-700/30 p-5 rounded-2xl border-2 border-slate-100 dark:border-gray-600">
+                                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
+                                        {selectedAnnouncement.message}
+                                    </p>
+                                </div>
                             </div>
-                        )}
 
-                        <div className="mb-6">
-                            <h4 className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-2 dark:text-gray-400">Message</h4>
-                            <p className="text-gray-700 dark:text-gray-300 whitespace-pre-wrap">{selectedAnnouncement.message}</p>
-                        </div>
-
-                        {selectedAnnouncement.location && (
-                            <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 mb-6">
-                                <MapPin size={16} className="text-orange-500" />
-                                {selectedAnnouncement.location}
+                            {/* Footer Info */}
+                            <div className="flex justify-between items-center text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest pt-2">
+                                <span>ID: {selectedAnnouncement.announcementId}</span>
+                                <span>Updated: {new Date(selectedAnnouncement.createdAt).toLocaleDateString()}</span>
                             </div>
-                        )}
 
-                        <div className="text-xs text-gray-400 border-t dark:border-gray-700 pt-4">
-                            <p>ID: {selectedAnnouncement.announcementId}</p>
-                            <p>Created: {new Date(selectedAnnouncement.createdAt).toLocaleString()}</p>
-                        </div>
-
-                        <div className="flex gap-3 mt-6">
-                            <Button
-                                variant="outline"
-                                className="flex-1 h-12 rounded-xl font-bold"
-                                onClick={() => { setIsViewModalOpen(false); setSelectedAnnouncement(null); }}
-                            >
-                                Close
-                            </Button>
-                            {isAdmin && (
+                            {/* Action Buttons */}
+                            <div className="grid grid-cols-2 gap-4 pt-2">
                                 <Button
-                                    variant="defaultOrange"
-                                    className="flex-1 h-12 rounded-xl font-bold bg-orange-500 hover:bg-orange-600 text-white dark:bg-blue-600 dark:hover:bg-blue-500"
-                                    onClick={() => { setIsViewModalOpen(false); openModal(selectedAnnouncement); }}
+                                    variant="outline"
+                                    className="w-full py-6 rounded-xl border-2 border-slate-200 dark:border-gray-600 text-gray-500 dark:text-gray-300 font-black hover:bg-slate-100 dark:hover:bg-gray-700 bg-transparent"
+                                    onClick={() => { setIsViewModalOpen(false); setSelectedAnnouncement(null); }}
                                 >
-                                    <Edit2 size={16} className="mr-2" /> Edit
+                                    CLOSE
                                 </Button>
-                            )}
+                                {isAdmin && (
+                                    <Button
+                                        className="w-full py-6 bg-orange-500 hover:bg-orange-600 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-black rounded-xl shadow-lg shadow-orange-500/20 dark:shadow-blue-500/20"
+                                        onClick={() => { setIsViewModalOpen(false); openModal(selectedAnnouncement); }}
+                                    >
+                                        <Edit2 size={16} className="mr-2" /> EDIT
+                                    </Button>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>
             )}
+
 
             {/* ================= DELETE DIALOG ================= */}
             {isDeleteDialogOpen && selectedAnnouncement && (
