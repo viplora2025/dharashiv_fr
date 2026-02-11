@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import api from "@/api/axios";
 import { X, Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
+import { toast } from "react-toastify";
 
 /* ================= TYPES ================= */
 interface LoginResponse {
@@ -41,16 +42,23 @@ const AdminLogin: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [otpEmail, setOtpEmail] = useState(""); // Stores the email used for OTP to prevent conflicts
 
   /* ================= HANDLE LOGIN ================= */
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
 
-    if (!email || !password) {
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail || !password) {
       setErrorMsg("Email and password are required");
       return;
     }
@@ -58,7 +66,7 @@ const AdminLogin: React.FC = () => {
     setLoading(true);
 
     try {
-      const role = await login(email, password);
+      const role = await login(trimmedEmail, password);
 
       if (role) {
         if (role === "staff") {
@@ -79,29 +87,50 @@ const AdminLogin: React.FC = () => {
 
   /* ================= SEND OTP ================= */
   const sendOtp = async () => {
-    if (!email) return alert("Email required");
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) return toast.error("Email required");
 
+    setOtpLoading(true);
     try {
-      await api.post("/admins/forgot-password", { email });
+      await api.post("/admins/forgot-password", { email: trimmedEmail });
+      // Added success toast message
+      toast.success("OTP sent successfully");
       setOtpSent(true);
+      setOtpEmail(trimmedEmail); // Lock the email used for OTP
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Failed to send OTP");
+      toast.error(err?.response?.data?.message || "Failed to send OTP");
+    } finally {
+      setOtpLoading(false);
     }
   };
 
   /* ================= RESET PASSWORD ================= */
   const resetPassword = async () => {
-    if (!otp || !newPassword) return alert("All fields required");
+    if (!otp || !newPassword || !confirmPassword) return toast.error("All fields are required");
 
+    // Check if passwords match
+    if (newPassword !== confirmPassword) {
+      return toast.error("Passwords do not match");
+    }
+
+    setResetLoading(true);
     try {
-      await api.post("/admins/reset-password", { email, otp, newPassword });
-      alert("Password reset successful");
+      await api.post("/admins/reset-password", {
+        email: otpEmail, // Use the locked email 
+        otp: otp.trim(),
+        newPassword
+      });
+      toast.success("Password reset successful");
       setShowForgot(false);
       setOtpSent(false);
       setOtp("");
       setNewPassword("");
+      setConfirmPassword("");
+      setOtpEmail("");
     } catch (err: any) {
-      alert(err?.response?.data?.message || "Reset failed");
+      toast.error(err?.response?.data?.message || "Reset failed");
+    } finally {
+      setResetLoading(false);
     }
   };
 
@@ -165,7 +194,7 @@ const AdminLogin: React.FC = () => {
       {showForgot && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div className="absolute inset-0 bg-black/50" onClick={() => setShowForgot(false)} />
-          <div className="relative bg-white p-6 rounded-lg w-full max-w-md">
+          <div className="relative bg-white p-6 rounded-lg w-full max-w-md bg-opacity-100 z-10">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-semibold text-lg">Reset Password</h3>
               <X className="cursor-pointer" onClick={() => setShowForgot(false)} />
@@ -179,8 +208,12 @@ const AdminLogin: React.FC = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <button onClick={sendOtp} className="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 transition">
-                  Send OTP
+                <button
+                  onClick={sendOtp}
+                  disabled={otpLoading}
+                  className="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 transition disabled:opacity-50"
+                >
+                  {otpLoading ? "Sending OTP..." : "Send OTP"}
                 </button>
               </>
             ) : (
@@ -203,8 +236,25 @@ const AdminLogin: React.FC = () => {
                     {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </span>
                 </div>
-                <button onClick={resetPassword} className="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 transition">
-                  Reset Password
+                {/* ===== CONFIRM PASSWORD ===== */}
+                <div className="relative mb-3">
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Confirm Password"
+                    className="w-full border p-2 rounded focus:outline-none focus:ring-2 focus:ring-orange-400 pr-10"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                  />
+                  <span className="absolute right-3 top-2.5 cursor-pointer text-gray-600" onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
+                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </span>
+                </div>
+                <button
+                  onClick={resetPassword}
+                  disabled={resetLoading}
+                  className="w-full bg-orange-500 text-white py-2 rounded hover:bg-orange-600 transition disabled:opacity-50"
+                >
+                  {resetLoading ? "Verifying..." : "Reset Password"}
                 </button>
               </>
             )}

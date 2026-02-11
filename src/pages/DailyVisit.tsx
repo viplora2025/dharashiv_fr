@@ -328,16 +328,16 @@ const DailyVisit = () => {
 
             {/* ================= TABLE ================= */}
             <div className="border rounded-2xl overflow-hidden overflow-x-auto bg-white dark:bg-slate-900/60 shadow-xl border-gray-100 dark:border-white/5">
-                <Table className="w-full table-auto">
+                <Table className="w-full min-w-[1200px] table-auto">
                     <TableHeader className="bg-orange-500 sticky top-0 z-10 dark:bg-gray-800">
                         <TableRow className="border-none border-gray-100 dark:border-white/5">
-                            <TableHead className="bg-orange-500 w-20 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Sr No</TableHead>
+                            <TableHead className="bg-orange-500 w-24 text-white dark:bg-slate-800 px-6 text-center border-r border-white/20 last:border-r-0">Sr No</TableHead>
                             <TableHead className="bg-orange-500 min-w-[200px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Name</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[140px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Phone</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[150px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Address</TableHead>
+                            <TableHead className="bg-orange-500 w-36 min-w-[140px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Phone</TableHead>
+                            <TableHead className="bg-orange-500 w-44 min-w-[150px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Address</TableHead>
                             <TableHead className="bg-orange-500 min-w-[200px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Reason</TableHead>
-                            <TableHead className="bg-orange-500 min-w-[140px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Visit Time</TableHead>
-                            <TableHead className="bg-orange-500 w-32 text-white dark:bg-slate-800 px-4 text-center border-r border-white/20 last:border-r-0">Actions</TableHead>
+                            <TableHead className="bg-orange-500 w-32 min-w-[140px] text-white dark:bg-slate-800 px-6 border-r border-white/20 last:border-r-0 text-center">Visit Time</TableHead>
+                            <TableHead className="bg-orange-500 w-40 text-white dark:bg-slate-800 px-4 text-center border-r border-white/20 last:border-r-0">Actions</TableHead>
                         </TableRow>
                     </TableHeader>
 
