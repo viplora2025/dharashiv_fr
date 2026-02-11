@@ -139,15 +139,59 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
         }
     };
 
+    const handleView = async (e: React.MouseEvent, url: string, type?: string) => {
+        e.preventDefault();
+        try {
+            const isPdf = type === 'pdf' || url.toLowerCase().includes('.pdf');
+            if (isPdf) {
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(
+                    new Blob([blob], { type: 'application/pdf' })
+                );
+                window.open(blobUrl, '_blank');
+            } else {
+                window.open(url, '_blank');
+            }
+        } catch (error) {
+            console.error("Error viewing file:", error);
+            window.open(url, '_blank');
+        }
+    };
+
     const handleDownload = async (url: string) => {
         try {
             const response = await fetch(url);
             const blob = await response.blob();
             const blobUrl = window.URL.createObjectURL(blob);
+
+            // Extract filename from URL (remove query params)
+            const cleanUrl = url.split('?')[0];
+            let filename = cleanUrl.substring(cleanUrl.lastIndexOf('/') + 1);
+
+            // Decode filename if encoded
+            try {
+                filename = decodeURIComponent(filename);
+            } catch (e) {
+                console.error("Error decoding filename:", e);
+            }
+
+            // Default filename if empty
+            if (!filename) filename = "download";
+
+            // Check Content-Type to ensure correct extension
+            const contentType = blob.type;
+
+            if (contentType === 'application/pdf' && !filename.toLowerCase().endsWith('.pdf')) {
+                filename += '.pdf';
+            } else if (contentType === 'image/jpeg' && !filename.toLowerCase().match(/\.(jpg|jpeg)$/)) {
+                filename += '.jpg';
+            } else if (contentType === 'image/png' && !filename.toLowerCase().endsWith('.png')) {
+                filename += '.png';
+            }
+
             const link = document.createElement("a");
             link.href = blobUrl;
-            // Extract filename from URL or default
-            const filename = url.substring(url.lastIndexOf('/') + 1) || "complaint_image.jpg";
             link.setAttribute("download", filename);
             document.body.appendChild(link);
             link.click();
@@ -155,14 +199,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
             window.URL.revokeObjectURL(blobUrl);
         } catch (error) {
             console.error("Download failed:", error);
-            // Fallback method
-            const link = document.createElement("a");
-            link.href = url;
-            link.setAttribute("download", "complaint_image.jpg");
-            link.target = "_blank";
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
+            window.open(url, '_blank');
         }
     };
 
@@ -369,17 +406,18 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                                     <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-3">
                                                         <a
                                                             href={url}
-                                                            target="_blank"
-                                                            rel="noreferrer"
-                                                            className="px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-full text-[10px] font-bold text-white uppercase tracking-wide backdrop-blur-md transition-colors"
+                                                            onClick={(e) => handleView(e, url, type)}
+                                                            className="px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-full text-[10px] font-bold text-white uppercase tracking-wide backdrop-blur-md transition-colors cursor-pointer"
                                                         >
                                                             View
                                                         </a>
                                                         <a
                                                             href={url}
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 rounded-full text-[10px] font-bold text-white uppercase tracking-wide shadow-lg shadow-orange-500/20 transition-colors flex items-center gap-1"
+                                                            onClick={(e) => {
+                                                                e.preventDefault();
+                                                                handleDownload(url);
+                                                            }}
+                                                            className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 rounded-full text-[10px] font-bold text-white uppercase tracking-wide shadow-lg shadow-orange-500/20 transition-colors flex items-center gap-1 cursor-pointer"
                                                         >
                                                             <Download size={10} /> Save
                                                         </a>
@@ -446,7 +484,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                                                 {typeof mediaItem === 'string' ? (
                                                                     <div className="relative">
                                                                         <img src={mediaItem} alt="attachment" className="rounded-lg w-full h-auto object-cover max-h-[250px]" />
-                                                                        <a href={mediaItem} download target="_blank" rel="noreferrer" className="absolute bottom-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors opacity-0 group-hover:opacity-100">
+                                                                        <a href={mediaItem} onClick={(e) => { e.preventDefault(); handleDownload(mediaItem); }} className="absolute bottom-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer">
                                                                             <Download size={14} />
                                                                         </a>
                                                                     </div>
@@ -454,7 +492,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                                                     mediaItem.type === 'image' ? (
                                                                         <div className="relative">
                                                                             <img src={mediaItem.url} alt="attachment" className="rounded-lg w-full h-auto object-cover max-h-[250px]" />
-                                                                            <a href={mediaItem.url} download target="_blank" rel="noreferrer" className="absolute bottom-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors opacity-0 group-hover:opacity-100">
+                                                                            <a href={mediaItem.url} onClick={(e) => { e.preventDefault(); handleDownload(mediaItem.url); }} className="absolute bottom-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer">
                                                                                 <Download size={14} />
                                                                             </a>
                                                                         </div>
@@ -462,9 +500,8 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                                                         <div className="flex items-center gap-2 mx-2 mt-2">
                                                                             <a
                                                                                 href={mediaItem.url}
-                                                                                target="_blank"
-                                                                                rel="noreferrer"
-                                                                                className="flex-1 flex items-center gap-3 bg-black/5 dark:bg-white/10 p-3 rounded-lg hover:bg-black/10 transition-colors"
+                                                                                onClick={(e) => handleView(e, mediaItem.url, mediaItem.type)}
+                                                                                className="flex-1 flex items-center gap-3 bg-black/5 dark:bg-white/10 p-3 rounded-lg hover:bg-black/10 transition-colors cursor-pointer"
                                                                             >
                                                                                 <div className="bg-orange-500 rounded-full p-2 text-white">
                                                                                     <FileText size={16} />
@@ -473,10 +510,8 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                                                             </a>
                                                                             <a
                                                                                 href={mediaItem.url}
-                                                                                download
-                                                                                target="_blank"
-                                                                                rel="noreferrer"
-                                                                                className="p-3 bg-black/5 dark:bg-white/10 rounded-lg hover:bg-black/10 transition-colors text-gray-500 dark:text-gray-300"
+                                                                                onClick={(e) => { e.preventDefault(); handleDownload(mediaItem.url); }}
+                                                                                className="p-3 bg-black/5 dark:bg-white/10 rounded-lg hover:bg-black/10 transition-colors text-gray-500 dark:text-gray-300 cursor-pointer"
                                                                                 title="Download"
                                                                             >
                                                                                 <Download size={18} />
