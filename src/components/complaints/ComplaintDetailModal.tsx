@@ -164,10 +164,34 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
             const response = await fetch(url);
             const blob = await response.blob();
             const blobUrl = window.URL.createObjectURL(blob);
+
+            // Extract filename from URL (remove query params)
+            const cleanUrl = url.split('?')[0];
+            let filename = cleanUrl.substring(cleanUrl.lastIndexOf('/') + 1);
+
+            // Decode filename if encoded
+            try {
+                filename = decodeURIComponent(filename);
+            } catch (e) {
+                console.error("Error decoding filename:", e);
+            }
+
+            // Default filename if empty
+            if (!filename) filename = "download";
+
+            // Check Content-Type to ensure correct extension
+            const contentType = blob.type;
+
+            if (contentType === 'application/pdf' && !filename.toLowerCase().endsWith('.pdf')) {
+                filename += '.pdf';
+            } else if (contentType === 'image/jpeg' && !filename.toLowerCase().match(/\.(jpg|jpeg)$/)) {
+                filename += '.jpg';
+            } else if (contentType === 'image/png' && !filename.toLowerCase().endsWith('.png')) {
+                filename += '.png';
+            }
+
             const link = document.createElement("a");
             link.href = blobUrl;
-            // Extract filename from URL or default
-            const filename = url.substring(url.lastIndexOf('/') + 1) || "complaint_image.jpg";
             link.setAttribute("download", filename);
             document.body.appendChild(link);
             link.click();
@@ -175,14 +199,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
             window.URL.revokeObjectURL(blobUrl);
         } catch (error) {
             console.error("Download failed:", error);
-            // Fallback method
-            const link = document.createElement("a");
-            link.href = url;
-            link.setAttribute("download", "complaint_image.jpg");
-            link.target = "_blank";
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
+            window.open(url, '_blank');
         }
     };
 
