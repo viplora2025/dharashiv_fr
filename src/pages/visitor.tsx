@@ -263,10 +263,10 @@ export default function VisitorManagement() {
                       <div className="flex items-center gap-2">
                         <MapPin size={14} className="text-orange-400 shrink-0" />
                         <div className="flex flex-col">
-                          <span className="font-bold text-slate-700 dark:text-gray-200 text-xs">
+                          <span className="font-bold text-slate-700 dark:text-gray-200 text-sm">
                             {formatName(v.taluka?.name)}
                           </span>
-                          <span className="text-[10px] font-black text-orange-500 uppercase">
+                          <span className="text-[10px] font-black text-orange-500 dark:text-white uppercase">
                             {formatName(v.village?.name)}
                           </span>
                         </div>
