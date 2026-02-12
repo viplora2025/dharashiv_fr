@@ -70,7 +70,7 @@ const AdminLogin: React.FC = () => {
 
       if (role) {
         if (role === "staff") {
-          navigate("/dashboard/visitor", { replace: true });
+          navigate("/dashboard/dailyVisit", { replace: true });
         } else {
           navigate("/dashboard", { replace: true });
         }

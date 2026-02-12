@@ -29,6 +29,9 @@ const AdminComplaintPanel: React.FC = () => {
   const token = typeof window !== "undefined" ? localStorage.getItem("token") : null;
   const config = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
 
+  const storedAdmin = typeof window !== "undefined" ? localStorage.getItem("admin") : null;
+  const adminRole = storedAdmin ? JSON.parse(storedAdmin).role : "Admin";
+
   /* ========= API CALLS ========= */
   const fetchTalukas = async () => {
     try {
@@ -162,7 +165,12 @@ const AdminComplaintPanel: React.FC = () => {
 
       {/* FILTER CARD */}
       <div className="p-4 md:p-6 rounded-[25px] border shadow-sm bg-white dark:bg-slate-900/70 dark:backdrop-blur-xl dark:border-white/10 dark:shadow-[0_0_20px_rgba(0,0,0,0.2)]">
-        <h2 className="text-2xl font-black mb-4 text-gray-900 dark:text-white tracking-tight">Superadmin</h2>
+        {/* role */}
+        <h2 className="text-2xl font-black mb-4 text-gray-900 dark:text-white tracking-tight">Complaints for
+          {/* first latter should capital */}
+          {' '}
+          {adminRole.charAt(0).toUpperCase() + adminRole.slice(1)}
+        </h2>
         <div className="flex flex-wrap gap-4">
           <select
             value={selectedTaluka}
