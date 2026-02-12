@@ -370,10 +370,10 @@ const DailyVisit = () => {
                                     </TableCell>
 
                                     {/* Address */}
-                                    <TableCell className="text-black dark:text-gray-100 text-xs px-6 border-gray-100 dark:border-white/5 max-w-[180px]">
+                                    <TableCell className="text-black dark:text-gray-100 text-sm px-6 border-gray-100 dark:border-white/5 max-w-[180px]">
                                         <div className="flex items-center gap-2">
                                             <MapPin size={14} className="text-orange-400 shrink-0" />
-                                            <span className="truncate block font-bold">{item.address || '-'}</span>
+                                            <span className="truncate text-sm block font-bold">{item.address || '-'}</span>
                                         </div>
                                     </TableCell>
 

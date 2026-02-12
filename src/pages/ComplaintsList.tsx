@@ -640,8 +640,8 @@ export default function ComplainerPage() {
                     <div className="flex items-center gap-2">
                       <MapPin size={14} className="text-orange-400 shrink-0" />
                       <div className="flex flex-col">
-                        <span className="font-bold text-gray-700 dark:text-gray-200 text-xs">{item.taluka?.name?.en}</span>
-                        <span className="text-orange-500 font-bold uppercase text-[10px]">{item.village?.name?.en}</span>
+                        <span className="font-bold text-gray-700 dark:text-gray-200 text-sm">{item.taluka?.name?.en}</span>
+                        <span className="text-orange-500 font-bold dark:text-white uppercase text-[10px]">{item.village?.name?.en}</span>
                       </div>
                     </div>
                   </TableCell>

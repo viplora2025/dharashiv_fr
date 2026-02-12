@@ -188,6 +188,8 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                 filename += '.jpg';
             } else if (contentType === 'image/png' && !filename.toLowerCase().endsWith('.png')) {
                 filename += '.png';
+            } else if (contentType === 'image/gif' && !filename.toLowerCase().endsWith('.gif')) {
+                filename += '.gif';
             }
 
             const link = document.createElement("a");

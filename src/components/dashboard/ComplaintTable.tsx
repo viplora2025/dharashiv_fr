@@ -109,10 +109,10 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                                                 <div className="flex items-center gap-2">
                                                     <MapPin size={14} className="text-orange-400 shrink-0" />
                                                     <div className="flex flex-col truncate">
-                                                        <span className="text-xs font-bold text-gray-700 dark:text-gray-200 truncate" title={c.complainer.taluka?.name?.en}>
+                                                        <span className="text-sm font-bold text-gray-700 dark:text-gray-200 truncate" title={c.complainer.taluka?.name?.en}>
                                                             {c.complainer.taluka?.name?.en || "-"}
                                                         </span>
-                                                        <span className="text-[10px] font-bold text-orange-500 uppercase truncate" title={c.complainer.village?.name?.en}>
+                                                        <span className="text-[10px] font-bold text-orange-500 dark:text-white uppercase truncate" title={c.complainer.village?.name?.en}>
                                                             {c.complainer.village?.name?.en || "-"}
                                                         </span>
                                                     </div>
