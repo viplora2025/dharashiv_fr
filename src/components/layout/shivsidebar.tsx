@@ -50,7 +50,7 @@ export default function ShivSenaSidebar({
       title: "Announcements",
       url: "/dashboard/announcements",
       Icon: Megaphone,
-      roles: ["superadmin", "admin", "staff"],
+      roles: ["superadmin"],
     },
 
     {
@@ -58,7 +58,7 @@ export default function ShivSenaSidebar({
       title: "Daily Visitor",
       url: "/dashboard/dailyVisit",
       Icon: UserCog,
-      roles: ["superadmin", "admin", "staff"],
+      roles: ["superadmin", "staff"],
     },
 
     // Staff can only see these
