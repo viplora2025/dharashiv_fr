@@ -19,7 +19,8 @@ import {
     X,
     AlertCircle,
     Users,
-    Eye
+    Eye,
+    Download
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +33,7 @@ import {
 } from "@/components/ui/table";
 import api from "@/utils/axiosAuth";
 import { toast } from 'react-toastify';
+import * as XLSX from 'xlsx';
 
 // --- Types ---
 interface DailyVisitor {
@@ -55,7 +57,7 @@ const DailyVisit = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [activeSearchTerm, setActiveSearchTerm] = useState('');
     const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
-    const [filterMode, setFilterMode] = useState<'date' | 'all'>('date');
+    const [filterMode, setFilterMode] = useState<'date' | 'week' | 'month' | 'all'>('date');
 
     // Modal States
     const [showModal, setShowModal] = useState(false);
@@ -223,97 +225,141 @@ const DailyVisit = () => {
         });
     };
 
+    // Export to Excel
+    const handleExport = () => {
+        if (filteredVisitors.length === 0) {
+            toast.error("No data to export");
+            return;
+        }
+
+        const dataToExport = filteredVisitors.map((v, index) => ({
+            "Sr No": v.srNo || index + 1,
+            "Name": v.name,
+            "Phone": v.phone || '-',
+            "Address": v.address || '-',
+            "Reason": v.reason,
+            "Visit Date": formatDate(v.visitDate),
+            "Visit Time": formatTime(v.createdAt),
+            "Remark": v.remark || '-'
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(dataToExport);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Daily Visitors");
+        XLSX.writeFile(wb, "Daily_Visitors_Report.xlsx");
+    };
+
     return (
         <div className="p-6 flex flex-col gap-6 animate-in fade-in duration-500">
             {/* ================= HEADER ================= */}
-            <div className="flex flex-col md:flex-row justify-between md:items-center gap-4 p-6 rounded-3xl bg-white border border-orange-50 shadow-sm border-gray-100 dark:border-gray-100/10 dark:bg-slate-900/70 dark:backdrop-blur-xl dark:shadow-[0_0_35px_rgba(0,0,0,.6)]">
-                <div>
-                    <h1 className="text-xl md:text-2xl font-black tracking-tight text-gray-900 dark:text-white flex items-center gap-2 md:gap-3">
-                        <Users className="h-6 w-6 md:h-7 md:w-7 text-orange-500" />
-                        Daily Visitors
-                    </h1>
-                    <p className="text-xs md:text-sm font-medium text-gray-400 dark:text-gray-300">
-                        Track and manage daily visitor entries
-                    </p>
-                </div>
+            <div className="rounded-3xl bg-white border border-gray-100 shadow-sm dark:border-gray-100/10 dark:bg-slate-900/70 dark:backdrop-blur-xl dark:shadow-[0_0_35px_rgba(0,0,0,.6)]">
+                <div className="p-6 md:p-8 space-y-6">
+                    {/* Top Row: Title & Primary Actions */}
+                    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h1 className="text-2xl md:text-3xl font-black tracking-tight text-gray-900 dark:text-white flex items-center gap-2 md:gap-3">
+                                <Users className="h-7 w-7 md:h-8 md:w-8 text-orange-500" />
+                                Daily Visitors
+                            </h1>
+                            <p className="text-sm font-medium text-gray-400 dark:text-gray-300 ml-1">
+                                Track and manage daily visitor entries
+                            </p>
+                        </div>
 
-                {/* Controls */}
-                <div className="flex flex-wrap justify-end items-center gap-2 w-full md:w-auto">
-                    {/* Date Navigation */}
-                    <div className="flex items-center gap-1 bg-gray-100 dark:bg-blue-900/60 rounded-2xl p-1">
-                        <button
-                            onClick={() => navigateDate(-1)}
-                            className="p-1.5 md:p-2 rounded-xl hover:bg-white dark:hover:bg-white/10 transition-colors"
-                        >
-                            <ChevronLeft size={16} className="text-gray-600 dark:text-gray-300" />
-                        </button>
-                        <input
-                            type="date"
-                            value={selectedDate}
-                            onChange={(e) => setSelectedDate(e.target.value)}
-                            className="bg-transparent text-center font-medium text-gray-700 dark:text-white outline-none w-[120px] md:w-[140px] text-sm [color-scheme:light] dark:[color-scheme:dark]"
-                        />
-                        <button
-                            onClick={() => navigateDate(1)}
-                            className="p-1.5 md:p-2 rounded-xl hover:bg-white dark:hover:bg-white/10 transition-colors"
-                        >
-                            <ChevronRight size={16} className="text-gray-600 dark:text-gray-300" />
-                        </button>
-                    </div>
-
-                    {/* Filter Mode */}
-                    <select
-                        value={filterMode}
-                        onChange={(e) => setFilterMode(e.target.value as 'date' | 'all')}
-                        className="h-10 md:h-12 px-3 md:px-4 rounded-2xl border border-gray-300 bg-white text-gray-700 font-medium focus:border-orange-500 focus:outline-none dark:bg-blue-900/60 dark:text-white dark:border-white/10 text-sm"
-                    >
-                        <option value="date">By Date</option>
-                        <option value="all">All Records</option>
-                    </select>
-
-                    {/* Search Bar */}
-                    <div className="relative flex-1 md:flex-none md:w-64">
-                        <input
-                            type="text"
-                            placeholder="Search visitors..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="h-10 md:h-12 w-full pl-10 pr-10 text-black rounded-2xl border border-gray-300 bg-white focus:border-orange-500 focus:outline-none dark:bg-blue-900/60 dark:text-white dark:border-white/10 text-sm"
-                        />
-                        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-300" size={16} />
-                        {searchTerm && (
-                            <button
-                                onClick={() => { setSearchTerm(''); setActiveSearchTerm(''); }}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-300"
+                        <div className="flex items-center gap-3 w-full md:w-auto">
+                            <Button
+                                variant="outline"
+                                className="flex-1 md:flex-none h-11 md:h-12 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-white hover:bg-gray-50 dark:hover:bg-slate-800 rounded-xl font-bold gap-2"
+                                onClick={handleExport}
                             >
-                                <X size={16} />
-                            </button>
-                        )}
+                                <Download size={18} />
+                                <span className="hidden sm:inline">Export</span>
+                            </Button>
+
+                            {isAdmin && (
+                                <Button
+                                    className="flex-1 md:flex-none h-11 md:h-12 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold gap-2 shadow-lg shadow-orange-500/20 active:scale-95 transition-all"
+                                    onClick={() => openModal()}
+                                >
+                                    <Plus size={20} />
+                                    <span className="hidden sm:inline">Add Visitor</span>
+                                </Button>
+                            )}
+                        </div>
                     </div>
 
-                    {/* Search Button */}
-                    <Button
-                        variant="defaultOrange"
-                        className="rounded-[18px] px-4 md:px-6 h-10 md:h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-900/60 dark:text-white text-sm"
-                        onClick={() => setActiveSearchTerm(searchTerm)}
-                    >
-                        <Search size={16} className="md:hidden" />
-                        <span className="hidden md:inline">Search</span>
-                    </Button>
+                    {/* Bottom Row: Controls & Filters */}
+                    <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-gray-50 dark:bg-black/20 p-4 rounded-2xl border border-gray-100 dark:border-white/5">
 
-                    {/* Add Button */}
-                    {isAdmin && (
-                        <Button
-                            variant="defaultOrange"
-                            className="rounded-[18px] px-4 md:px-6 h-10 md:h-12 flex gap-2 font-bold bg-orange-400 hover:bg-orange-400 text-white active:scale-95 dark:bg-blue-900/60 dark:text-white text-sm"
-                            onClick={() => openModal()}
-                        >
-                            <Plus size={18} />
-                            <span className="hidden sm:inline font-bold">Add Visitor</span>
-                        </Button>
-                    )}
+                        {/* Search Group */}
+                        <div className="flex w-full md:w-auto gap-2 items-center">
+                            <div className="relative flex-1 md:w-72">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+                                <input
+                                    type="text"
+                                    placeholder="Search by name, phone..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    className="w-full h-11 pl-10 pr-10 rounded-xl border border-gray-200 bg-white text-sm font-medium focus:border-orange-500 focus:outline-none dark:bg-slate-900 dark:border-gray-700 dark:text-white"
+                                />
+                                {searchTerm && (
+                                    <button
+                                        onClick={() => { setSearchTerm(''); setActiveSearchTerm(''); }}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                    >
+                                        <X size={16} />
+                                    </button>
+                                )}
+                            </div>
+                            <Button
+                                className="h-11 px-6 bg-slate-800 text-white rounded-xl font-bold hover:bg-slate-900 dark:bg-white dark:text-slate-900"
+                                onClick={() => setActiveSearchTerm(searchTerm)}
+                            >
+                                Search
+                            </Button>
+                        </div>
+
+                        {/* Filters Group */}
+                        <div className="flex w-full md:w-auto items-center gap-3 justify-between md:justify-end border-t md:border-t-0 border-gray-200 dark:border-white/5 pt-4 md:pt-0">
+
+                            <select
+                                value={filterMode}
+                                onChange={(e) => setFilterMode(e.target.value as any)}
+                                className="h-11 px-4 rounded-xl border border-gray-200 bg-white text-sm font-bold text-gray-700 focus:border-orange-500 outline-none dark:bg-slate-900 dark:border-gray-700 dark:text-white"
+                            >
+                                <option value="date">By Date</option>
+                                <option value="week">By Week</option>
+                                <option value="month">By Month</option>
+                                <option value="all">All Records</option>
+                            </select>
+
+                            {filterMode === 'date' && (
+                                <div className="flex items-center gap-1 bg-white dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-xl p-1 shadow-sm">
+                                    <button
+                                        onClick={() => navigateDate(-1)}
+                                        className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 transition-colors"
+                                    >
+                                        <ChevronLeft size={18} />
+                                    </button>
+                                    <input
+                                        type="date"
+                                        value={selectedDate}
+                                        onChange={(e) => setSelectedDate(e.target.value)}
+                                        className="bg-transparent text-center font-bold text-gray-700 dark:text-white outline-none w-[110px] text-sm"
+                                    />
+                                    <button
+                                        onClick={() => navigateDate(1)}
+                                        className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 transition-colors"
+                                    >
+                                        <ChevronRight size={18} />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
                 </div>
             </div>
+
 
             {/* Error State */}
             {error && (
