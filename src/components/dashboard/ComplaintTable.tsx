@@ -39,6 +39,7 @@ interface Props {
     complaints: any[]; // Using any to match the prop passed in parent, but casting inside for safety
     currentPage?: number;
     totalPages?: number;
+    itemsPerPage?: number;
     onPageChange?: (page: number) => void;
     onViewComplaint?: (id: string) => void;
 }
@@ -50,7 +51,7 @@ const statusColors: Record<string, string> = {
     closed: "bg-rose-100 text-rose-700 border-rose-300 dark:bg-rose-900/40 dark:text-rose-300 dark:border-rose-700",
 };
 
-export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, totalPages = 1, onPageChange, onViewComplaint }) => {
+export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, totalPages = 1, itemsPerPage = 20, onPageChange, onViewComplaint }) => {
     // Sort by date desc (if needed, or rely on API)
     const sortedComplaints = [...complaints].sort((a, b) =>
         new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -99,7 +100,7 @@ export const ComplaintTable: React.FC<Props> = ({ complaints, currentPage = 1, t
                                         className="hover:bg-orange-50/50 dark:hover:bg-white/5 transition-colors border-b border-gray-100 dark:border-white/5 group"
                                     >
                                         <TableCell className="font-bold text-gray-600 dark:text-gray-300 px-6 py-4 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
-                                            {(currentPage - 1) * 10 + index + 1}
+                                            {(currentPage - 1) * itemsPerPage + index + 1}
                                         </TableCell>
                                         <TableCell className="font-bold text-gray-700 dark:text-gray-200 px-6 py-4 border-r border-gray-100 dark:border-white/5 max-w-[150px] truncate" title={c.complainer?.name}>
                                             {c.complainer?.name || "-"}
