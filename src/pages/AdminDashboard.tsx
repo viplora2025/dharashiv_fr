@@ -6,6 +6,8 @@ import api from "@/lib/api";
 import { DashboardOverview } from "@/components/dashboard/DashboardOverview";
 import { ComplaintDetailModal, type Complaint, type Status } from "@/components/complaints/ComplaintDetailModal";
 
+const ITEMS_PER_PAGE = 20;
+
 const AdminDashboard: React.FC = () => {
   const [complaints, setComplaints] = useState<any[]>([]);
   const [stats, setStats] = useState<any>(null);
@@ -20,7 +22,7 @@ const AdminDashboard: React.FC = () => {
   const fetchComplaints = async (page: number) => {
     try {
       setLoading(true);
-      const res = await api.get(`/complaints/recent/list/?page=${page}&limit=10`);
+      const res = await api.get(`/complaints/recent/list/?page=${page}&limit=${ITEMS_PER_PAGE}`);
       if (res.data?.success) {
         setComplaints(res.data.data || []);
         setStats(res.data.stats || null);
@@ -119,6 +121,7 @@ const AdminDashboard: React.FC = () => {
         stats={stats}
         currentPage={currentPage}
         totalPages={totalPages}
+        itemsPerPage={ITEMS_PER_PAGE}
         onPageChange={handlePageChange}
         onViewComplaint={loadComplaintDetails}
       />
