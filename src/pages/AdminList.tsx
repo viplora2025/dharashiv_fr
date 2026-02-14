@@ -368,8 +368,8 @@ export default function AdminPage() {
                       <div className="flex justify-end gap-2">
                         <Button
                           size="icon"
-                          variant="ghost"
-                          className="h-9 w-9 text-blue-400 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-full transition-colors whitespace-nowrap"
+                          variant="outlineBlue"
+                          className="rounded-full h-8 w-8"
                           onClick={() => openEditModal(a)}
                         >
                           <Edit2 size={16} />
@@ -377,8 +377,8 @@ export default function AdminPage() {
 
                         <Button
                           size="icon"
-                          variant="ghost"
-                          className="h-9 w-9 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 rounded-full transition-colors"
+                          variant="outlineRed"
+                          className="rounded-full h-8 w-8"
                           onClick={() => deleteAdmin(a._id)}
                         >
                           <Trash2 size={16} />

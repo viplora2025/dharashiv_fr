@@ -399,20 +399,20 @@ const Anouncements = () => {
                                 {isAdmin && (
                                     <div className="flex gap-2">
                                         <Button
-                                            variant="ghost"
+                                            variant="outlineBlue"
                                             size="icon"
-                                            className="h-11 w-11 text-blue-400 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-xl transition-colors"
+                                            className="rounded-full h-8 w-8"
                                             onClick={() => openModal(item)}
                                         >
-                                            <Edit2 size={18} />
+                                            <Edit2 size={16} />
                                         </Button>
                                         <Button
-                                            variant="ghost"
+                                            variant="outlineRed"
                                             size="icon"
-                                            className="h-11 w-11 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 rounded-xl transition-colors"
+                                            className="rounded-full h-8 w-8"
                                             onClick={() => { setSelectedAnnouncement(item); setIsDeleteDialogOpen(true); }}
                                         >
-                                            <Trash2 size={18} />
+                                            <Trash2 size={16} />
                                         </Button>
                                     </div>
                                 )}
