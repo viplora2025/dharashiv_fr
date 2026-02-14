@@ -312,17 +312,17 @@ export default function EventPage() {
                 <TableCell className="border-r border-gray-100 dark:border-white/5 px-6 py-4 text-center">
                   <div className="flex gap-2 justify-center">
                     <Button
-                      variant="ghost"
+                      variant="outlineBlue"
                       size="icon"
-                      className="h-9 w-9 text-blue-400 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-full transition-colors"
+                      className="rounded-full h-8 w-8"
                       onClick={() => openModal(e)}
                     >
                       <Edit2 size={16} />
                     </Button>
                     <Button
-                      variant="ghost"
+                      variant="outlineRed"
                       size="icon"
-                      className="h-9 w-9 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 rounded-full transition-colors"
+                      className="rounded-full h-8 w-8"
                       onClick={() => deleteEvent(e._id)}
                     >
                       <Trash2 size={16} />

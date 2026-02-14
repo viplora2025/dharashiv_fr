@@ -490,11 +490,10 @@ dark:bg-blue-900/60 dark:text-white
 
                     <TableCell className="text-center px-6 whitespace-nowrap border-gray-100 dark:border-white/5">
                       <div className="flex justify-center gap-2 items-center">
-
                         <Button
-                          variant="ghost"
+                          variant="outlineBlue"
                           size="icon"
-                          className="h-9 w-9 text-blue-400 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-full transition-colors"
+                          className="rounded-full h-8 w-8"
                           onClick={() =>
                             view === "taluka"
                               ? openTalukaModal(item as Taluka)
@@ -505,9 +504,9 @@ dark:bg-blue-900/60 dark:text-white
                         </Button>
 
                         <Button
-                          variant="ghost"
+                          variant="outlineRed"
                           size="icon"
-                          className="h-9 w-9 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 rounded-full transition-colors"
+                          className="rounded-full h-8 w-8"
                           onClick={() =>
                             deleteItem(
                               view === "taluka"

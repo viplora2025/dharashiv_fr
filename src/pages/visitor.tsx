@@ -192,7 +192,7 @@ export default function VisitorManagement() {
       <section className="flex-1 bg-white dark:bg-slate-900/60 rounded-2xl shadow-xl border overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
         <div className="p-6 flex flex-col sm:flex-row justify-between items-center gap-4 bg-slate-50/30 dark:bg-gray-900/50">
           <div className="flex items-center gap-3">
-            <div className="bg-slate-900 text-white p-3 rounded-xl shadow-lg">
+            <div className="bg-slate-900 text-white dark:bg-gray-800 dark:text-white p-3 rounded-xl shadow-lg">
               <Users size={24} />
             </div>
             <div>

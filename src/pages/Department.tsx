@@ -274,9 +274,10 @@ dark:bg-blue-900/60 dark:text-white
               <div key={d.deptId} className="group bg-white dark:bg-gray-800 p-5 rounded-[25px] shadow-sm hover:shadow-md transition-all border border-transparent hover:border-orange-200 dark:hover:border-gray-600">
                 <div className="flex justify-end items-start mb-3">
                   <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Edit2
-                      className="cursor-pointer text-blue-500 hover:scale-110"
-                      size={18}
+                    <Button
+                      variant="outlineBlue"
+                      size="icon"
+                      className="rounded-full h-8 w-8"
                       onClick={() => {
                         setEditingDept(d);
                         setDeptForm({
@@ -287,12 +288,17 @@ dark:bg-blue-900/60 dark:text-white
                         });
                         setShowDeptModal(true);
                       }}
-                    />
-                    <Trash2
-                      className="cursor-pointer text-red-500 hover:scale-110"
-                      size={18}
+                    >
+                      <Edit2 size={16} />
+                    </Button>
+                    <Button
+                      variant="outlineRed"
+                      size="icon"
+                      className="rounded-full h-8 w-8"
                       onClick={() => deleteDepartment(d.deptId)}
-                    />
+                    >
+                      <Trash2 size={16} />
+                    </Button>
                   </div>
                 </div>
                 <h2 className="text-lg font-bold text-gray-800 dark:text-gray-100">{d.name.en}</h2>
@@ -360,15 +366,15 @@ dark:bg-blue-900/60 dark:text-white
                         >
                           View Mappings
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => {
+                        <Button variant="outlineBlue" size="icon" className="rounded-full h-8 w-8" onClick={() => {
                           setEditingSub(s);
                           setSubForm({ nameEn: s.name.en, nameMr: s.name.mr, level: "taluka" });
                           setShowSubModal(true);
                         }}>
-                          <Edit2 className="text-blue-500 w-4 h-4" />
+                          <Edit2 size={16} />
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => deleteSubDepartment(s.subDeptId)}>
-                          <Trash2 className="text-red-500 w-4 h-4" />
+                        <Button variant="outlineRed" size="icon" className="rounded-full h-8 w-8" onClick={() => deleteSubDepartment(s.subDeptId)}>
+                          <Trash2 size={16} />
                         </Button>
                       </div>
                     </TableCell>
@@ -426,7 +432,7 @@ dark:bg-blue-900/60 dark:text-white
                     <TableCell className="font-medium text-gray-600 dark:text-gray-300">{m.priority}</TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
-                        <Button variant="ghost" size="icon" className="text-blue-500 hover:bg-blue-50 dark:hover:bg-gray-700 rounded-full"
+                        <Button variant="outlineBlue" size="icon" className="rounded-full h-8 w-8"
                           onClick={() => {
                             setEditingMapping(m);
                             setMappingForm({ villageId: m.villageId, level: "primary", priority: m.priority });
@@ -434,7 +440,7 @@ dark:bg-blue-900/60 dark:text-white
                         >
                           <Edit2 size={16} />
                         </Button>
-                        <Button variant="ghost" size="icon" className="text-red-500 hover:bg-red-50 dark:hover:bg-gray-700 rounded-full" onClick={() => deleteMapping(m._id)}>
+                        <Button variant="outlineRed" size="icon" className="rounded-full h-8 w-8" onClick={() => deleteMapping(m._id)}>
                           <Trash2 size={16} />
                         </Button>
                       </div>

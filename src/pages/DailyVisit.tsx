@@ -84,7 +84,7 @@ const DailyVisit = () => {
     } catch (e) {
         userRole = 'staff';
     }
-    const isAdmin = userRole === 'superadmin' || userRole === 'admin';
+    const isAdmin = userRole === 'superadmin' || userRole === 'staff';
 
     // Fetch Visitors
     const fetchVisitors = async () => {
@@ -278,7 +278,7 @@ const DailyVisit = () => {
 
                             {isAdmin && (
                                 <Button
-                                    className="flex-1 md:flex-none h-11 md:h-12 bg-orange-500 hover:bg-orange-600 text-white rounded-xl font-bold gap-2 shadow-lg shadow-orange-500/20 active:scale-95 transition-all"
+                                    className="flex-1 md:flex-none dark:bg-slate-900/60 dark:hover:bg-slate-800 h-11 md:h-12 bg-orange-500 dark:text-white border border-transparent dark:border-gray-700 active:scale-95 transition-all"
                                     onClick={() => openModal()}
                                 >
                                     <Plus size={20} />
@@ -312,7 +312,7 @@ const DailyVisit = () => {
                                 )}
                             </div>
                             <Button
-                                className="h-11 px-6 bg-slate-800 text-white rounded-xl font-bold hover:bg-slate-900 dark:bg-white dark:text-slate-900"
+                                className="h-11 px-6 bg-orange-500 hover:bg-orange-600 border border-transparent dark:border-gray-700 text-white rounded-xl font-bold dark:bg-slate-900/60 dark:hover:bg-slate-800 dark:text-white"
                                 onClick={() => setActiveSearchTerm(searchTerm)}
                             >
                                 Search
@@ -325,7 +325,7 @@ const DailyVisit = () => {
                             <select
                                 value={filterMode}
                                 onChange={(e) => setFilterMode(e.target.value as any)}
-                                className="h-11 px-4 rounded-xl border border-gray-200 bg-white text-sm font-bold text-gray-700 focus:border-orange-500 outline-none dark:bg-slate-900 dark:border-gray-700 dark:text-white"
+                                className="h-11 px-4 rounded-xl border border-gray-200 bg-white text-sm text-gray-700 focus:border-orange-500 outline-none dark:bg-slate-900 dark:border-gray-700 dark:text-white"
                             >
                                 <option value="date">By Date</option>
                                 <option value="week">By Week</option>
@@ -402,7 +402,7 @@ const DailyVisit = () => {
                                 >
                                     {/* Sr No */}
                                     <TableCell className="font-bold text-center text-gray-600 dark:text-gray-300 px-6 border-gray-100 dark:border-white/5">
-                                        {item.srNo || index + 1}
+                                        {index + 1}
                                     </TableCell>
 
                                     {/* Name */}
@@ -444,17 +444,17 @@ const DailyVisit = () => {
                                             {isAdmin && (
                                                 <>
                                                     <Button
-                                                        variant="ghost"
+                                                        variant="outlineBlue"
                                                         size="icon"
-                                                        className="h-9 w-9 text-blue-400 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-full transition-colors"
+                                                        className="rounded-full h-8 w-8"
                                                         onClick={() => openModal(item)}
                                                     >
                                                         <Edit2 size={16} />
                                                     </Button>
                                                     <Button
-                                                        variant="ghost"
+                                                        variant="outlineRed"
                                                         size="icon"
-                                                        className="h-9 w-9 text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 rounded-full transition-colors"
+                                                        className="rounded-full h-8 w-8"
                                                         onClick={() => { setSelectedVisitor(item); setIsDeleteDialogOpen(true); }}
                                                     >
                                                         <Trash2 size={16} />

@@ -600,7 +600,7 @@ export default function ComplainerPage() {
             </span>
           </Button>
 
-          <Button
+          {/* <Button
             onClick={() => {
               setEditingId(null);
               setForm({ name: "", phone: "", taluka: "", village: "" });
@@ -610,7 +610,7 @@ export default function ComplainerPage() {
             className="rounded-2xl h-12 bg-orange-500 hover:bg-orange-600 font-bold dark:bg-blue-900/60 dark:hover:bg-blue-900/50"
           >
             <Plus size={20} className="mr-1" /> Add New
-          </Button>
+          </Button> */}
         </div>
       </div>
 
@@ -657,10 +657,10 @@ export default function ComplainerPage() {
                   </TableCell>
                   <TableCell className="text-center px-6 border-r border-gray-100 dark:border-white/5 whitespace-nowrap">
                     <div className="flex justify-center gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => openEditModal(item)} className="text-blue-400 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/10 rounded-full transition-colors">
+                      <Button variant="outlineBlue" size="icon" onClick={() => openEditModal(item)} className="rounded-full h-8 w-8">
                         <Edit2 size={16} />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => deleteItem(item._id)} className="text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/10 rounded-full transition-colors">
+                      <Button variant="outlineRed" size="icon" onClick={() => deleteItem(item._id)} className="rounded-full h-8 w-8">
                         <Trash2 size={16} />
                       </Button>
                     </div>
