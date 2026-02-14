@@ -314,7 +314,7 @@ export default function EventPage() {
                     <Button
                       variant="outlineBlue"
                       size="icon"
-                      className="rounded-full h-8 w-8"
+                      className="rounded-full p-2"
                       onClick={() => openModal(e)}
                     >
                       <Edit2 size={16} />
@@ -322,7 +322,7 @@ export default function EventPage() {
                     <Button
                       variant="outlineRed"
                       size="icon"
-                      className="rounded-full h-8 w-8"
+                      className="rounded-full p-2"
                       onClick={() => deleteEvent(e._id)}
                     >
                       <Trash2 size={16} />
