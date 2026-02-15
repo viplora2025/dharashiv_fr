@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Send, User, Building, MapPin, FileText, Calendar, Phone, X, MessageSquare, Paperclip, Download, Clock, Shield, Infinity, Info } from "lucide-react";
+import { Send, User, Building, MapPin, FileText, Calendar, Phone, X, MessageSquare, Paperclip, Download, Clock, Shield, Infinity, Info, Mic } from "lucide-react";
 import {
     Select,
     SelectContent,
@@ -115,7 +115,7 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
 
     useEffect(() => {
         scrollToBottom();
-    }, [complaint.history, loadingHistory]);
+    }, [complaint._id, complaint.history, loadingHistory]);
 
     const handleSend = () => {
         if (chatMessage.trim() || selectedFile) {
@@ -159,49 +159,87 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
         }
     };
 
-    const handleDownload = async (url: string) => {
+    const handleDownload = async (url: string, fileName?: string, fileType?: string) => {
         try {
-            const response = await fetch(url);
-            const blob = await response.blob();
-            const blobUrl = window.URL.createObjectURL(blob);
+            // Check if it is an image
+            const isImage = fileType === 'image' || /\.(jpg|jpeg|png|gif|webp)($|\?)/i.test(url);
 
-            // Extract filename from URL (remove query params)
-            const cleanUrl = url.split('?')[0];
-            let filename = cleanUrl.substring(cleanUrl.lastIndexOf('/') + 1);
+            if (!isImage) {
+                // ✅ FINAL DOWNLOAD FUNCTION for PDFs (User Provided Fix)
+                // This ensures raw files are strictly treated as PDFs preventing corruption
+                const response = await fetch(url);
+                const buffer = await response.arrayBuffer();
 
-            // Decode filename if encoded
-            try {
-                filename = decodeURIComponent(filename);
-            } catch (e) {
-                console.error("Error decoding filename:", e);
+                const blob = new Blob([buffer], { type: "application/pdf" });
+                const blobUrl = window.URL.createObjectURL(blob);
+
+                // Determine filename, default to complaint.pdf if not provided
+                let finalName = fileName || "complaint";
+                // Ensure extension
+                if (!finalName.toLowerCase().endsWith(".pdf")) {
+                    finalName += ".pdf";
+                }
+
+                const link = document.createElement("a");
+                link.href = blobUrl;
+                link.setAttribute("download", finalName);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(blobUrl);
+            } else {
+                // Standard logic for Images
+                const response = await fetch(url);
+                const blob = await response.blob();
+                const blobUrl = window.URL.createObjectURL(blob);
+
+                // Determine filename for image
+                let finalName = fileName || url.split('/').pop()?.split('?')[0] || "download.jpg";
+                // Basic extension safety
+                if (!finalName.match(/\.[a-z0-9]+$/i)) finalName += ".jpg";
+
+                const link = document.createElement("a");
+                link.href = blobUrl;
+                link.setAttribute("download", finalName);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.URL.revokeObjectURL(blobUrl);
             }
 
-            // Default filename if empty
-            if (!filename) filename = "download";
-
-            // Check Content-Type to ensure correct extension
-            const contentType = blob.type;
-
-            if (contentType === 'application/pdf' && !filename.toLowerCase().endsWith('.pdf')) {
-                filename += '.pdf';
-            } else if (contentType === 'image/jpeg' && !filename.toLowerCase().match(/\.(jpg|jpeg)$/)) {
-                filename += '.jpg';
-            } else if (contentType === 'image/png' && !filename.toLowerCase().endsWith('.png')) {
-                filename += '.png';
-            } else if (contentType === 'image/gif' && !filename.toLowerCase().endsWith('.gif')) {
-                filename += '.gif';
-            }
-
-            const link = document.createElement("a");
-            link.href = blobUrl;
-            link.setAttribute("download", filename);
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
-            window.URL.revokeObjectURL(blobUrl);
         } catch (error) {
-            console.error("Download failed:", error);
-            window.open(url, '_blank');
+            console.error("Fetch download failed, trying fallback:", error);
+
+            // Fallback: Use Cloudinary fl_attachment if applicable
+            if (url.includes('/upload/') && !url.includes('fl_attachment')) {
+                // Determine if it's an image
+                const isImage = fileType === 'image' || url.match(/\.(jpg|jpeg|png|gif|webp)$/i);
+
+                // If it's not an image, we assume it's a document (PDF) for safer downloading
+                // This handles the case where raw URLs don't have extensions
+                const isPdf = !isImage;
+
+                // Use a generic safe name + public ID segment to ensure uniqueness but readability
+                // We avoid using just the public ID because it looks cryptic
+                let safeName = "complaint_document";
+
+                // Append extension
+                if (isImage) {
+                    // Try to get extension from URL or default to jpg
+                    const ext = url.split('.').pop()?.split('?')[0];
+                    safeName += `.${ext && ext.length < 5 ? ext : 'jpg'}`;
+                } else {
+                    // Force PDF for non-images
+                    safeName += ".pdf";
+                }
+
+                // Construct the URL with the forced filename
+                const downloadUrl = url.replace('/upload/', `/upload/fl_attachment:${safeName}/`);
+
+                window.open(downloadUrl, '_self');
+            } else {
+                window.open(url, '_blank');
+            }
         }
     };
 
@@ -330,6 +368,45 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                             </p>
                         </div>
 
+                        {/* Voice Complaint Section */}
+                        {(() => {
+                            const audioMedia = complaint.media?.filter(m => {
+                                if (typeof m === 'string') {
+                                    return /\.(mp3|wav|ogg|m4a)$/i.test(m);
+                                }
+                                return m.type === 'audio';
+                            }) || [];
+
+                            if (audioMedia.length > 0) {
+                                return (
+                                    <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm">
+                                        <h5 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                            <Mic size={16} className="text-orange-500" /> Voice Complaint
+                                        </h5>
+                                        <div className="grid gap-3">
+                                            {audioMedia.map((m, i) => {
+                                                const url = typeof m === 'string' ? m : m.url;
+                                                return (
+                                                    <div key={i} className="bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl flex items-center gap-4">
+                                                        <div className="h-10 w-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400 shrink-0">
+                                                            <Mic size={20} />
+                                                        </div>
+                                                        <div className="flex-1 min-w-0">
+                                                            <audio controls className="w-full h-8 [&::-webkit-media-controls-panel]:bg-transparent">
+                                                                <source src={url} />
+                                                                Your browser does not support the audio element.
+                                                            </audio>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
+                                );
+                            }
+                            return null;
+                        })()}
+
                         {/* Info Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {/* Department */}
@@ -371,8 +448,14 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                             </div>
 
                             {(() => {
-                                // Aggregate all media: Initial complaint media + Chat history media
-                                const initialMedia = complaint.media || [];
+                                // Filter out audio from initial media as it's shown in Voice Complaint section
+                                const initialMedia = (complaint.media || []).filter(m => {
+                                    if (typeof m === 'string') {
+                                        return !/\.(mp3|wav|ogg|m4a)$/i.test(m);
+                                    }
+                                    return m.type !== 'audio';
+                                });
+
                                 const chatMedia = complaint.history?.flatMap(h => {
                                     if (!h.media) return [];
                                     return Array.isArray(h.media) ? h.media : [h.media];
@@ -417,7 +500,12 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                                             href={url}
                                                             onClick={(e) => {
                                                                 e.preventDefault();
-                                                                handleDownload(url);
+                                                                // Extract filename
+                                                                let fileName = url.split('/').pop()?.split('?')[0];
+                                                                if (fileName && fileName.length > 20) fileName = fileName.substring(0, 20); // shortened for display logic but here we want full name if possible? 
+                                                                // Actually for download keep full name but sanitized
+                                                                fileName = url.split('/').pop()?.split('?')[0] || "download";
+                                                                handleDownload(url, fileName, type);
                                                             }}
                                                             className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 rounded-full text-[10px] font-bold text-white uppercase tracking-wide shadow-lg shadow-orange-500/20 transition-colors flex items-center gap-1 cursor-pointer"
                                                         >
@@ -486,7 +574,11 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                                                 {typeof mediaItem === 'string' ? (
                                                                     <div className="relative">
                                                                         <img src={mediaItem} alt="attachment" className="rounded-lg w-full h-auto object-cover max-h-[250px]" />
-                                                                        <a href={mediaItem} onClick={(e) => { e.preventDefault(); handleDownload(mediaItem); }} className="absolute bottom-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer">
+                                                                        <a href={mediaItem} onClick={(e) => {
+                                                                            e.preventDefault();
+                                                                            const fileName = mediaItem.split('/').pop()?.split('?')[0] || "download";
+                                                                            handleDownload(mediaItem, fileName, 'image');
+                                                                        }} className="absolute bottom-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer">
                                                                             <Download size={14} />
                                                                         </a>
                                                                     </div>
@@ -494,7 +586,11 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                                                     mediaItem.type === 'image' ? (
                                                                         <div className="relative">
                                                                             <img src={mediaItem.url} alt="attachment" className="rounded-lg w-full h-auto object-cover max-h-[250px]" />
-                                                                            <a href={mediaItem.url} onClick={(e) => { e.preventDefault(); handleDownload(mediaItem.url); }} className="absolute bottom-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer">
+                                                                            <a href={mediaItem.url} onClick={(e) => {
+                                                                                e.preventDefault();
+                                                                                const fileName = mediaItem.url.split('/').pop()?.split('?')[0] || "download";
+                                                                                handleDownload(mediaItem.url, fileName, 'image');
+                                                                            }} className="absolute bottom-2 right-2 p-2 bg-black/50 text-white rounded-full hover:bg-black/70 transition-colors opacity-0 group-hover:opacity-100 cursor-pointer">
                                                                                 <Download size={14} />
                                                                             </a>
                                                                         </div>
@@ -512,7 +608,11 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                                                                             </a>
                                                                             <a
                                                                                 href={mediaItem.url}
-                                                                                onClick={(e) => { e.preventDefault(); handleDownload(mediaItem.url); }}
+                                                                                onClick={(e) => {
+                                                                                    e.preventDefault();
+                                                                                    const fileName = mediaItem.url.split('/').pop()?.split('?')[0] || "download";
+                                                                                    handleDownload(mediaItem.url, fileName, mediaItem.type || 'file');
+                                                                                }}
                                                                                 className="p-3 bg-black/5 dark:bg-white/10 rounded-lg hover:bg-black/10 transition-colors text-gray-500 dark:text-gray-300 cursor-pointer"
                                                                                 title="Download"
                                                                             >
