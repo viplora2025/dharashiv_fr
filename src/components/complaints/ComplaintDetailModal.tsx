@@ -8,6 +8,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import AudioPlayer from "./AudioPlayer";
 
 /* ================= TYPES ================= */
 
@@ -47,6 +48,10 @@ export interface Media {
 }
 
 export interface Complaint {
+    voiceNote?: {
+        url: string;
+        format: string;
+    };
     _id: string;
     complaintId: string;
     subject: string;
@@ -326,118 +331,140 @@ export const ComplaintDetailModal: React.FC<ComplaintDetailModalProps> = ({
                     {/* Left Panel: Details */}
                     <div className="w-full lg:w-[60%] overflow-y-auto custom-scrollbar p-6 lg:p-8 space-y-6">
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {/* Subject */}
-                            <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
-                                <div className="h-12 w-12 shrink-0 rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                                    <MessageSquare size={24} />
-                                </div>
-                                <div className="flex flex-col">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Subject</label>
-                                    <p className="font-bold text-slate-900 dark:text-slate-200 text-sm leading-tight">
-                                        {complaint.subject || "N/A"}
-                                    </p>
+                        {complaint.voiceNote ? (
+                            /* ================= Voice Note (Primary) ================= */
+                            <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm mb-6">
+                                <h5 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                    <Mic size={16} className="text-orange-500" /> Voice Complaint
+                                </h5>
+                                <div className="max-w-md">
+                                    <AudioPlayer src={complaint.voiceNote?.url || ""} />
                                 </div>
                             </div>
-
-                            {/* Specification */}
-                            <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
-                                <div className="h-12 w-12 shrink-0 rounded-2xl bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                                    <FileText size={24} />
-                                </div>
-                                <div className="flex flex-col">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Specification</label>
-                                    <p className="font-bold text-slate-900 dark:text-slate-200 text-sm leading-tight">
-                                        {complaint.specification}
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Discribtion */}
-                        <div className="bg-white dark:bg-slate-900 p-8 rounded-[24px] shadow-sm">
-
-
-                            {/* info icon */}
-
-                            <h5 className="text-[10px] font-bold flex items-center text-slate-400 uppercase tracking-widest mb-3">
-                                <Info size={16} className="mr-2" />  Description
-                            </h5>
-                            <p className="text-slate-600 dark:text-slate-300 leading-relaxed text-sm">
-                                {complaint.description || "No description provided."}
-                            </p>
-                        </div>
-
-                        {/* Voice Complaint Section */}
-                        {(() => {
-                            const audioMedia = complaint.media?.filter(m => {
-                                if (typeof m === 'string') {
-                                    return /\.(mp3|wav|ogg|m4a)$/i.test(m);
-                                }
-                                return m.type === 'audio';
-                            }) || [];
-
-                            if (audioMedia.length > 0) {
-                                return (
-                                    <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm">
-                                        <h5 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
-                                            <Mic size={16} className="text-orange-500" /> Voice Complaint
-                                        </h5>
-                                        <div className="grid gap-3">
-                                            {audioMedia.map((m, i) => {
-                                                const url = typeof m === 'string' ? m : m.url;
-                                                return (
-                                                    <div key={i} className="bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl flex items-center gap-4">
-                                                        <div className="h-10 w-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center text-orange-600 dark:text-orange-400 shrink-0">
-                                                            <Mic size={20} />
-                                                        </div>
-                                                        <div className="flex-1 min-w-0">
-                                                            <audio controls className="w-full h-8 [&::-webkit-media-controls-panel]:bg-transparent">
-                                                                <source src={url} />
-                                                                Your browser does not support the audio element.
-                                                            </audio>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            })}
+                        ) : (
+                            <>
+                                {/* ================= Subject & Specification ================= */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    {/* Subject */}
+                                    <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
+                                        <div className="h-12 w-12 shrink-0 rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                                            <MessageSquare size={24} />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">
+                                                Subject
+                                            </label>
+                                            <p className="font-bold text-slate-900 dark:text-slate-200 text-sm">
+                                                {complaint.subject || "N/A"}
+                                            </p>
                                         </div>
                                     </div>
-                                );
-                            }
-                            return null;
-                        })()}
 
-                        {/* Info Grid */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {/* Department */}
-                            <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
-                                <div className="h-12 w-12 shrink-0 rounded-2xl bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
-                                    <Building size={24} />
+                                    {/* Specification */}
+                                    <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
+                                        <div className="h-12 w-12 shrink-0 rounded-2xl bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                                            <FileText size={24} />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">
+                                                Specification
+                                            </label>
+                                            <p className="font-bold text-slate-900 dark:text-slate-200 text-sm">
+                                                {complaint.specification || "N/A"}
+                                            </p>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div className="flex flex-col">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Department</label>
-                                    <p className="font-bold text-slate-900 dark:text-slate-200 text-sm leading-tight">
-                                        {complaint.department?.name.en || "N/A"}
-                                    </p>
-                                    <p className="text-xs text-slate-500 mt-0.5">
-                                        {complaint.department?.name.mr || ""}
-                                    </p>
-                                </div>
-                            </div>
 
-                            {/* Filed By */}
-                            <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
-                                <div className="h-12 w-12 shrink-0 rounded-2xl bg-purple-50 dark:bg-purple-900/20 text-purple-600 dark:text-purple-400 flex items-center justify-center">
-                                    <User size={24} />
-                                </div>
-                                <div className="flex flex-col">
-                                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Filed By</label>
-                                    <p className="font-bold text-slate-900 dark:text-slate-200 text-sm leading-tight">
-                                        {complaint.filedBy?.name || "System"}
+                                {/* ================= Description ================= */}
+                                <div className="bg-white dark:bg-slate-900 p-8 rounded-[24px] shadow-sm mt-6">
+                                    <h5 className="text-[10px] font-bold flex items-center text-slate-400 uppercase tracking-widest mb-3">
+                                        <Info size={16} className="mr-2" /> Description
+                                    </h5>
+                                    <p className="text-slate-600 dark:text-slate-300 text-sm leading-relaxed">
+                                        {complaint.description || "No description provided."}
                                     </p>
                                 </div>
-                            </div>
-                        </div>
+
+                                {/* ================= Voice Media Files ================= */}
+                                {complaint.media?.some(m =>
+                                    typeof m === "string"
+                                        ? /\.(mp3|wav|ogg|m4a)$/i.test(m)
+                                        : m.type === "audio"
+                                ) && (
+                                        <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm mt-6">
+                                            <h5 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center gap-2">
+                                                <Mic size={16} className="text-orange-500" /> Voice Complaint
+                                            </h5>
+
+                                            <div className="grid gap-3">
+                                                {complaint.media
+                                                    .filter(m =>
+                                                        typeof m === "string"
+                                                            ? /\.(mp3|wav|ogg|m4a)$/i.test(m)
+                                                            : m.type === "audio"
+                                                    )
+                                                    .map((m, i) => {
+                                                        const url = typeof m === "string" ? m : m.url;
+                                                        return (
+                                                            <div
+                                                                key={i}
+                                                                className="bg-slate-50 dark:bg-slate-800 p-4 rounded-2xl flex items-center gap-4"
+                                                            >
+                                                                <div className="h-10 w-10 rounded-full bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                                                                    <Mic size={20} />
+                                                                </div>
+                                                                <audio controls className="w-full h-8">
+                                                                    <source src={url} />
+                                                                </audio>
+                                                            </div>
+                                                        );
+                                                    })}
+                                            </div>
+                                        </div>
+                                    )}
+
+                                {/* ================= Department & Filed By ================= */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                                    {/* Department */}
+                                    <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
+                                        <div className="h-12 w-12 rounded-2xl bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center">
+                                            <Building size={24} />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                                Department
+                                            </label>
+                                            <p className="font-bold text-sm">
+                                                {complaint.department?.name?.en || "N/A"}
+                                            </p>
+                                            <p className="text-xs text-slate-500">
+                                                {complaint.department?.name?.mr || ""}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    {/* Filed By */}
+                                    <div className="bg-white dark:bg-slate-900 p-6 rounded-[24px] shadow-sm flex items-start gap-4">
+                                        <div className="h-12 w-12 rounded-2xl bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center">
+                                            <User size={24} />
+                                        </div>
+                                        <div>
+                                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                                Filed By
+                                            </label>
+                                            <p className="font-bold text-sm">
+                                                {complaint.filedBy?.name || "System"}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </>
+                        )}
+
+
+                        {/* Audio Player (Voice Note) */}
+
 
                         {/* Attachments */}
                         <div className="bg-white dark:bg-slate-900 p-8 rounded-[24px] shadow-sm">
